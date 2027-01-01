@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why share prices moved</title>
+<meta name="description" content="The biggest US share price moves of the latest trading day, why they happened, and what past news did to prices.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--soft:light-dark(#55605a,#a3b5ab);--mist:light-dark(#eafaf2,#0e2219);--line:light-dark(#cfdcd5,#2a4437);--go:#00a862;--up:light-dark(#007a47,#3ddc97);--dn:light-dark(#c8202f,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(30px,4.6vw,48px);max-width:22ch}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:20px;margin-bottom:6px}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}.in{max-width:1180px;margin:auto}header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.go{background:var(--go);color:#06130c}.mist{background:var(--mist)}.s{font-size:14px;color:var(--soft)}h2+p{margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px;border-top:2px solid #06130c;padding-top:12px}.figs b{display:block;font:600 clamp(24px,3.6vw,40px)/1.1 "Space Grotesk",sans-serif}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:22px}
+ol{list-style:none;padding:0;margin:0}ol li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:2px 14px;padding:13px 0;border-bottom:1px solid var(--line)}.n{font-size:22px;line-height:1.3}.up{color:var(--up)}.dn{color:var(--dn)}
+.lk{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}.lk a{min-height:32px;display:inline-flex;align-items:center}
+.ev{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,6fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.bar{position:relative;height:30px}.bar i{position:absolute;top:8px;height:14px;background:var(--up);border-radius:0 4px 4px 0}.bar i.d{background:var(--dn);border-radius:4px 0 0 4px}.bar::before{content:"";position:absolute;left:60%;top:0;bottom:0;width:1px;background:var(--ink)}.bar span{position:absolute;top:4px;font-size:14px;font-weight:600}
+.scroll{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}td.r,th.r{text-align:right;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}summary:focus-visible{outline:3px solid var(--go)}ul{padding-left:20px;max-width:68ch}li{margin-bottom:6px}ol li{margin:0}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:minmax(0,1fr)}.ev .bar{max-width:320px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td,.stack td.r{border:0;padding:2px 0;text-align:left;white-space:normal}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style></head><body><!--NAV-->
+<header class="go"><div class="in"><h1 id="t">Why share prices moved</h1><p id="sub" style="margin-top:12px">Loading the latest prices…</p><div class="figs" id="figs"></div></div></header>
+<main>
+<section><div class="in"><h2>Biggest moves</h2><p>US shares that trade enough to compare. Pick a name for its full history and every big move since it listed.</p><div class="two" id="moves"></div></div></section>
+<section class="mist"><div class="in"><h2>Names you know</h2><p>The household names that moved most.</p><ol id="famous"></ol><div class="two" id="inds"></div></div></section>
+<section><div class="in"><h2>What world events did to shares</h2><p id="worldp"></p><div class="tabs" id="kinds"></div><div id="world"></div><p class="s" style="margin-top:14px">Move in the S&amp;P 500, the main US market index, on the first trading day that could react. Industries are compared with the market. Other news came out on the same days, so not every move was down to the event.</p></div></section>
+<section class="mist"><div class="in"><h2>When the boss causes the scandal</h2><p id="bossp"></p><div class="scroll"><table class="stack" id="boss"></table></div><p class="s" style="margin-top:12px">Hand-picked, well-known cases at companies that are still listed, so treat this as a handful of examples and not a rule. “Next” figures start after the first day and are compared with the US market.</p></div></section>
+<section><div class="in"><h2>After the first shock, does news keep moving the price?</h2><p id="filp"></p><div class="scroll"><table class="stack" id="fil"></table></div><p class="s" style="margin-top:12px" id="filn"></p></div></section>
+<section class="mist" id="test"><div class="in"><h2>Can any of this predict the future?</h2><div id="testb" style="margin-top:12px"></div></div></section>
+</main>
+<footer><div class="in s"><p>Prices: Yahoo Finance. Company announcements: 8-K filings at the US regulator, the SEC. Headlines link to their publishers. Price moves are matched to news by date, which shows what happened at the same time and doesn't prove the cause.</p><p style="margin-top:8px">For learning, not financial advice.</p></div></footer>
+<script src="../companies/outlook.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { pct, date, link, filing, search, LABEL, context, esc } = Outlook, load = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const tidy = s => s.replace(/,? (inc|corp|corporation|co|ltd|plc|company|n\.?v|s\.?a)\b\.?.*$/i, "").toLowerCase().replace(/(^|[\s\-.&])([a-z])/g, (m, a, b) => a + b.toUpperCase()), ind = s => s.replace(/^Services-/, "").replace(/,? *\(?N\.?E\.?C\.?\)?$|\s*\(No .*$/i, "").trim().toLowerCase();
+const cls = x => x < 0 ? "dn" : "up", small = { day: "numeric", month: "short", year: "numeric" };
+load("../companies/data.json").catch(() => ({ short: {} })).then(C => load("today.json").then(D => {
+  const name = c => C.short?.[c.t] || tidy(c.name);
+  const card = c => { const f = c.filing && filing(c.cik, c.filing[1]);
+    return `<li><span class="n ${cls(c.move)}">${pct(c.move, 1)}</span><span><a href="../companies/#${esc(c.t.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}"><b>${esc(name(c))}</b></a> <span class="s">${esc(ind(c.industry))}</span><br>${c.filing ? `<b>${LABEL[c.filing[0]]}.</b> ` : ""}${context(c.move, D.market, c.peer, c.why)}<span class="lk">${c.news.map(h => link(h[3], esc(h[1]))).join("")}${f ? link(f, "Official announcement") : ""}${link(search(name(c), D.day), "News from that day")}</span></span></li>`; };
+  $("t").textContent = `US shares ${D.market < 0 ? "fell" : "rose"} ${pct(Math.abs(D.market))} on ${date(D.day, { weekday: "long", day: "numeric", month: "long" })}`;
+  $("sub").textContent = "Here's what moved most, whether it was the whole market, the industry or the company itself, and the news behind it.";
+  $("figs").innerHTML = [[D.rising.toLocaleString("en-GB"), "shares rose"], [D.falling.toLocaleString("en-GB"), "shares fell"], [pct(D.up[0].move, 1), `biggest rise, ${esc(name(D.up[0]))}`]].map(a => `<div><b>${a[0]}</b>${a[1]}</div>`).join("");
+  $("moves").innerHTML = [["Fell most", D.down], ["Rose most", D.up]].map(a => `<div><h3>${a[0]}</h3><ol>${a[1].slice(0, 6).map(card).join("")}</ol><details><summary>Show ${a[1].length - 6} more</summary><ol>${a[1].slice(6).map(card).join("")}</ol></details></div>`).join("");
+  $("famous").innerHTML = D.famous.map(card).join("");
+  $("inds").innerHTML = [["Strongest industries", D.industries.best], ["Weakest industries", D.industries.worst]].map(a => `<div><h3>${a[0]}</h3><ol>${a[1].map(x => `<li><span class="n ${cls(x[1])}">${pct(x[1], 1)}</span><span style="align-self:center">${esc(ind(x[0]))}</span></li>`).join("")}</ol></div>`).join("");
+})).catch(e => { console.error(e); $("sub").textContent = "The latest prices didn't load. Refresh the page to try again."; });
+
+load("../companies/outlook/lessons.json").then(L => {
+  const K = { war: "Wars and strikes", tariffs: "Tariffs", crisis: "Crises", rates: "Interest rates", ai: "AI scares" }, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const W = L.world, wars = W.war, flat = wars.filter(e => Math.abs(e.market) < .0125).length, cuba = wars.find(e => /Cuba/.test(e.title));
+  $("worldp").textContent = `Wars make headlines but often barely move the market: in ${flat} of ${wars.length} cases it moved less than 1.25% on the day. ${cuba ? `When the US struck Cuba, it ${cuba.market < 0 ? "fell" : "rose"} just ${pct(Math.abs(cuba.market))}. ` : ""}Tariff news hit harder, with an average move of ${pct(avg(W.tariffs.map(e => e.market)), 1)}.`;
+  const pick = k => { const big = Math.max(...Object.values(W).flat().map(e => Math.abs(e.market)));
+    document.querySelectorAll("#kinds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+    $("world").innerHTML = [...W[k]].reverse().map(e => { const w = Math.abs(e.market) / big * 45, neg = e.market < 0; return `<div class="ev"><div><b>${esc(e.title)}</b><br><span class="s">${date(e.date, small)}${e.source ? " · " + link(e.source, "source") : ""}</span></div><div class="bar"><i class="${neg ? "d" : ""}" style="${neg ? `right:40%` : `left:60%`};width:${w}%"></i><span style="${neg ? `right:${41 + w}%` : `left:${61 + w}%`}">${pct(e.market, 1)}</span></div><div class="s">${e.worst.length ? `Hit hardest: ${e.worst.slice(0, 2).map(x => esc(ind(x[0]))).join(", ")}. Held up best: ${e.best.slice(0, 2).map(x => esc(ind(x[0]))).join(", ")}.` : ""} ${e.month == null ? "" : `A month later the market was ${e.month < 0 ? "down" : "up"} ${pct(Math.abs(e.month))}.`}</div></div>`; }).join(""); };
+  $("kinds").innerHTML = Object.keys(K).filter(k => W[k]).map(k => `<button type="button" data-k="${k}">${K[k]}</button>`).join(""); $("kinds").onclick = e => e.target.dataset.k && pick(e.target.dataset.k); pick("war");
+
+  const B = [...L.bosses].sort((a, b) => a.date < b.date ? 1 : -1), nv = B.find(b => b.t === "NVDA"), yr = B.filter(b => b.year != null), behind = yr.filter(b => b.year < 0).length;
+  $("bossp").textContent = `${nv ? `Nvidia ${nv.day < 0 ? "fell" : "rose"} ${pct(Math.abs(nv.day))} the day after Jensen Huang admitted an affair, while the US market ${nv.market < 0 ? "fell" : "rose"} ${pct(Math.abs(nv.market))}. He resigned three days later and returned on 23 November. ` : ""}In ${yr.length} similar cases old enough to judge, ${behind} trailed the US market a year later and ${yr.length - behind} beat it.`;
+  const td = (x, l) => `<td class="r" data-l="${l}">${x == null ? "too soon" : `<span class="${cls(x)}">${pct(x, 1)}</span>`}</td>`;
+  $("boss").innerHTML = `<thead><tr><th>What happened</th><th class="r">First day</th><th class="r">Market that day</th><th class="r">Next month</th><th class="r">Next 3 months</th><th class="r">Next year</th></tr></thead>` + B.map(b => `<tr><td><b>${esc(b.t)}</b> ${esc(b.title)} <span class="s">${date(b.date, small)}${b.source ? " · " + link(b.source, "source") : ""}</span></td>${td(b.day, "First day")}${td(b.market, "Market that day")}${td(b.month, "Next month")}${td(b.quarter, "Next 3 months")}${td(b.year, "Next year")}</tr>`).join("");
+
+  const F = L.filings.filter(f => f.fell || f.rose), real = F.flatMap(f => ["fell", "rose"].flatMap(s => f[s] && f[s].quarter[2] ? [[f, s]] : []));
+  $("filp").textContent = `We read ${L.filed.toLocaleString("en-GB")} official announcements since 2004 and kept those where a share moved more than 5% in the first two days. The table shows what it did over the next three months, beyond the market. ${real.length ? "Most patterns are small or unreliable. The ones in bold held up both before and after 2015, though with this many comparisons one or two could still be luck." : "None of the patterns held up reliably, so most news is priced in almost at once."}`;
+  const cell = (r, l) => `<td class="r" data-l="${l}">${r ? (r.quarter[2] ? `<b>${pct(r.quarter[0], 1)}</b>` : `<span class="s">${pct(r.quarter[0], 1)}, could be luck</span>`) : "too few"}</td>`;
+  $("fil").innerHTML = `<thead><tr><th>Announcement</th><th class="r">Typical first move</th><th class="r">Next 3 months after a 5% fall</th><th class="r">Next 3 months after a 5% rise</th></tr></thead>` + F.map(f => `<tr><td><b>${f.name[0].toUpperCase() + f.name.slice(1)}</b> <span class="s">${f.n.toLocaleString("en-GB")} cases</span></td><td class="r" data-l="Typical first move">${pct(f.move)}</td>${cell(f.fell, "After a 5% fall")}${cell(f.rose, "After a 5% rise")}</tr>`).join("");
+  $("filn").textContent = "Only companies still listed today are included, so the worst endings are missing. That makes the figures after bad news look better than they really were.";
+
+  const T = L.test, a = T.model, r = T.lately, o = T.odds;
+  $("testb").innerHTML = `<p>${Math.abs(a.gap) < .02 ? "It can help spot risky shares. It can't reliably pick winners." : "A little, and less than people hope."} For every month since ${a.since}, the model ranked shares using only what was known then. It had never seen the year it was forecasting.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ranked</th><th class="r">Average return, next year</th><th class="r">Beat the US market</th><th class="r">Lost money</th></tr></thead>${["Bottom fifth", "Second", "Middle", "Fourth", "Top fifth"].map((n, i) => [n, a.fifths[i]]).reverse().map(([n, f]) => `<tr><td><b>${n}</b></td><td class="r" data-l="Average return">${pct(f.t, 1)}</td><td class="r" data-l="Beat the market">${Math.round(f.beat * 100)} in 100</td><td class="r" data-l="Lost money">${Math.round(f.lost * 100)} in 100</td></tr>`).join("")}</table></div>
+  <ul><li>The top fifth beat the bottom fifth in ${a.gap_years_positive} of ${a.years} years since ${a.since}, and in ${r.gap_years_positive} of ${r.years} since ${r.since}. On average the gap was ${pct(a.gap, 1)} a year, before trading costs${Math.abs(a.gap) < .02 ? ", which is as good as nothing" : ""}.</li><li>Just picking shares that had already been rising gave a gap of ${pct(T.momentum.gap, 1)} since ${T.momentum.since}, against ${pct(a.gap, 1)} for the model.</li><li>The stated chances of beating the market were ${o.miss < o.miss_same_for_all ? "slightly better than" : "no better than"} giving every share the same chance, and ran about ${Math.round(Outlook.hopeful(o) * 100)} points too high. The “8 in 10” range caught ${Math.round(o.inside80 * 100)} in 100 real outcomes.</li><li>Only companies still listed today are included. Ones that went bust or were bought are missing, so real results would have been worse, mostly for the riskiest shares.</li><li>Every prediction is now saved monthly before the result is known, which is the only fully fair test.</li></ul>`;
+}).catch(e => console.error(e));
+}
+</script></body></html>

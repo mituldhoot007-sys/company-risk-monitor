@@ -11,8 +11,10 @@ TOOLS = [  # folder, menu name, question, explanation, button
      "Enter your pay, rent and goal. See how many of 4,000 possible futures get you there, and what would help most.", "Try your numbers"),
     ("investments", "Investments", "How much could my investments lose?",
      "Pick the shares and funds you own. See what a bad month could cost in pounds, and whether you're really spread out.", "Check your mix"),
-    ("companies", "Companies", "Could this company run out of money?",
-     "Search about 2,800 US-listed companies, or their brands, before you work for one, buy from it or supply it. Get a plain answer and the reasons.", "Look one up"),
+    ("news", "News", "Why did that share price move?",
+     "See the biggest moves of the day, whether it was the market or the company, and the news behind it. Then see what past wars, tariffs and scandals did.", "See today's moves"),
+    ("companies", "Companies", "Is this company safe, and worth investing in?",
+     "Search any US-listed company or brand. See if it can pay its bills, how its shares have done since listing, and its odds for the next year.", "Look one up"),
 ]
 MARK = re.compile(r"<!--NAV-->(?:.*?<!--/NAV-->)?", re.S)
 STYLE = """<style>.hub{--hi:light-dark(#0b0b10,#eef6f1);background:light-dark(#fff,#07130d);color:var(--hi);border-bottom:1px solid light-dark(#cfdcd5,#2a4437);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:0 max(5vw,16px)}
@@ -48,7 +50,7 @@ def build(root=ROOT, today=None):
     cards = "".join(f'<section class="{f}"><div class="in"><div><h2>{q}</h2><p>{text}</p><a class="go" href="./{f}/">{go}</a></div>'
                     f'{PICTURES[f]}</div></section>' for f, _, q, text, go in ready(docs))
     page = (pathlib.Path(__file__).parent / "home.html").read_text()
-    count = {1: "One question", 2: "Two questions", 3: "Three questions"}[len(ready(docs))]
+    count = {1: "One question", 2: "Two questions", 3: "Three questions", 4: "Four questions"}[len(ready(docs))]
     page = page.replace("__COUNT__", count).replace("__CARDS__", cards).replace("__FACTS__", facts)
     (docs / "index.html").write_text(MARK.sub(lambda _: nav(docs), page, count=1))
     if missing:
@@ -61,6 +63,7 @@ PICTURES = {
     "investments": '<svg viewBox="0 0 320 180" aria-hidden="true">' + "".join(
         f'<rect x="{i * 29 + 2}" y="{90 - h if h > 0 else 90}" width="23" height="{abs(h)}" rx="3" opacity="{1 if h < -50 else .4}"/>'
         for i, h in enumerate([34, 52, -22, 40, 62, -84, 26, 48, -14, 56, 30])) + '<path d="M0 90H320" stroke="currentColor" stroke-width="3"/></svg>',
+    "news": '<svg viewBox="0 0 320 180" aria-hidden="true"><path d="M4 60L50 44L92 66L134 40L170 52L196 150L232 128L268 138L316 96" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="196" cy="150" r="12"/></svg>',
     "companies": '<svg viewBox="0 0 320 180" aria-hidden="true">' + "".join(
         f'<rect x="{x}" y="{170 - h}" width="{w}" height="{h}" rx="4" opacity="{o}"/>'
         for x, w, h, o in [(6, 66, 96, .35), (84, 60, 150, .35), (156, 72, 62, 1), (240, 70, 122, .35)]) + '<path d="M0 171H320" stroke="currentColor" stroke-width="3"/></svg>',
