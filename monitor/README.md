@@ -1,6 +1,6 @@
 # Is this company safe to deal with?
 
-Search a US-listed company or brand and get a plain answer on whether it looks able to pay its bills,
+Search a company or brand listed in the US or London and get a plain answer on whether it looks able to pay its bills,
 with practical advice for working there, buying from it or supplying it. Free public data only.
 
 **Live page:** https://mituldhoot007-sys.github.io/company-risk-monitor/companies/
@@ -9,7 +9,21 @@ with practical advice for working there, buying from it or supplying it. Free pu
 
 Companies on the main US stock exchanges that file US-style accounts, a few thousand in all. Banks, insurers,
 property companies and shell companies are listed but not rated, because the method does not suit them.
-Private companies and most non-US companies are not covered.
+Private companies and most companies listed elsewhere are not covered.
+
+**London.** About 280 companies on the London Stock Exchange are covered too, leaving out banks, insurers, funds and
+property companies. Their figures come from the labelled yearly reports that UK listed companies must publish, collected
+by XBRL International at [filings.xbrl.org](https://filings.xbrl.org), which puts no restrictions on using the data.
+Things to know:
+
+- The rating was learned and tested on US companies. It has not been tested on UK bankruptcies.
+- Accounts change once a year, so they can be up to 16 months old.
+- Few UK companies label their share count, so it is worked out as profit for shareholders divided by profit per share.
+  If rounding makes that unreliable, or the result doesn't fit the share price, the company is not rated.
+- Money stays in the currency of the company's own accounts. The interest rate is the Bank of England's overnight rate
+  (SONIA), because there is no free daily one-year rate.
+- Smaller companies on AIM are mostly not covered, because they don't have to publish labelled accounts.
+- To add a company, put a line in `data/uk_tickers.csv`. `python -m monitor.uk` reads new UK reports.
 
 ## Run it yourself
 
@@ -54,6 +68,7 @@ The SEC asks automated tools for a contact address.
 | File | Job |
 |---|---|
 | `monitor/universe.py` | Finds every listed company and boils its filings down to a few figures |
+| `monitor/uk.py` | Reads the yearly reports of London-listed companies |
 | `monitor/accounts.py` | Picks out the figures, using only what was public on a given day |
 | `monitor/prices.py` | Share prices and share splits, fetched politely |
 | `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |

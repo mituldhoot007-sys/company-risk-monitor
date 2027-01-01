@@ -14,7 +14,7 @@ TOOLS = [  # folder, menu name, question, explanation, button
     ("news", "News", "Why did that share price move?",
      "See the biggest moves of the day, whether it was the market or the company, and the news behind it. Then see what past wars, tariffs and scandals did.", "See today's moves"),
     ("companies", "Companies", "Is this company safe, and worth investing in?",
-     "Search any company listed in the US, or many in London. See if it can pay its bills, how its shares have done since listing, and its odds for the next year.", "Look one up"),
+     "Search any company listed in the US, or many in London. See if it can pay its bills. US ones also show how their shares have done since listing, and their odds for the next year.", "Look one up"),
     ("scorecard", "Scorecard", "Were our predictions right?",
      "Company, share and investment predictions are saved the day they're made, then scored when the result is in. Look up what we said about any company.", "Check our record"),
 ]

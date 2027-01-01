@@ -1,8 +1,5 @@
 name: UK company accounts
 on:
-  push:
-    branches: [uk-companies]
-    paths: [monitor/uk.py, .github/workflows/uk.yml]
   schedule:
     - cron: "15 6 * * 6"   # Saturday mornings, before the main refresh
   workflow_dispatch:
@@ -27,7 +24,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "UK accounts"
-          git pull --rebase
+          git pull --rebase -X theirs  # if someone pushed meanwhile, keep the files built just now
           git push
       - if: steps.read.outcome == 'failure'
         run: exit 1
