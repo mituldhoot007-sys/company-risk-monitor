@@ -42,14 +42,20 @@ def well_known() -> list[dict]:
 
 def runway_months(a) -> float | None:
     """For a business that burns cash: how many months its cash lasts at last year's pace."""
-    if a.cash is None or a.cash_flow is None or a.cash_flow >= 0:
+    if a.cash is None or a.cash_flow is None:
         return None
+    if a.cash_flow >= 0:
+        return -1  # brings in more than it spends
     return a.cash / -a.cash_flow * 12
 
 
 def adds_up(c: dict, a, px: dict) -> bool:
     """Companies report the value of shares held by outsiders. If our sum is far below it (or wildly
-    above), the share count and the price do not belong together, as with some foreign shares."""
+    above), the share count and the price do not belong together, as with some foreign shares.
+    Some type that value with three zeros too many or too few. We forgive that when the company's
+    market value also looks sensible next to everything it owns."""
+    if any(d > a.period_end and f > 1 and abs(f * 20 - round(f * 20)) > 0.01 for d, f in px["splits"]):
+        return False  # an odd "split" such as 6.665 is really a spin-off: the accounts describe the old, larger firm
     if not c.get("float") or not c["float"][1]:
         return True
     d, value = date.fromisoformat(c["float"][0]), c["float"][1]
@@ -57,7 +63,13 @@ def adds_up(c: dict, a, px: dict) -> bool:
     if not near or (d - max(near)).days > 10:
         return True
     shares = a.shares * math.prod(f for sd, f in px["splits"] if sd > a.shares_filed)
-    return 0.35 < px["closes"][max(near)] * shares / value < 60
+    ours = px["closes"][max(near)] * shares
+    if a.shares < 1e6 and 0.35 < ours * 1000 / value < 12 and 0.02 < ours * 1000 / a.assets < 50:
+        a.shares *= 1000  # the count was typed in thousands
+        return True
+    if 0.35 < ours / value < 12:
+        return True
+    return 0.02 < ours / a.assets < 50 and any(0.35 < ours / (value * k) < 12 for k in (1000, 0.001))
 
 
 def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: date) -> tuple[list, list]:
@@ -78,6 +90,8 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
             latest = snaps[-1][1]
             if not adds_up(c, latest, p):
                 raise ValueError("figures")
+            for _, a in snaps[:-1]:
+                adds_up(c, a, p)  # repairs the same typing mistake in older filings
             now = rate_company(latest, p, backtest.rate_on(gov, today), today)
         except (ValueError, ZeroDivisionError) as e:
             why = "figures" if str(e) == "figures" else "price" if "price" in str(e) else "figures"

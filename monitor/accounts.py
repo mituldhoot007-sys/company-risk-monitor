@@ -113,8 +113,10 @@ def _shares(facts: dict, asof: date) -> tuple[float, date] | None:
     sheet = _rows(facts, "CommonStockSharesOutstanding", asof, "us-gaap", "shares")
     newest = lambda rows: max(rows, key=lambda r: (r["end"], r["filed"])) if rows else None
     for r in cover + avg + sheet:
-        if 0 < r["val"] < 1e6:  # no listed company here has under a million shares: it was typed in thousands
+        if 0 < r["val"] < 1e5:  # no listed company has this few shares: the count was typed in thousands
             r["val"] *= 1000
+        elif r["val"] > 3e10:  # nor this many: somebody added three zeros
+            r["val"] /= 1000
     c, a, s = newest(cover), newest(avg), newest(sheet)
     main = c or s
     fresh = lambda r: r and (asof - r["end"]).days < 400

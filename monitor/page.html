@@ -173,13 +173,13 @@ const tag=p=>p==null?'<span class="soft">No data</span>':mark(LP[p],PT[p]);
 function reason(c){
   const cu=Math.round(c.cushion*100),v=c.vol>.7?' Its share price jumps around a lot, so a fall that size is easier to imagine.':c.vol<.28?' Its share price is calm, so a fall that size would be unusual.':'';
   let s=c.cushion<=0?'It owes more in the near term than markets think the business is worth.':`The value of the business could fall about ${cu}% before it no longer covered what it owes.${v}`;
-  s+=c.runway!=null?` It spends more cash than it brings in, and has about ${c.runway>48?'four years or more':c.runway<1.5?'a month or less':c.runway+' months'} of cash left at last year’s pace.`:c.cover==null?'':c.ebit<0?' It lost money running its business last year.':c.cover<1.5?' Last year’s profit barely covered, or didn’t cover, its interest.':c.cover<3?' Last year’s profit covered its interest, without much to spare.':' Last year’s profit covered its interest comfortably.';
+  s+=c.runway!=null&&c.runway>=0?` It spends more cash than it brings in, and has about ${c.runway>48?'four years or more':c.runway<1.5?'a month or less':c.runway+' months'} of cash left at last year’s pace.`:c.cover==null?'':c.ebit<0?' It lost money running its business last year'+(c.runway===-1?', though it still brought in more cash than it spent.':'.'):c.cover<1.5?' Last year’s profit barely covered, or didn’t cover, its interest.':c.cover<3?' Last year’s profit covered its interest, without much to spare.':' Last year’s profit covered its interest comfortably.';
   return s;
 }
 const ago=c=>{const o=c.history[9];return o==null?'':c.trend==='worse'?'It has got noticeably worse over the past three months.':c.trend==='better'?'It has improved over the past three months.':''};
 function answer(){
   const c=BY[S.t],el=$('answer');if(!c)return;
-  const title=`<h2>${esc(S.brand||c.nm)}</h2>${S.brand?`<p class="soft">${esc(S.brand)} belongs to ${esc(c.nm)}, so this rates the owner.</p>`:`<p class="soft">${c.t}${c.industry?', '+esc(c.industry.toLowerCase().replace(/^services-/,'')):''}</p>`}`;
+  const title=`<h2>${esc(S.brand||c.nm)}</h2>${S.brand?`<p class="soft">${esc(S.brand)} belongs to ${esc(c.nm)}, so this rates the owner.</p>`:`<p class="soft">${c.t}${c.industry?', '+esc(c.industry.toLowerCase().replace(/^services-/,'').replace(/,? *\(?n\.?e\.?c\.?\)?$|\(no .*$/,'').trim()):''}</p>`}`;
   const court=c.court?`<p><b>Check the news first.</b> On ${date(c.court)} it filed a notice with the US regulator under the heading “Bankruptcy or receivership”. That can be about a subsidiary, a case that has since ended or a filing mistake, so find out which before you rely on the rating.</p>`:'';
   if(c.why){el.innerHTML=`<div class="stack-y">${title}<p class="big">We can’t rate this one</p><p>${NOT[c.why]}</p>${court}</div>`;return}
   const rank=SORT.filter(d=>d<c.risk).length/SORT.length,pc=Math.round(rank*100);
@@ -246,7 +246,7 @@ function start(d){
   for(const c of[...C,...U]){c.nm=D.short[c.t]||nice(c.name);c.risk=(c.score||0)*100-(c.distance||0);BY[c.t]=c}
   SORT=C.map(c=>c.risk);
   IDX=[...D.brands.filter(b=>BY[b[1]]).map(([n,t])=>({label:n,k:norm(n),brand:norm(n)!==norm(BY[t].nm),c:BY[t],size:40})),...[...C,...U].map(c=>({label:c.nm,k:norm(c.nm),tk:c.t.toLowerCase(),c,size:Math.log10((c.equity||1)+1)*6})),...Object.entries(D.also).filter(([,t])=>BY[t]).map(([x,t])=>({label:BY[t].nm,k:x.toLowerCase(),tk:x.toLowerCase(),c:BY[t]}))];
-  $('try').innerHTML='<span class="soft">Try</span>'+[['Starbucks','SBUX'],['Peloton','PTON'],['Old Navy','GAP'],['JetBlue','JBLU'],['Duolingo','DUOL']].filter(x=>BY[x[1]]).map(([n,t])=>`<button class="pill" data-t="${t}"${n==='Old Navy'?' data-b="Old Navy"':''}>${n}</button>`).join('');
+  $('try').innerHTML='<span class="soft">Try</span>'+[['Starbucks','SBUX'],['Peloton','PTON'],['Old Navy','GAP'],['JetBlue','JBLU'],['Netflix','NFLX']].filter(x=>BY[x[1]]).map(([n,t])=>`<button class="pill" data-t="${t}"${n==='Old Navy'?' data-b="Old Navy"':''}>${n}</button>`).join('');
   fixed();names();quiz();mood();
   const h=()=>{const k=location.hash.slice(1),c=k&&[...C,...U].find(c=>c.t.toLowerCase().replace(/[^a-z0-9-]/g,'-')===k);return c&&c.t};
   addEventListener('hashchange',()=>{const t=h();if(t&&t!==S.t)go(t,null,true)});

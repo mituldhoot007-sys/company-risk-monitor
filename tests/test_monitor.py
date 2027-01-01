@@ -100,7 +100,7 @@ def test_cash_runway():
     a = Accounts(date(2024, 1, 1), 100, 40, 20, 50, 30, 120, 10, 5, 1e7, date(2024, 2, 1), 30, -60)
     assert runway_months(a) == 6
     a.cash_flow = 10
-    assert runway_months(a) is None
+    assert runway_months(a) == -1
 
 
 def test_mismatched_share_count_is_refused():
@@ -109,6 +109,11 @@ def test_mismatched_share_count_is_refused():
     px = {"closes": {date(2023, 6, 30): 10.0}, "splits": []}
     assert adds_up({"float": ["2023-06-30", 9e7]}, a, px)
     assert not adds_up({"float": ["2023-06-30", 1e9]}, a, px)
+    assert not adds_up({"float": ["2023-06-30", 5e6]}, a, px)
+    big = Accounts(date(2024, 1, 1), 2e8, 40, 20, 50, 30, 120, 10, 5, 1e7, date(2024, 2, 1))
+    assert adds_up({"float": ["2023-06-30", 9e10]}, big, px)  # value typed with three extra zeros
+    px["splits"] = [(date(2024, 3, 1), 6.665)]
+    assert not adds_up({"float": ["2023-06-30", 9e7]}, big, px)
 
 
 def test_bankruptcy_report_is_found():
@@ -117,3 +122,10 @@ def test_bankruptcy_report_is_found():
     assert bankruptcy(r, date(2027, 1, 1)) == "2026-12-01"
     r["items"] = ["5.02", ""]
     assert bankruptcy(r, date(2027, 1, 1)) is None
+
+
+def test_share_count_in_thousands_is_repaired_from_the_reported_value():
+    from monitor.build import adds_up
+    a = Accounts(date(2024, 1, 1), 2e9, 40, 20, 50, 30, 120, 10, 5, 180049, date(2024, 2, 1))
+    assert adds_up({"float": ["2023-06-30", 1.5e9]}, a, {"closes": {date(2023, 6, 30): 10.0}, "splits": []})
+    assert a.shares == 180049000
