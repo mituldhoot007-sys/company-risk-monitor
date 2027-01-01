@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from monitor import uk
+from monitor import prices, uk
 
 Y, END = "2025-01-01T00:00:00/2026-01-01T00:00:00", "2026-01-01T00:00:00"
 
@@ -41,3 +41,15 @@ def test_no_split_between_near_and_later_bills_means_no_rating():
 def test_ignores_half_years_and_segment_figures():
     d = doc(Revenue=("2025-07-01T00:00:00/2026-01-01T00:00:00", 5.0, "iso4217:GBP", 0))
     assert "revenue" not in uk.figures(d)
+
+
+def test_pence_and_dollars_are_restated_in_the_accounts_currency():
+    day = date(2026, 12, 31)
+    cs = [{"t": "A.L", "currency": "USD", "quote": "GBp"}, {"t": "B.L", "currency": "GBP", "quote": "GBp"},
+          {"t": "C.L", "currency": "GBP", "quote": "USD"}, {"t": "D.L", "currency": "ZAR", "quote": "GBp"}]
+    got = uk.in_accounts_currency(cs, {c["t"]: {day: 200.0} for c in cs}, {"GBP": 1.0, "USD": 0.8})
+    assert {t: round(p[day], 6) for t, p in got.items()} == {"A.L": 2.5, "B.L": 2.0, "C.L": 160.0}
+
+
+def test_london_tickers_keep_their_dot():
+    assert [prices.yahoo_name(t) for t in ("TSCO.L", "BRK.B")] == ["TSCO.L", "BRK-B"]

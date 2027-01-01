@@ -13,7 +13,7 @@ from __future__ import annotations
 import csv, json, sys, time
 from datetime import date, timedelta
 import requests
-from . import sources
+from . import prices, sources
 from .accounts import Accounts
 from .universe import pack
 
@@ -156,6 +156,27 @@ def companies(today: date) -> list[dict]:
                 c["why"], c["snaps"] = "late", []
         out.append(c)
     return out
+
+
+def in_accounts_currency(found: list[dict], closes: dict, fx: dict) -> dict:
+    """London prices are mostly in pence, while some firms report in dollars or euros. Restate each
+    price in the currency of the accounts at the latest exchange rate, so that exchange-rate moves
+    don't look like share-price moves. `fx` is the value of one unit of each currency in pounds."""
+    out = {}
+    for c in found:
+        px = closes.get(c["t"])
+        if not px or c["currency"] not in fx:
+            continue
+        unit = 0.01 if c["quote"] == "GBp" else fx[c["quote"]]
+        out[c["t"]] = {d: p * unit / fx[c["currency"]] for d, p in px.items()}
+    return out
+
+
+def exchange_rates(currencies: set[str]) -> dict:
+    """Value of one unit of each currency in pounds."""
+    pairs = {f"{c}GBP=X": c for c in currencies - {"GBP"}}
+    got = prices.closes(list(pairs))
+    return {"GBP": 1.0} | {pairs[t]: px[max(px)] for t, px in got.items()}
 
 
 # ---- downloading ----
