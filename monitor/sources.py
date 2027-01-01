@@ -114,3 +114,8 @@ def fred(series: str) -> dict[date, float]:
     if not out:
         raise RuntimeError(f"FRED returned no numbers for {series}")
     return out
+
+
+def rate_on(series: dict, d: date) -> float:
+    """The one-year government interest rate on a day, as a fraction."""
+    return series[max(k for k in series if k <= d)] / 100

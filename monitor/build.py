@@ -1,12 +1,12 @@
 """Daily job: rate every company and write docs/companies/data.json for the page.
 
-Usage: python -m monitor.build [--backtest]   (the second form also replays past bankruptcies)
+Usage: python -m monitor.build
 """
 from __future__ import annotations
 import csv, json, math, sys
 from datetime import date, datetime, timedelta, timezone
-from . import backtest, prices, sources
-from .score import LEVELS, rate_company
+from . import prices, sources
+from .score import CUTS, LEVELS, LIMITS, METHOD, rate_company, weights
 from .universe import OUT as UNIVERSE, unpack
 
 GROUPS = {"AAA": "BAMLC0A1CAAA", "AA": "BAMLC0A2CAA", "A": "BAMLC0A3CA", "BBB": "BAMLC0A4CBBB",
@@ -32,8 +32,8 @@ def mood(series: dict) -> dict:
 
 
 SITE = sources.ROOT / "docs/companies"
-COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "z", "cover", "points", "equity", "vol", "bills",
-        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court", "cik"]
+COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "borrowed", "cover", "points", "equity", "vol", "bills",
+        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court", "cik", "owes", "change"]
 
 
 def well_known() -> list[dict]:
@@ -92,7 +92,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
                 raise ValueError("figures")
             for _, a in snaps[:-1]:
                 adds_up(c, a, p)  # repairs the same typing mistake in older filings
-            now = rate_company(latest, p, backtest.rate_on(gov, today), today)
+            now = rate_company(latest, p, sources.rate_on(gov, today), today)
         except (ValueError, ZeroDivisionError) as e:
             why = "figures" if str(e) == "figures" else "price" if "price" in str(e) else "figures"
             unrated.append({**label, "why": why, "court": c["court"]})
@@ -101,7 +101,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
         for d in days:
             known = [a for k, a in snaps if k <= d]
             try:
-                h = rate_company(known[-1], p, backtest.rate_on(gov, d), d)
+                h = rate_company(known[-1], p, sources.rate_on(gov, d), d)
                 hist.append(r(h["distance"], 1))
                 levels.append(h["level"])
             except (ValueError, IndexError, ZeroDivisionError):
@@ -113,12 +113,12 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
             drift = now["distance"] - hist[-3]
             trend = "worse" if step > 0 or drift < -1 else "better" if step < 0 or drift > 1 else "steady"
         pt = now["points"]
-        rows.append([c["t"], c["name"], c["industry"], now["level"], r(now["score"]), r(now["distance"]), r(now["cushion"]),
-                     r(now["z"], 1), r(now["coverage"], 1), [pt["market"], pt["accounts"], pt["interest"]],
+        rows.append([c["t"], c["name"], c["industry"], now["level"], r(now["score"], 3), r(now["distance"]), r(now["cushion"]),
+                     r(now["borrowed"], 3), r(now["coverage"], 1), [pt[k] for k in pt],
                      r(now["equity"] / 1e6, 1), r(now["vol"], 3), r(now["bills"] / 1e6, 1),
                      r(now["ebit"] and now["ebit"] / 1e6, 1), r(now["interest"] and now["interest"] / 1e6, 1),
                      r(runway_months(latest), 0), now["accounts_date"].isoformat(), now["price_day"].isoformat(),
-                     trend, hist + [r(now["distance"], 1)], c["court"], c["cik"]])
+                     trend, hist + [r(now["distance"], 1)], c["court"], c["cik"], r(now["liabilities"] / 1e6, 1), r(now["change"], 3)])
     return rows, unrated
 
 
@@ -151,18 +151,15 @@ def main() -> None:
     splits = prices.refresh_splits(wanted, how_many=700)
     prices.spot_new_splits(px, splits)
     rows, unrated = rate_all(universe, px, splits, gov, today)
-    bt_path = sources.ROOT / "data/backtest.json"
-    if "--backtest" in sys.argv:
-        bt_path.write_text(json.dumps(backtest.run([r[0] for r in rows], {c["t"]: c["cik"] for c in universe}, gov), indent=1))
     week = lambda s: [[d.isoformat(), s[d]] for d in sorted(s) if d.weekday() == 4 and d > today - timedelta(days=3 * 365)]
     short = {w["ticker"]: w["name"] for w in well_known() if w["name"]}
     brands = [[b["brand"], b["ticker"]] for b in csv.DictReader((sources.ROOT / "brands.csv").open())]
     head = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"),
-            "rate": backtest.rate_on(gov, today), "extra": {g: s[max(s)] for g, s in spreads.items()},
+            "rate": sources.rate_on(gov, today), "extra": {g: s[max(s)] for g, s in spreads.items()},
             "known": [w["ticker"] for w in well_known()], "short": short, "brands": brands,
             "also": {x: c["t"] for c in universe for x in c.get("also", [])},
             "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}},
-            "backtest": json.loads(bt_path.read_text()), "quiz": json.loads((sources.ROOT / "data/quiz.json").read_text()), "cols": COLS}
+            "method": METHOD, "model": {**weights(), "limits": LIMITS, "cuts": CUTS}, "study": json.loads((sources.ROOT / "data/study.json").read_text()), "quiz": json.loads((sources.ROOT / "data/quiz.json").read_text()), "cols": COLS}
     j = lambda o: json.dumps(o, separators=(",", ":"), allow_nan=False)
     # One company per line, so each day's change stays small in the project history.
     SITE.mkdir(parents=True, exist_ok=True)

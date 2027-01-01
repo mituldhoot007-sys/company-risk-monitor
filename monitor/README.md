@@ -18,8 +18,25 @@ Private companies and most non-US companies are not covered.
 3. `python -m hub.build` adds the shared menu
 4. `python -m http.server -d docs`, then open http://localhost:8000/companies/
 
-Other commands: `python -m monitor.universe` re-reads every company's accounts (about 30 minutes),
-`python -m monitor.build --backtest` also replays past bankruptcies, `python -m pytest` runs the checks.
+Other commands: `python -m monitor.universe` re-reads every company's accounts (about 30 minutes) and
+`python -m pytest` runs the checks.
+
+## How the rating was built and tested
+
+The rating is a logistic regression on four clues: distance to default (Merton), leverage at market value,
+interest cover and the past year's share price change. It gives a chance of bankruptcy within 12 months.
+
+- **Data:** every US-listed company that reported a bankruptcy (8-K item 1.03) since 2010, and a random 40% of those that
+  did not, including companies later bought or closed. Banks, insurers and property companies are left out.
+- **Learned on** 172 companies that failed before 2019. **Tested on** 252 that failed later, out of 1,780 companies.
+- **Result on the later ones:** it ranks a company about to fail as riskier 92% of the time (90% to 93%), against 88% for
+  the old rating and 79% for the Altman score. "Be careful" caught 84% and wrongly flagged 12%. The old rating
+  caught 94% and wrongly flagged 30%.
+- **Limits:** the clues and cut-offs were chosen on the older half only, but the old rating's results on all years had been
+  seen first. 830 bankruptcies were found, 599 of them by listed companies, and 443 had usable prices and accounts.
+
+`python -m monitor.study.fit` repeats the learning and the test from `data/study/panel.csv.gz` in seconds.
+Rebuilding that file from scratch takes about an hour: run `monitor.study.collect`, then `monitor.study.panel`.
 
 ## How it updates itself
 
@@ -38,14 +55,15 @@ The SEC asks automated tools for a contact address.
 | `monitor/accounts.py` | Picks out the figures, using only what was public on a given day |
 | `monitor/prices.py` | Share prices and share splits, fetched politely |
 | `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |
-| `monitor/score.py` | Turns three tests into one rating |
-| `monitor/backtest.py` | Replays real bankruptcies |
+| `monitor/score.py` | Turns four clues into a chance, and the chance into one rating |
+| `monitor/study/` | Collects past bankruptcies, learns the rating and tests it |
 | `monitor/quiz.py` | Makes the quiz by setting each bankruptcy beside three survivors that looked just as weak (run by hand) |
 | `monitor/build.py` | Daily job, writes `docs/companies/data.json` |
 | `monitor/page.html` | The page |
 | `brands.csv` | Which company owns which brand. Add your own |
 | `companies.csv` | The household names shown on the page |
-| `data/rating_changes.csv` | Every rating change, dated, to check later |
+| `data/rating_changes.csv` | Every rating change, dated. The jump on 1 January 2027 is the change of method |
 
-Prices of the failed companies in `data/bankrupt_prices` are a saved copy from Alpha Vantage, because live sites
+Old share prices for the big test come from the SEC's "fails to deliver" files, which keep companies that no longer trade.
+The quiz uses older copies: prices of the failed companies in `data/bankrupt_prices` are a saved copy from Alpha Vantage, because live sites
 drop failed companies. Lending-cost data is © ICE BofA via FRED. Educational use only. Not financial advice.

@@ -1,0 +1,236 @@
+{
+ "method": "2",
+ "failures": 252,
+ "companies": 1780,
+ "learned_from": 172,
+ "usable": 443,
+ "checks": 29763,
+ "ranks": {
+  "monitor": [
+   0.919,
+   0.904,
+   0.934
+  ],
+  "old": [
+   0.878,
+   0.863,
+   0.892
+  ],
+  "distance": [
+   0.898,
+   0.882,
+   0.914
+  ],
+  "pricefall": [
+   0.843,
+   0.818,
+   0.864
+  ],
+  "altman": [
+   0.793,
+   0.767,
+   0.818
+  ]
+ },
+ "gain": [
+  0.031,
+  0.05
+ ],
+ "high": {
+  "caught": 0.838,
+  "false": 0.118
+ },
+ "flagged": {
+  "caught": 0.918,
+  "false": 0.263
+ },
+ "old_high": {
+  "caught": 0.94,
+  "false": 0.302
+ },
+ "small": {
+  "new": {
+   "caught": 0.875,
+   "false": 0.261
+  },
+  "old": {
+   "caught": 0.968,
+   "false": 0.574
+  }
+ },
+ "fail_rate": {
+  "Lower": 0.00122,
+  "Watch": 0.00596,
+  "High": 0.07218
+ },
+ "share": {
+  "Lower": 0.73,
+  "Watch": 0.144,
+  "High": 0.126
+ },
+ "old_fail_rate": {
+  "Lower": 0.00035,
+  "Watch": 0.00158,
+  "High": 0.03292
+ },
+ "leads": {
+  "12 months": {
+   "n": 217,
+   "Lower": 0.129,
+   "Watch": 0.157,
+   "High": 0.714
+  },
+  "6 months": {
+   "n": 212,
+   "Lower": 0.09,
+   "Watch": 0.104,
+   "High": 0.807
+  },
+  "3 months": {
+   "n": 217,
+   "Lower": 0.055,
+   "Watch": 0.069,
+   "High": 0.876
+  }
+ },
+ "table": [
+  {
+   "name": "PG&E",
+   "filed": "2019-01-14",
+   "12 months": {
+    "level": "Watch"
+   },
+   "6 months": {
+    "level": "Watch"
+   },
+   "3 months": {
+    "level": "Watch"
+   }
+  },
+  {
+   "name": "EchoStar",
+   "filed": "2026-08-03",
+   "3 months": {
+    "level": "Lower"
+   }
+  },
+  {
+   "name": "Chesapeake Energy",
+   "filed": "2020-06-29",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "QVC Group",
+   "filed": "2026-04-17",
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Optimum",
+   "filed": "2026-12-17",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Frontier Communications",
+   "filed": "2020-04-15",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Bed Bath & Beyond",
+   "filed": "2023-04-24",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Dean Foods",
+   "filed": "2019-11-12",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Windstream",
+   "filed": "2019-02-28",
+   "12 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Ascena (Ann Taylor)",
+   "filed": "2020-07-23",
+   "12 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Yellow (trucking)",
+   "filed": "2023-08-07",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  },
+  {
+   "name": "Big Lots",
+   "filed": "2024-09-10",
+   "12 months": {
+    "level": "High"
+   },
+   "6 months": {
+    "level": "High"
+   },
+   "3 months": {
+    "level": "High"
+   }
+  }
+ ]
+}

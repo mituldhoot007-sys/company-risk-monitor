@@ -83,21 +83,23 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 
   <h2 id="bttitle"></h2><p id="bttext"></p>
   <div class="two">
     <div class="stack-y"><h3>Who ranks failures as riskier, more often?</h3><p class="small soft">Chance that a company about to fail scored worse than a survivor on the same day. The line at 50% is a coin toss.</p><div id="bars"></div><p class="small soft" id="btnote"></p></div>
-    <div class="stack-y"><h3>What it said before each bankruptcy</h3><div class="scroll"><table id="bt"></table></div></div>
+    <div class="stack-y"><h3>The 12 biggest bankruptcies it was tested on</h3><div class="scroll"><table id="bt"></table></div></div>
   </div>
 </section>
 <section class="band stack-y">
   <h2>How the rating works</h2>
-  <div class="three">
-    <div class="stack-y"><h3>Share-price test</h3><p>Compares what the whole business is worth with what it owes, and asks how many typical yearly swings would wipe out the gap. It counts double because share prices react every day.</p><p class="small soft">Merton model, 1974. Under 1.5 swings fails, under 3 is a caution.</p></div>
-    <div class="stack-y"><h3>Accounts test</h3><p>Blends five figures from the company’s own accounts, such as cash on hand, past profits and sales, into one health score.</p><p class="small soft">Altman Z-score, 1968. Under 1.81 fails, under 2.99 is a caution.</p></div>
-    <div class="stack-y"><h3>Interest test</h3><p>Asks how many times over last year’s profit from running the business would cover the interest on its loans.</p><p class="small soft">Interest cover. Under 1.5 times fails, under 3 is a caution.</p></div>
+  <p>It weighs four clues. How much each one counts was learned from US bankruptcies before 2019, not chosen by us.</p>
+  <div class="two">
+    <div class="stack-y"><h3>Room before trouble</h3><p>Compares what the whole business is worth with what it owes, and asks how many typical yearly swings would wipe out the gap.</p><p class="small soft">Distance to default, from the Merton model, 1974.</p></div>
+    <div class="stack-y"><h3>How much is borrowed</h3><p>What it owes, as a share of what it owes plus what its shares are worth. This clue counts the most.</p><p class="small soft">Leverage at market value.</p></div>
+    <div class="stack-y"><h3>Profit against interest</h3><p>How many times last year’s profit from running the business would cover the interest on its loans.</p><p class="small soft">Interest cover.</p></div>
+    <div class="stack-y"><h3>Share price over a year</h3><p>A long slide often means investors can already see a problem that isn’t in the accounts yet.</p><p class="small soft">Twelve-month price change.</p></div>
   </div>
   <div>
     <details><summary>Which companies are covered?</summary><p id="cover"></p></details>
-    <details><summary>What do the three answers mean?</summary><p>Each test gives 0 (pass), 1 (caution) or 2 (fail). We average them, counting the share-price test twice. An average of 1.25 or more is “Be careful”, 0.5 or more is “Some warning signs”, and anything lower is “Looks solid”. Small young companies often get “Be careful”, and most of them don’t go bankrupt.</p></details>
+    <details><summary>What do the three answers mean?</summary><p id="bands"></p></details>
     <details><summary>Where does the information come from, and how fresh is it?</summary><p>Share prices are daily closes from Yahoo Finance, updated on weekdays. Accounts come from filings with the US regulator (SEC), which change every three months and are re-read weekly. Borrowing costs come from the US central bank’s FRED database.</p></details>
-    <details><summary>What can it get wrong?</summary><p>It can’t see fraud, a lawsuit, a loan that suddenly falls due or a rescue by investors. Carmakers look riskier than they are, because their accounts include car loans made to customers. Jumpy share prices can flag a company that has plenty of cash, even when the price has been rising. It also says nothing about whether a company treats people well.</p></details>
+    <details><summary>What can it get wrong?</summary><p>It can’t see fraud, a lawsuit, a loan that suddenly falls due or a rescue by investors. Carmakers look riskier than they are, because their accounts include car loans made to customers. It misses companies that fail suddenly: PG&amp;E went bankrupt over wildfire claims while its accounts looked only slightly weak. Small, loss-making companies with debt still get “Be careful” more often than they fail. It also says nothing about whether a company treats people well.</p></details>
   </div>
 </section>
 </main>
@@ -121,6 +123,8 @@ window.merton=merton;
 // What-if: a price fall or extra debt does not calm the business itself, so hold its own swings (s) fixed.
 function whatif(c,px,debt,vol){const s=merton(c.equity,c.vol,c.bills,c.rate).s*(1+vol/100),E=c.equity*(1+px/100),B=c.bills*(1+debt/100),d1=V=>(Math.log(V/B)+c.rate+s*s/2)/s,V=solve(V=>V*cdf(d1(V))-B*Math.exp(-c.rate)*cdf(d1(V)-s)-E,E*.999,E+B);return d1(V)-s}
 window.whatif=whatif;
+const LEVELS=['Lower','Watch','High'],chance=(distance,borrowed,cover,change)=>{const m=D.model,v={distance,borrowed,cover,change:Math.log(Math.max(.01,1+change))};let t=m.start;for(const k in m.weight){const[a,b]=m.limits[k],x=v[k]==null?m.missing[k]:Math.min(b,Math.max(a,v[k]));t+=m.weight[k]*(x-m.typical[k])/m.spread[k]}return 1/(1+Math.exp(-t))},level=p=>LEVELS[D.model.cuts.filter(c=>p>=c).length];
+window.chance=chance;
 function lines(svg,pts,{h=170,bands,fmt,name}){
   const W=svg.clientWidth,L=6,R=46,T=12,B=24,ys=pts.map(p=>p[1]),lo=Math.min(0,...ys),hi=Math.max(...ys,bands?4:0)*1.05,x=i=>L+(W-L-R)*i/Math.max(1,pts.length-1),y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
   svg.setAttribute('viewBox',`0 0 ${W} ${h}`);svg.style.height=h+'px';
@@ -169,8 +173,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&hitsNow.length){e.preventDefault();choo
 document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('hits').innerHTML=''});
 
 function go(t,brand,quiet){S={...S,t,brand:brand||null,px:0,debt:0,vol:0};answer();window.Outlook&&Outlook.show(BY[t]);if(!quiet){history.replaceState(null,'','#'+t.toLowerCase().replace(/[^a-z0-9-]/g,'-'));$('answer').scrollIntoView({block:'start'})}}
-const PT=['Pass','Caution','Fail'],LP=['Lower','Watch','High'];
-const level=p=>{const w=[2,1,1];let a=0,b=0;p.forEach((v,i)=>{if(v!=null){a+=w[i]*v;b+=w[i]}});a/=b;return a>=1.25?'High':a>=.5?'Watch':'Lower'};
+const PT=['Lowers risk','Typical','Raises risk'],LP=['Lower','Watch','High'];
 const tag=p=>p==null?'<span class="soft">No data</span>':mark(LP[p],PT[p]);
 function reason(c){
   const cu=Math.round(c.cushion*100),v=c.vol>.7?' Its share price jumps around a lot, so a fall that size is easier to imagine.':c.vol<.28?' Its share price is calm, so a fall that size would be unusual.':'';
@@ -179,20 +182,22 @@ function reason(c){
   return s;
 }
 const ago=c=>{const o=c.history[9];return o==null?'':c.trend==='worse'?'It has got noticeably worse over the past three months.':c.trend==='better'?'It has improved over the past three months.':''};
+const odds=l=>{const f=D.study.fail_rate[l];return f>=.03?`${Math.round(f*100)} in 100`:f>=.0015?`${Math.round(f*1000)} in 1,000`:'1 in 1,000'};
 function answer(){
   const c=BY[S.t],el=$('answer');if(!c)return;
   const title=`<h2>${esc(S.brand||c.nm)}</h2>${S.brand?`<p class="soft">${esc(S.brand)} belongs to ${esc(c.nm)}, so this rates the owner.</p>`:`<p class="soft">${c.t}${c.industry?', '+esc(c.industry.toLowerCase().replace(/^services-/,'').replace(/,? *\(?n\.?e\.?c\.?\)?$|\(no .*$/,'').trim()):''}</p>`}`;
   const court=c.court?`<p><b>Check the news first.</b> On ${date(c.court)} it filed a notice with the US regulator under the heading “Bankruptcy or receivership”. That can be about a subsidiary, a case that has since ended or a filing mistake, so find out which before you rely on the rating.</p>`:'';
   if(c.why){el.innerHTML=`<div class="stack-y">${title}<p class="big">We can’t rate this one</p><p>${NOT[c.why]}</p>${court}</div>`;return}
   const rank=SORT.filter(d=>d<c.risk).length/SORT.length,pc=Math.round(rank*100);
-  el.innerHTML=`<div class="cols"><div class="stack-y">${title}<p class="big">${icon(c.level)}${SAY[c.level]}</p><p>${reason(c)} ${ago(c)}</p>${court}
+  el.innerHTML=`<div class="cols"><div class="stack-y">${title}<p class="big">${icon(c.level)}${SAY[c.level]}</p><p>${reason(c)} ${ago(c)}</p><p class="soft">In our test, about ${odds(c.level)} companies with this answer went bankrupt within a year.</p>${court}
    <h3 style="margin-top:28px">${{work:'Before you take a job there',buy:'Before you buy',supply:'Before you supply them',look:'What to look at next'}[S.plan]}</h3><ul>${ADVICE[S.plan][c.level].map(a=>`<li>${a}</li>`).join('')}</ul>${S.plan==='buy'?UK:''}</div>
   <div class="stack-y"><h3>Compared with everyone else</h3><div class="rank"><i style="left:calc(${pc}% - 2px)"></i></div><div class="row small soft" style="justify-content:space-between"><span>Safest</span><span>Riskiest</span></div><p>Riskier than ${pc}% of the ${C.length.toLocaleString('en-GB')} companies we rate.</p>
    <h3 style="margin-top:28px">Safety margin over the past year</h3><svg id="hist" role="img" aria-label="Safety margin month by month"></svg><p class="small soft">Typical yearly swings between what the business is worth and what it owes. Higher is safer.</p></div></div>
-  <div style="margin-top:28px"><details><summary>Show the three tests and the figures</summary><div class="tests">
-   <div>${tag(c.points[0])}<span><b>Share-price test.</b> The business is worth about ${money(merton(c.equity,c.vol,c.bills,D.rate).V)}. We count ${money(c.bills)} of what it owes: everything due within a year plus half of the rest. The gap is ${c.distance.toFixed(1)} typical yearly swings.</span></div>
-   <div>${tag(c.points[1])}<span><b>Accounts test.</b> ${c.z==null?'The company doesn’t publish every figure this needs.':`Health score of ${c.z.toFixed(1)}. Above 3 is healthy and below 1.8 is a warning.`}</span></div>
-   <div>${tag(c.points[2])}<span><b>Interest test.</b> ${c.cover==null?'The company doesn’t publish a separate interest figure.':c.ebit<0?`It lost ${money(c.ebit)} running the business and owed ${money(c.interest)} of interest.`:`Profit of ${money(c.ebit)} against ${money(c.interest)} of interest, or ${c.cover>99?'over 99':c.cover.toFixed(1)} times.`}</span></div></div>
+  <div style="margin-top:28px"><details><summary>Show the four clues and the figures</summary><div class="tests">
+   <div>${tag(c.points[0])}<span><b>Room before trouble.</b> The business is worth about ${money(merton(c.equity,c.vol,c.bills,D.rate).V)}. We count ${money(c.bills)} of what it owes: everything due within a year plus half of the rest. The gap is ${c.distance.toFixed(1)} typical yearly swings.</span></div>
+   <div>${tag(c.points[1])}<span><b>How much is borrowed.</b> It owes ${money(c.owes)} in total and its shares are worth ${money(c.equity)}, so ${Math.round(c.borrowed*100)}% is borrowed.</span></div>
+   <div>${tag(c.points[2])}<span><b>Profit against interest.</b> ${c.cover==null?'The company doesn’t publish a separate interest figure.':c.ebit<0?`It lost ${money(c.ebit)} running the business and owed ${money(c.interest)} of interest.`:`Profit of ${money(c.ebit)} against ${money(c.interest)} of interest, or ${c.cover>99?'over 99':c.cover.toFixed(1)} times.`}</span></div>
+   <div>${tag(c.points[3])}<span><b>Share price over a year.</b> ${Math.abs(c.change)<.005?'No change':(c.change<0?'Down ':'Up ')+Math.abs(Math.round(c.change*100))+'%'}.</span></div></div>
    <p class="small soft">Accounts up to ${date(c.accounts)}. Share price from ${date(c.price)}. ${c.cik?`<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=${c.cik}&amp;type=10-&amp;dateb=&amp;owner=exclude&amp;count=20" target="_blank" rel="noopener">Check the original filings at the US regulator</a>`:""}</p></details>
    <details><summary>Try “what if?”</summary><div class="sim" style="padding-bottom:20px">
    <label for="px"><span>Share price</span><output id="o-px"></output><input id="px" type="range" min="-90" max="100" step="5" value="${S.px}"></label>
@@ -202,12 +207,12 @@ function answer(){
 }
 function sim(c){
   const d=whatif({...c,rate:D.rate},S.px,S.debt,S.vol),f=v=>v===0?'as today':(v>0?'+':'')+v+'%';['px','debt','vol'].forEach(k=>$('o-'+k).textContent=f(S[k]));
-  const l=level([d<1.5?2:d<3?1:0,c.points[1],c.points[2]]);
-  $('simout').innerHTML=S.px||S.debt||S.vol?`The safety margin would go from ${c.distance.toFixed(1)} to <b>${d.toFixed(1)}</b> swings, and the answer would ${l===c.level?'stay':'become'} ${mark(l)}<br><span class="small soft">Only the share-price test is re-run. The other two are held as they are.</span>`:'Move a slider to see how the answer responds.';
+  const E=c.equity*(1+S.px/100),owes=c.owes*(1+S.debt/100),l=level(chance(d,owes/(owes+E),c.cover==null?null:c.cover/(c.cover>0?Math.max(.01,1+S.debt/100):1),(1+c.change)*(1+S.px/100)-1));
+  $('simout').innerHTML=S.px||S.debt||S.vol?`The safety margin would go from ${c.distance.toFixed(1)} to <b>${d.toFixed(1)}</b> swings, and the answer would ${l===c.level?'stay':'become'} ${mark(l)}<br><span class="small soft">More debt also means more interest to pay. Profit stays as it is.</span>`:'Move a slider to see how the answer responds.';
 }
 function hist(c){
   const svg=$('hist');if(!svg)return;const n=c.history.length,p=new Date(...c.price.split('-').map((v,i)=>i===1?v-1:+v)),pts=c.history.map((v,i)=>{const d=new Date(p);d.setDate(d.getDate()-Math.round((n-1-i)*30.44));return[`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,v]}).filter(x=>x[1]!=null);
-  lines(svg,pts,{bands:true,fmt:v=>v.toFixed(1),name:'swings of room'});
+  lines(svg,pts,{fmt:v=>v.toFixed(1),name:'swings of room'});
 }
 
 const short=m=>{const a=Math.abs(m);return(m<0?'−$':'$')+(a>=1e4?(a/1e3).toFixed(0)+'bn':a>=1e3?(a/1e3).toFixed(1)+'bn':a>=10?a.toFixed(0)+'m':a.toFixed(1)+'m')};
@@ -234,20 +239,22 @@ function fixed(){
   const M=D.mood,z=M.junk.z,feel=z>2?'unusually nervous':z>.75?'more nervous than usual':z<-.75?'more relaxed than usual':'in their usual mood';
   $('moodtitle').textContent=`Lenders are ${feel}`;
   $('moodtext').textContent=`Risky companies now pay ${M.junk.now.toFixed(1)}% a year more than the US government to borrow, against an average of ${M.junk.avg.toFixed(1)}% over the past year. When this jumps, weak companies find it harder to replace old loans, so more of them fail.`;
-  const H=D.backtest.horizons,s=H['6 months'],pc=v=>Math.round(v*100)+'%',r=s.rates;
-  $('bttitle').textContent=`Does it work? It caught ${s.caught_high} of ${s.cases}, with plenty of false alarms`;
-  $('bttext').textContent=`We replayed ${s.cases} real bankruptcies using only what the public knew at the time. Six months before filing, ${s.caught_high} of ${s.cases} would have got “Be careful”. So would ${pc(s.false_high)} of a random group of companies that survived. Treat “Be careful” as a reason to look closer, not a prediction.`;
-  const NM={monitor:'This checker',distance:'Share-price test alone',altman:'Altman score alone',pricefall:'Biggest share-price fall'};
-  $('bars').innerHTML=Object.entries(H).map(([h,x])=>`<p style="margin-top:18px"><b>${h} before</b></p>`+Object.keys(NM).map(k=>`<div class="bar"><span>${NM[k]}</span><span class="track"><i class="${k==='monitor'||k==='distance'?'us':''}" style="width:${x.rates[k][0]*100}%"></i><span style="position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)"></span></span><span>${pc(x.rates[k][0])}</span></div>`).join('')).join('');
-  $('btnote').textContent=`${s.cases} cases is a small sample. At six months the likely range is ${pc(r.monitor[1])} to ${pc(r.monitor[2])} for this checker, ${pc(r.altman[1])} to ${pc(r.altman[2])} for the Altman score and ${pc(r.pricefall[1])} to ${pc(r.pricefall[2])} for the share-price fall. The survivors all still exist today, which flatters every method.`;
-  $('bt').innerHTML=`<tr><th>Company</th>${Object.keys(H).map(h=>`<th>${h} before</th>`).join('')}</tr>`+D.backtest.table.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="soft">failed ${new Date(x.filed.slice(0,7)+'-15').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></td>${Object.keys(H).map(h=>`<td>${x[h]?mark(x[h].level,{High:'Careful',Watch:'Warning',Lower:'Solid'}[x[h].level]):'<span class="soft">No data</span>'}</td>`).join('')}</tr>`).join('');
+  const T=D.study,pc=v=>Math.round(v*100)+'%',n10=v=>Math.round(v*10),K=T.ranks;
+  $('bttitle').textContent=`Does it work? It caught ${n10(T.high.caught)} in 10 bankruptcies it had never seen`;
+  $('bttext').textContent=`We learned the rating from ${T.learned_from} US bankruptcies before 2019, then tested it on ${T.failures} later ones, using only what was public at the time. In the year before they failed, “Be careful” showed ${pc(T.high.caught)} of the time. It also showed for ${pc(T.high.false)} of companies that didn’t fail. Our old rating caught ${pc(T.old_high.caught)}, but gave ${pc(T.old_high.false)} of the others the same warning.`;
+  const NM={monitor:'This rating',distance:'Room before trouble alone',old:'Our old rating',pricefall:'Biggest share-price fall',altman:'Altman score (1968)'};
+  $('bars').innerHTML=Object.keys(NM).map(k=>`<div class="bar"><span>${NM[k]}</span><span class="track"><i class="${k==='monitor'?'us':''}" style="width:${K[k][0]*100}%"></i><span style="position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)"></span></span><span>${pc(K[k][0])}</span></div>`).join('');
+  $('btnote').textContent=`The likely range is ${pc(K.monitor[1])} to ${pc(K.monitor[2])} for this rating and ${pc(K.old[1])} to ${pc(K.old[2])} for the old one. The test used ${T.companies.toLocaleString('en-GB')} listed companies, including ones that were later bought or closed. “Went bankrupt” means a “Bankruptcy or receivership” report to the US regulator. A few of those, such as EchoStar’s, may be about only part of a company, but we count them all.`;
+  const H=Object.keys(T.leads);
+  $('bt').innerHTML=`<tr><th>Company</th>${H.map(h=>`<th>${h} before</th>`).join('')}</tr>`+T.table.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="soft">failed ${new Date(x.filed.slice(0,7)+'-15').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></td>${H.map(h=>`<td>${x[h]?mark(x[h].level,{High:'Careful',Watch:'Warning',Lower:'Solid'}[x[h].level]):'<span class="soft">No data</span>'}</td>`).join('')}</tr>`).join('');
+  $('bands').textContent=`The four clues give a chance of bankruptcy within a year. From 2% it’s “Be careful”, from 0.5% it’s “Some warning signs”, and below that it’s “Looks solid”. In our test, about ${odds('High')} companies with “Be careful” went bankrupt within a year, ${odds('Watch')} with “Some warning signs” and ${odds('Lower')} with “Looks solid”. So most companies that get “Be careful” survive.`;
   const n=l=>C.filter(c=>c.level===l).length,k=w=>U.filter(c=>w.includes(c.why)).length;
   $('cover').textContent=`Companies listed on the main US stock exchanges that publish US-style accounts. Today that is ${C.length.toLocaleString('en-GB')} rated companies: ${pc(n('High')/C.length)} get “Be careful”, ${pc(n('Watch')/C.length)} “Some warning signs” and ${pc(n('Lower')/C.length)} “Looks solid”. Another ${U.length.toLocaleString('en-GB')} are listed but not rated, mostly banks and insurers (${k(['bank']).toLocaleString('en-GB')}), property and shell companies (${k(['property','shell']).toLocaleString('en-GB')}) and companies with different accounts (${k(['layout','missing']).toLocaleString('en-GB')}). Private companies and most non-US companies aren’t covered.`;
   $('foot').textContent+=` Last refreshed ${date(D.built)} at ${D.checked}.`;
 }
 function start(d){
   D=d;C=D.rows.map(r=>Object.fromEntries(D.cols.map((k,i)=>[k,r[i]])));U=D.unrated;
-  for(const c of[...C,...U]){c.nm=D.short[c.t]||nice(c.name);c.risk=(c.score||0)*100-(c.distance||0);BY[c.t]=c}
+  for(const c of[...C,...U]){c.nm=D.short[c.t]||nice(c.name);c.risk=c.score||0;BY[c.t]=c}
   SORT=C.map(c=>c.risk);
   IDX=[...D.brands.filter(b=>BY[b[1]]).map(([n,t])=>({label:n,k:norm(n),brand:norm(n)!==norm(BY[t].nm),c:BY[t],size:40})),...[...C,...U].map(c=>({label:c.nm,k:norm(c.nm),tk:c.t.toLowerCase(),c,size:Math.log10((c.equity||1)+1)*6})),...Object.entries(D.also).filter(([,t])=>BY[t]).map(([x,t])=>({label:BY[t].nm,k:x.toLowerCase(),tk:x.toLowerCase(),c:BY[t]}))];
   $('try').innerHTML='<span class="soft">Try</span>'+[['Starbucks','SBUX'],['Peloton','PTON'],['Old Navy','GAP'],['JetBlue','JBLU'],['Netflix','NFLX']].filter(x=>BY[x[1]]).map(([n,t])=>`<button class="pill" data-t="${t}"${n==='Old Navy'?' data-b="Old Navy"':''}>${n}</button>`).join('');

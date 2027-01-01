@@ -10,7 +10,6 @@ import csv, json, random
 from datetime import date, timedelta
 from . import sources
 from .accounts import accounts_asof, last_12_months
-from .backtest import HORIZONS, load_survivors, rate_on, year_change
 from .score import assess
 
 OUT = sources.ROOT / "data/quiz.json"
@@ -20,12 +19,22 @@ LOOKALIKES = """CZR GT CYH AAP PENN ULCC IHRT CC RH SABR FUN PLAY JACK BGS CNDT 
 COOK PRPL BYND LOVE RGS CATO NDLS PLBY DXLG VNCE HAIN CAL JELD ACCO HYFM UP FUBO GOGO STKS CVGI TLRY RDI""".split()
 
 
+def load_survivors(tickers: list[str], ciks: dict) -> dict:
+    out = {}
+    for t in tickers:
+        try:
+            out[t] = (sources.company_facts(ciks[t], 24 * 30), sources.yahoo_prices(t))
+        except Exception as e:
+            print("no history for", t, e)
+    return out
+
+
 def clues(r: dict) -> dict:
     n = lambda x, k=2: None if x is None else round(x, k)
     m = lambda x: None if x is None else round(x / 1e6, 1)
     return {"equity": m(r["equity"]), "owes": m(r["liabilities"]), "ebit": m(r["ebit"]), "interest": m(r["interest"]),
             "cushion": n(r["cushion"]), "vol": n(r["vol"]), "cover": n(r["coverage"], 1),
-            "change": n(r["change"]), "score": r["score"], "distance": n(r["distance"])}
+            "change": n(r["change"]), "score": n(r["score"], 3), "distance": n(r["distance"])}
 
 
 def choose(failed: dict, pool: list[dict], used: set, pick: random.Random) -> list[dict]:
@@ -39,7 +48,7 @@ def choose(failed: dict, pool: list[dict], used: set, pick: random.Random) -> li
 
 def checker_pick(options: list[dict]) -> int:
     """Which one our own rating would have called the riskiest."""
-    return max(range(len(options)), key=lambda i: (options[i]["score"], -options[i]["distance"]))
+    return max(range(len(options)), key=lambda i: options[i]["score"])
 
 
 def main() -> None:
@@ -51,11 +60,11 @@ def main() -> None:
     names |= {w["ticker"]: w["name"] or names.get(w["ticker"], w["ticker"]) for w in csv.DictReader((sources.ROOT / "companies.csv").open())}
     gov = sources.fred("DGS1")
     world = load_survivors(sorted(t for t in names if t in ok), ok)
-    days, rounds, pick, used = HORIZONS["6 months"], [], random.Random(5), set()
+    days, rounds, pick, used = 182, [], random.Random(5), set()
     for f in csv.DictReader((sources.ROOT / "data/failures.csv").open()):
         asof = date.fromisoformat(f["filed"]) - timedelta(days=days)
         px = sources.saved_weekly_prices(sources.ROOT / f"data/bankrupt_prices/{f['id']}.csv")
-        rate = lambda facts, p: (lambda r: clues({**r, "change": year_change(p, asof)}))(assess(facts, p, rate_on(gov, asof), asof))
+        rate = lambda facts, p: (lambda r: clues(r))(assess(facts, p, sources.rate_on(gov, asof), asof))
         bad = {"name": f["name"], "filed": f["filed"], **rate(sources.company_facts(int(f["cik"]), 24 * 90), px)}
         if bad["interest"] is None:  # Revlon labels its interest bill differently from everyone else
             facts = sources.company_facts(int(f["cik"]), 24 * 90)

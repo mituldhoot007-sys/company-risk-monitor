@@ -3,10 +3,9 @@ from datetime import date, timedelta
 import pytest
 from scipy.stats import norm  # an independent check of our own bell curve
 from monitor.accounts import Accounts, accounts_asof, last_12_months
-from monitor.backtest import rank_rate
 from monitor.build import grade
 from monitor.models import altman_z, merton
-from monitor.score import combine, points, weekly_vol
+from monitor.score import chance, clues, level, pushes, weekly_vol
 
 
 @pytest.mark.parametrize("v,s,debt", [(100, .2, 50), (100, .1, 90), (100, .5, 40), (100, .25, 110)])
@@ -61,10 +60,37 @@ def test_restated_accounts_are_hidden_until_filed():
 
 
 def test_levels():
-    assert [points("market", x) for x in (1.0, 2.0, 4.0, None)] == [2, 1, 0, None]
-    assert combine({"market": 2, "accounts": 2, "interest": 0})[1] == "High"
-    assert combine({"market": 0, "accounts": 2, "interest": 2})[1] == "Watch"
-    assert combine({"market": 0, "accounts": None, "interest": 1})[1] == "Lower"
+    assert [level(p) for p in (0.001, 0.005, 0.019, 0.02, 0.6)] == ["Lower", "Watch", "Watch", "High", "High"]
+
+
+def test_every_clue_moves_the_rating_the_sensible_way():
+    base = dict(distance=3, borrowed=.5, cover=2, change=0)
+    p = lambda **k: chance(clues(**{**base, **k}))
+    assert p(distance=1) > p() > p(distance=6)
+    assert p(borrowed=.9) > p() > p(borrowed=.1)
+    assert p(cover=-5) > p() > p(cover=9)
+    assert p(change=-.8) > p() > p(change=.5)
+    assert p(cover=None) < 1 and p(distance=50) == p(distance=8)  # missing and extreme values are handled
+
+
+def test_learning_recovers_a_known_pattern_and_auc():
+    import numpy as np
+    import pandas as pd
+    from monitor.study.fit import auc, learn
+    rng = np.random.default_rng(0)
+    d = pd.DataFrame({"c_" + k: rng.normal(size=4000) for k in ("distance", "borrowed", "cover", "change")})
+    d["y"], d["w"] = (rng.random(4000) < 1 / (1 + np.exp(2 + 1.5 * d.c_distance))).astype(int), 1
+    w = learn(d)["weight"]
+    assert w["distance"] == pytest.approx(-1.5, abs=.2) and abs(w["cover"]) < .15
+    assert auc([1, 2, 3, 4], np.array([0, 0, 1, 1])) == 1 and auc([1, 1, 1, 1], np.array([0, 1, 0, 1])) == .5
+
+
+def test_price_file_names_match_only_their_own_company():
+    from monitor.study.panel import same, words
+    hit = lambda a, b: same(words(a), words(b))
+    assert hit("PARTY CITY HOLDCO INC.", "PARTY CITY HOLDCO INC COM STK")
+    assert not hit("UNIT CORP", "UNITEDHEALTH GROUP INC COM")
+    assert hit("REVLON INC /DE/", "REVLON INC CL A COMMON")
 
 
 def test_weekly_vol_of_alternating_moves():
@@ -75,8 +101,7 @@ def test_weekly_vol_of_alternating_moves():
     assert weekly_vol(closes, max(closes)) == pytest.approx(math.log(1.02) * math.sqrt(52), rel=.03)
 
 
-def test_rank_rate_and_grade():
-    assert rank_rate([3, 1], [[1, 2], [1, 2]]) == pytest.approx((1 + .25) / 2)
+def test_grade():
     assert [grade(x) for x in (20, 7, 4, 2.7, 2.1, 1.3, -5, None)] == ["AAA", "AA", "A", "BBB", "BB", "B", "CCC", None]
 
 
