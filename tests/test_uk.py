@@ -53,3 +53,21 @@ def test_pence_and_dollars_are_restated_in_the_accounts_currency():
 
 def test_london_tickers_keep_their_dot():
     assert [prices.yahoo_name(t) for t in ("TSCO.L", "BRK.B")] == ["TSCO.L", "BRK-B"]
+
+
+def test_adds_up_assets_when_only_the_two_halves_are_labelled():
+    halves = {"Assets": None, "NoncurrentAssets": (END, 600e6, "iso4217:GBP", -5)}
+    assert uk.figures(doc(**halves))["assets"] == 1000e6
+    with pytest.raises(ValueError, match="layout"):  # something the labels don't show is missing from the total
+        uk.accounts(uk.figures(doc(**halves | {"NoncurrentAssets": (END, 200e6, "iso4217:GBP", -5)}) | {"liabilities": 550e6}), date(2026, 3, 1))
+
+
+def test_an_unusable_new_report_is_not_replaced_by_last_years(tmp_path, monkeypatch):
+    good = uk.figures(doc()) | {"id": "a", "added": "2025-04-01", "report": "/a"}
+    bad = {"error": "layout", "id": "b", "added": "2026-04-01", "report": "/b"}
+    monkeypatch.setattr(uk, "OUT", tmp_path / "f.json")
+    monkeypatch.setattr(uk, "TICKERS", tmp_path / "t.csv")
+    uk.TICKERS.write_text("lei,ticker,name,industry,why,quote\nL,A.L,A,,,GBp\n")
+    for filed, why in (([good], None), ([good, bad], "layout")):
+        uk.OUT.write_text(__import__("json").dumps({"L": filed}))
+        assert uk.companies(date(2026, 6, 1))[0]["why"] == why
