@@ -1,0 +1,1174 @@
+symbol,name,kind
+VWRP.L,Vanguard FTSE All-World ETF (accumulating),world fund
+VWRL.L,Vanguard FTSE All-World ETF (pays dividends),world fund
+VALL.L,Vanguard FTSE Global All-Cap ETF,world fund
+SSAC.L,iShares MSCI ACWI ETF,world fund
+SWDA.L,iShares Core MSCI World ETF,world fund
+SWLD.L,SPDR MSCI World ETF,world fund
+ACWI.L,SPDR MSCI ACWI ETF,world fund
+FWRG.L,Invesco FTSE All-World ETF,world fund
+VHVG.L,Vanguard FTSE Developed World ETF,world fund
+VHYL.L,Vanguard High Dividend Yield ETF,world fund
+IWDG.L,iShares Core MSCI World ETF (pounds hedged),world fund
+WLDS.L,iShares MSCI World Small Cap ETF,world fund
+IWFQ.L,iShares World Quality Factor ETF,world fund
+IWMO.L,iShares World Momentum Factor ETF,world fund
+IWVL.L,iShares World Value Factor ETF,world fund
+VUSA.L,Vanguard S&P 500 ETF (pays dividends),US fund
+VUAG.L,Vanguard S&P 500 ETF (accumulating),US fund
+CSP1.L,iShares Core S&P 500 ETF,US fund
+SPXL.L,SPDR S&P 500 ETF (accumulating),US fund
+SPX5.L,SPDR S&P 500 ETF,US fund
+SPXP.L,Invesco S&P 500 ETF,US fund
+GSPX.L,iShares Core S&P 500 ETF (pounds hedged),US fund
+EQQQ.L,Invesco Nasdaq-100 ETF,US fund
+CNX1.L,iShares Nasdaq 100 ETF,US fund
+R2SC.L,SPDR Russell 2000 US Small Cap ETF,US fund
+VUSD.L,Vanguard S&P 500 ETF (dollar line),US fund
+FUSA.L,Fidelity US Quality Income ETF,US fund
+SPY,SPDR S&P 500 ETF (US-listed),US fund
+VOO,Vanguard S&P 500 ETF (US-listed),US fund
+VTI,Vanguard Total US Stock Market ETF (US-listed),US fund
+QQQ,Invesco QQQ Nasdaq-100 ETF (US-listed),US fund
+SCHD,Schwab US Dividend Equity ETF (US-listed),US fund
+IWM,iShares Russell 2000 ETF (US-listed),US fund
+VT,Vanguard Total World Stock ETF (US-listed),world fund
+ISF.L,iShares Core FTSE 100 ETF,UK fund
+VUKE.L,Vanguard FTSE 100 ETF,UK fund
+VUKG.L,Vanguard FTSE 100 ETF (accumulating),UK fund
+CUKX.L,iShares Core FTSE 100 ETF (accumulating),UK fund
+VMID.L,Vanguard FTSE 250 ETF,UK fund
+MIDD.L,iShares FTSE 250 ETF,UK fund
+IUKD.L,iShares UK Dividend ETF,UK fund
+CUKS.L,iShares MSCI UK Small Cap ETF,UK fund
+FTAL.L,SPDR FTSE UK All Share ETF,UK fund
+VERX.L,Vanguard FTSE Developed Europe ex UK ETF,Europe fund
+VEUR.L,Vanguard FTSE Developed Europe ETF,Europe fund
+IEUX.L,iShares MSCI Europe ex-UK ETF,Europe fund
+CEU1.L,iShares Core MSCI EMU ETF,Europe fund
+XDAX.L,Xtrackers DAX ETF,Europe fund
+VFEM.L,Vanguard FTSE Emerging Markets ETF,Asia and emerging fund
+VFEG.L,Vanguard FTSE Emerging Markets ETF (accumulating),Asia and emerging fund
+EMIM.L,iShares Core MSCI Emerging Markets ETF,Asia and emerging fund
+VAPX.L,Vanguard FTSE Asia Pacific ex Japan ETF,Asia and emerging fund
+VJPN.L,Vanguard FTSE Japan ETF,Asia and emerging fund
+IJPN.L,iShares MSCI Japan ETF,Asia and emerging fund
+IIND.L,iShares MSCI India ETF,Asia and emerging fund
+NDIA.L,iShares MSCI India ETF (dollar line),Asia and emerging fund
+FXC.L,iShares China Large Cap ETF,Asia and emerging fund
+CNYA.L,iShares MSCI China A ETF,Asia and emerging fund
+LTAM.L,iShares MSCI EM Latin America ETF,Asia and emerging fund
+SMGB.L,VanEck Semiconductor ETF,theme fund
+SEMI.L,iShares MSCI Global Semiconductors ETF,theme fund
+IITU.L,iShares S&P 500 Information Technology ETF,theme fund
+WTAI.L,WisdomTree Artificial Intelligence ETF,theme fund
+AIAG.L,L&G Artificial Intelligence ETF,theme fund
+RBTX.L,iShares Automation & Robotics ETF,theme fund
+ISPY.L,L&G Cyber Security ETF,theme fund
+INRG.L,iShares Global Clean Energy ETF,theme fund
+DFNG.L,VanEck Defense ETF,theme fund
+NATP.L,HANetf Future of Defence ETF,theme fund
+URNG.L,Global X Uranium ETF,theme fund
+WDEP.L,WisdomTree Europe Defence ETF,theme fund
+IUHC.L,iShares S&P 500 Health Care ETF,theme fund
+IUES.L,iShares S&P 500 Energy ETF,theme fund
+UIFS.L,iShares S&P 500 Financials ETF,theme fund
+ECAR.L,iShares Electric Vehicles and Driving Technology ETF,theme fund
+HEAL.L,iShares Healthcare Innovation ETF,theme fund
+DGTL.L,iShares Digitalisation ETF,theme fund
+SPOG.L,iShares Oil & Gas Exploration & Production ETF,theme fund
+GDGB.L,VanEck Gold Miners ETF,theme fund
+IH2O.L,iShares Global Water ETF,theme fund
+ESPO.L,VanEck Video Gaming and eSports ETF,theme fund
+JEDG.L,VanEck Space Innovators ETF,theme fund
+BATG.L,L&G Battery Value-Chain ETF,theme fund
+COPG.L,Global X Copper Miners ETF,theme fund
+ARKK,ARK Innovation ETF (US-listed),theme fund
+SMH,VanEck Semiconductor ETF (US-listed),theme fund
+IGLT.L,iShares Core UK Gilts ETF,bond fund
+VGOV.L,Vanguard UK Gilt ETF,bond fund
+INXG.L,iShares Index-Linked Gilts ETF,bond fund
+IGLS.L,iShares UK Gilts 0-5yr ETF,bond fund
+GLTL.L,SPDR Bloomberg 15+ Year Gilt ETF,bond fund
+SLXX.L,iShares Core GBP Corporate Bond ETF,bond fund
+VAGS.L,Vanguard Global Aggregate Bond ETF (pounds hedged),bond fund
+AGBP.L,iShares Core Global Aggregate Bond ETF (pounds hedged),bond fund
+IS15.L,iShares GBP Corporate Bond 0-5yr ETF,bond fund
+IBTL.L,iShares US Treasury 20+yr ETF,bond fund
+IBTG.L,iShares US Treasury 1-3yr ETF (pounds hedged),bond fund
+SHYG.L,iShares Euro High Yield Corporate Bond ETF,bond fund
+SEMB.L,iShares JP Morgan Emerging Markets Bond ETF,bond fund
+VECP.L,Vanguard Euro Corporate Bond ETF,bond fund
+VUTY.L,Vanguard US Treasury Bond ETF,bond fund
+CSH2.L,Amundi Smart Overnight Return ETF,cash-like fund
+ERNS.L,iShares GBP Ultrashort Bond ETF,cash-like fund
+XSTR.L,Xtrackers GBP Overnight Rate Swap ETF,cash-like fund
+SGLN.L,iShares Physical Gold,gold and commodities
+SGLP.L,Invesco Physical Gold,gold and commodities
+PHGP.L,WisdomTree Physical Gold,gold and commodities
+SSLN.L,iShares Physical Silver,gold and commodities
+PHSP.L,WisdomTree Physical Silver,gold and commodities
+CRUD.L,WisdomTree WTI Crude Oil,gold and commodities
+CMOP.L,Invesco Bloomberg Commodity ETF,gold and commodities
+SPLT.L,iShares Physical Platinum,gold and commodities
+COPA.L,WisdomTree Copper,gold and commodities
+RMAP.L,Royal Mint Responsibly Sourced Physical Gold,gold and commodities
+IUKP.L,iShares UK Property ETF,property fund
+IWDP.L,iShares Developed Markets Property Yield ETF,property fund
+BTC-GBP,Bitcoin,crypto
+ETH-GBP,Ethereum,crypto
+SOL-GBP,Solana,crypto
+XRP-GBP,XRP,crypto
+ADA-GBP,Cardano,crypto
+DOGE-GBP,Dogecoin,crypto
+BNB-GBP,BNB,crypto
+LTC-GBP,Litecoin,crypto
+LINK-GBP,Chainlink,crypto
+AVAX-GBP,Avalanche,crypto
+DOT-GBP,Polkadot,crypto
+SHIB-GBP,Shiba Inu,crypto
+TRX-GBP,TRON,crypto
+BCH-GBP,Bitcoin Cash,crypto
+III.L,3i,investment trust
+ABDN.L,Aberdeen Group,big UK company
+ADM.L,Admiral Group,big UK company
+AAF.L,Airtel Africa,big UK company
+ALW.L,Alliance Witan,investment trust
+AAL.L,Anglo American,big UK company
+ANTO.L,Antofagasta,big UK company
+ABF.L,Associated British Foods (Primark),big UK company
+AZN.L,AstraZeneca,big UK company
+AUTO.L,Auto Trader,big UK company
+AV.L,Aviva,big UK company
+BAB.L,Babcock International,big UK company
+BA.L,BAE Systems,big UK company
+BBY.L,Balfour Beatty,big UK company
+BARC.L,Barclays,big UK company
+BTRW.L,Barratt Redrow,big UK company
+BP.L,BP,big UK company
+BATS.L,British American Tobacco,big UK company
+BLND.L,British Land,big UK company
+BT-A.L,BT Group,big UK company
+BNZL.L,Bunzl,big UK company
+BRBY.L,Burberry,big UK company
+CNA.L,Centrica (British Gas),big UK company
+CCEP.L,Coca-Cola Europacific Partners,big UK company
+CCH.L,Coca-Cola HBC,big UK company
+CPG.L,Compass Group,big UK company
+CCC.L,Computacenter,big UK company
+CTEC.L,Convatec,big UK company
+CRDA.L,Croda International,big UK company
+DCC.L,DCC,big UK company
+DGE.L,Diageo,big UK company
+DPLM.L,Diploma,big UK company
+EZJ.L,easyJet,big UK company
+EDV.L,Endeavour Mining,big UK company
+EXPN.L,Experian,big UK company
+FCIT.L,F&C Investment Trust,investment trust
+FRES.L,Fresnillo,big UK company
+GAW.L,Games Workshop,big UK company
+GLEN.L,Glencore,big UK company
+GSK.L,GSK,big UK company
+HLN.L,Haleon,big UK company
+HLMA.L,Halma,big UK company
+HSX.L,Hiscox,big UK company
+HWDN.L,Howdens Joinery,big UK company
+HSBA.L,HSBC,big UK company
+ICG.L,ICG,big UK company
+IHG.L,IHG Hotels & Resorts,big UK company
+IMI.L,IMI,big UK company
+IMB.L,Imperial Brands,big UK company
+INF.L,Informa,big UK company
+IAG.L,International Airlines Group (British Airways),big UK company
+ITRK.L,Intertek,big UK company
+INVP.L,Investec,big UK company
+ITH.L,Ithaca Energy,big UK company
+JD.L,JD Sports,big UK company
+BGEO.L,Lion Finance Group,big UK company
+KGF.L,Kingfisher (B&Q),big UK company
+LAND.L,Land Securities,big UK company
+LGEN.L,Legal & General,big UK company
+LLOY.L,Lloyds Banking Group,big UK company
+LMP.L,LondonMetric Property,big UK company
+LSEG.L,London Stock Exchange Group,big UK company
+MNG.L,M&G,big UK company
+MKS.L,Marks & Spencer (M&S),big UK company
+MRO.L,Melrose Industries,big UK company
+MTLN.L,Metlen Energy & Metals,big UK company
+MNDI.L,Mondi,big UK company
+NG.L,National Grid,big UK company
+NWG.L,NatWest Group,big UK company
+NXT.L,Next,big UK company
+PSON.L,Pearson,big UK company
+PSN.L,Persimmon,big UK company
+PSH.L,Pershing Square Holdings,investment trust
+PCT.L,Polar Capital Technology Trust,investment trust
+PRU.L,Prudential,big UK company
+RKT.L,Reckitt,big UK company
+REL.L,RELX,big UK company
+RTO.L,Rentokil Initial,big UK company
+RMV.L,Rightmove,big UK company
+RIO.L,Rio Tinto,big UK company
+RR.L,Rolls-Royce,big UK company
+SGE.L,Sage Group,big UK company
+SBRY.L,Sainsbury's,big UK company
+SMT.L,Scottish Mortgage Investment Trust,investment trust
+SGRO.L,Segro,big UK company
+SVT.L,Severn Trent,big UK company
+SHEL.L,Shell,big UK company
+SMIN.L,Smiths Group,big UK company
+SN.L,Smith & Nephew,big UK company
+SPX.L,Spirax Group,big UK company
+SSE.L,SSE,big UK company
+STAN.L,Standard Chartered,big UK company
+SDLF.L,Standard Life (was Phoenix Group),big UK company
+STJ.L,St. James's Place,big UK company
+TSCO.L,Tesco,big UK company
+BBOX.L,Tritax Big Box REIT,big UK company
+ULVR.L,Unilever,big UK company
+UTG.L,Unite Group,big UK company
+UU.L,United Utilities,big UK company
+VOD.L,Vodafone,big UK company
+WEIR.L,Weir,big UK company
+WTB.L,Whitbread (Premier Inn),big UK company
+WPP.L,WPP,big UK company
+FOUR.L,4imprint,smaller UK company
+AEP.L,AEP Plantations,smaller UK company
+ALFA.L,Alfa Financial Software,smaller UK company
+AO.L,AO World,smaller UK company
+APN.L,Applied Nutrition,smaller UK company
+ASHM.L,Ashmore Group,smaller UK company
+AML.L,Aston Martin Lagonda,smaller UK company
+ATYM.L,Atalaya Mining,smaller UK company
+AVON.L,Avon Technologies,smaller UK company
+BME.L,B&M,smaller UK company
+BCG.L,Baltic Classifieds,smaller UK company
+BAG.L,A.G. Barr,smaller UK company
+AJB.L,AJ Bell,smaller UK company
+BWY.L,Bellway,smaller UK company
+BKG.L,Berkeley Group,smaller UK company
+BYG.L,Big Yellow Group,smaller UK company
+BMY.L,Bloomsbury Publishing,smaller UK company
+BOY.L,Bodycote,smaller UK company
+BREE.L,Breedon Group,smaller UK company
+BPT.L,Bridgepoint Group,smaller UK company
+BYIT.L,Bytes Technology,smaller UK company
+CWR.L,Ceres Power,smaller UK company
+CHG.L,Chemring Group,smaller UK company
+CSN.L,Chesnara,smaller UK company
+CKN.L,Clarkson,smaller UK company
+CBG.L,Close Brothers,smaller UK company
+CMCX.L,CMC Markets,smaller UK company
+COA.L,Coats Group,smaller UK company
+COST.L,Costain,smaller UK company
+CWK.L,Cranswick,smaller UK company
+CURY.L,Currys,smaller UK company
+CVSG.L,CVS Group,smaller UK company
+DLN.L,Derwent London,smaller UK company
+DSCV.L,discoverIE,smaller UK company
+DOM.L,Domino's Pizza,smaller UK company
+DRX.L,Drax Group,smaller UK company
+DOCS.L,Dr. Martens,smaller UK company
+DNLM.L,Dunelm,smaller UK company
+ELM.L,Elementis,smaller UK company
+ENOG.L,Energean,smaller UK company
+EWG.L,Eurowag,smaller UK company
+FGP.L,FirstGroup,smaller UK company
+FSG.L,Foresight Group,smaller UK company
+FRAS.L,Frasers Group (Sports Direct),smaller UK company
+FCH.L,Funding Circle,smaller UK company
+GFRD.L,Galliford Try,smaller UK company
+GAMA.L,Gamma Communications,smaller UK company
+GBG.L,GB Group,smaller UK company
+GEN.L,Genuit Group,smaller UK company
+GNS.L,Genus,smaller UK company
+DATA.L,GlobalData,smaller UK company
+GDWN.L,Goodwin,smaller UK company
+GFTU.L,Grafton Group,smaller UK company
+GRI.L,Grainger,smaller UK company
+GPE.L,Great Portland Estates,smaller UK company
+GNC.L,Greencore,smaller UK company
+GRG.L,Greggs,smaller UK company
+HMSO.L,Hammerson,smaller UK company
+HBR.L,Harbour Energy,smaller UK company
+HAS.L,Hays,smaller UK company
+HTWS.L,Helios Towers,smaller UK company
+HIK.L,Hikma Pharmaceuticals,smaller UK company
+HILS.L,Hill & Smith,smaller UK company
+HFG.L,Hilton Food Group,smaller UK company
+HOC.L,Hochschild Mining,smaller UK company
+BOWL.L,Hollywood Bowl,smaller UK company
+HTG.L,Hunting,smaller UK company
+INCH.L,Inchcape,smaller UK company
+IHP.L,IntegraFin,smaller UK company
+IWG.L,International Workplace Group,smaller UK company
+IPO.L,IP Group,smaller UK company
+ITV.L,ITV,smaller UK company
+JMAT.L,Johnson Matthey,smaller UK company
+JSG.L,Johnson Service Group,smaller UK company
+JUP.L,Jupiter Fund Management,smaller UK company
+KNOS.L,Kainos,smaller UK company
+KLR.L,Keller Group,smaller UK company
+KIE.L,Kier Group,smaller UK company
+LRE.L,Lancashire Holdings,smaller UK company
+EMG.L,Man Group,smaller UK company
+MEGP.L,ME Group International,smaller UK company
+MTRO.L,Metro Bank,smaller UK company
+MAB.L,Mitchells & Butlers,smaller UK company
+MTO.L,Mitie,smaller UK company
+GROW.L,Molten Ventures,smaller UK company
+MONY.L,MONY Group (MoneySuperMarket),smaller UK company
+MOON.L,Moonpig,smaller UK company
+MGAM.L,Morgan Advanced Materials,smaller UK company
+MGNS.L,Morgan Sindall,smaller UK company
+NCC.L,NCC Group,smaller UK company
+N91.L,Ninety One,smaller UK company
+OCDO.L,Ocado,smaller UK company
+OSB.L,OSB Group,smaller UK company
+OXB.L,Oxford Biomedica,smaller UK company
+OXIG.L,Oxford Instruments,smaller UK company
+ONT.L,Oxford Nanopore,smaller UK company
+PAGE.L,PageGroup,smaller UK company
+PAF.L,Pan African Resources,smaller UK company
+PAG.L,Paragon Banking,smaller UK company
+PNN.L,Pennon Group,smaller UK company
+PETS.L,Pets at Home,smaller UK company
+PTEC.L,Playtech,smaller UK company
+PLUS.L,Plus500,smaller UK company
+POLN.L,Pollen Street Group,smaller UK company
+PPH.L,PPHE Hotel Group,smaller UK company
+PFD.L,Premier Foods,smaller UK company
+PHP.L,Primary Health Properties,smaller UK company
+PRN.L,Princes Group,smaller UK company
+QQ.L,Qinetiq,smaller UK company
+QLT.L,Quilter,smaller UK company
+RNK.L,Rank Group,smaller UK company
+RPI.L,Raspberry Pi,smaller UK company
+RAT.L,Rathbones,smaller UK company
+RSW.L,Renishaw,smaller UK company
+RHIM.L,RHI Magnesita,smaller UK company
+ROSE.L,Rosebank Industries,smaller UK company
+ROR.L,Rotork,smaller UK company
+RS1.L,RS Group,smaller UK company
+SAFE.L,Safestore,smaller UK company
+SAGA.L,Saga,smaller UK company
+SVS.L,Savills,smaller UK company
+SRP.L,Serco,smaller UK company
+SHC.L,Shaftesbury Capital,smaller UK company
+SHAW.L,Shawbrook,smaller UK company
+SRE.L,Sirius Real Estate,smaller UK company
+SCT.L,Softcat,smaller UK company
+SSPG.L,SSP Group,smaller UK company
+SUPR.L,Supermarket Income REIT,smaller UK company
+THRL.L,Target Healthcare REIT,smaller UK company
+TATE.L,Tate & Lyle,smaller UK company
+TW.L,Taylor Wimpey,smaller UK company
+TBCG.L,TBC Bank,smaller UK company
+TEP.L,Telecom Plus,smaller UK company
+THG.L,THG,smaller UK company
+TCAP.L,TP ICAP,smaller UK company
+TRN.L,Trainline,smaller UK company
+TPK.L,Travis Perkins,smaller UK company
+TRST.L,Trustpilot,smaller UK company
+VSVS.L,Vesuvius,smaller UK company
+VCT.L,Victrex,smaller UK company
+VTY.L,Vistry Group,smaller UK company
+FAN.L,Volution Group,smaller UK company
+WOSG.L,Watches of Switzerland,smaller UK company
+JDW.L,Wetherspoons,smaller UK company
+SMWH.L,WHSmith,smaller UK company
+WIX.L,Wickes,smaller UK company
+WIZZ.L,Wizz Air,smaller UK company
+WKP.L,Workspace Group,smaller UK company
+XPP.L,XP Power,smaller UK company
+XPS.L,XPS Pensions,smaller UK company
+ZIG.L,Zigup,smaller UK company
+3IN.L,3i Infrastructure,investment trust
+AAS.L,Aberdeen Asia Focus,investment trust
+ASL.L,Aberforth Smaller Companies Trust,investment trust
+ATT.L,Allianz Technology Trust,investment trust
+AIE.L,Ashoka India Equity,investment trust
+AGT.L,AVI Global Trust,investment trust
+BGFD.L,Baillie Gifford Japan Trust,investment trust
+USA.L,Baillie Gifford US Growth Trust,investment trust
+BNKR.L,Bankers Investment Trust,investment trust
+BHMG.L,BH Macro,investment trust
+BPCR.L,Biopharma Credit,investment trust
+BRGE.L,BlackRock Greater Europe,investment trust
+BRSC.L,BlackRock Smaller Companies Trust,investment trust
+BRWM.L,BlackRock World Mining Trust,investment trust
+BUT.L,Brunner Investment Trust,investment trust
+CLDN.L,Caledonia Investments,investment trust
+CGT.L,Capital Gearing Trust,investment trust
+CTY.L,City of London Investment Trust,investment trust
+CORD.L,Cordiant Digital Infrastructure,investment trust
+EDIN.L,Edinburgh Investment Trust,investment trust
+EWI.L,Edinburgh Worldwide,investment trust
+ESCT.L,European Smaller Companies Trust,investment trust
+FCSS.L,Fidelity China Special Situations,investment trust
+FEML.L,Fidelity Emerging Markets,investment trust
+FEV.L,Fidelity European Trust,investment trust
+FSV.L,Fidelity Special Values,investment trust
+FGT.L,Finsbury Growth & Income Trust,investment trust
+FGEN.L,Foresight Environmental Infrastructure,investment trust
+GCP.L,GCP Infrastructure,investment trust
+GSCT.L,Global Smaller Companies Trust,investment trust
+UKW.L,Greencoat UK Wind,investment trust
+HANA.L,Hansa Investment Company,investment trust
+HVPE.L,HarbourVest Global Private Equity,investment trust
+HFEL.L,Henderson Far East Income,investment trust
+HSL.L,Henderson Smaller Companies,investment trust
+HRI.L,Herald Investment Trust,investment trust
+HGT.L,HgCapital Trust,investment trust
+HICL.L,HICL Infrastructure,investment trust
+ICGT.L,ICG Enterprise Trust,investment trust
+INPP.L,International Public Partnerships,investment trust
+IAD.L,Invesco Asia Dragon Trust,investment trust
+JAM.L,JPMorgan American Investment Trust,investment trust
+JCH.L,JPMorgan Claverhouse,investment trust
+JEMI.L,JPMorgan Emerging Markets Dividend Income,investment trust
+JMGI.L,JPMorgan Emerging Markets Growth & Income,investment trust
+JEDT.L,JPMorgan European Discovery,investment trust
+JEGI.L,JPMorgan European Growth & Income,investment trust
+JGGI.L,JPMorgan Global Growth & Income,investment trust
+JFJ.L,JPMorgan Japanese Investment Trust,investment trust
+LWDB.L,Law Debenture,investment trust
+MRC.L,Mercantile Investment Trust,investment trust
+MRCH.L,Merchants Trust,investment trust
+MNKS.L,Monks Investment Trust,investment trust
+MUT.L,Murray Income Trust,investment trust
+MYI.L,Murray International Trust,investment trust
+NBPE.L,NB Private Equity Partners,investment trust
+NAS.L,North Atlantic Smaller Companies,investment trust
+OCI.L,Oakley Capital Investments,investment trust
+PHI.L,Pacific Horizon,investment trust
+PINT.L,Pantheon Infrastructure,investment trust
+PIN.L,Pantheon International,investment trust
+PEY.L,Partners Group Private Equity,investment trust
+PPET.L,Patria Private Equity Trust,investment trust
+PNL.L,Personal Assets Trust,investment trust
+PCGH.L,Polar Capital Global Healthcare,investment trust
+RCP.L,RIT Capital Partners,investment trust
+RTW.L,RTW Biotech Opportunities,investment trust
+RICA.L,Ruffer Investment Company,investment trust
+MNTN.L,Schiehallion Fund,investment trust
+ATR.L,Schroder Asian Total Return,investment trust
+SDP.L,Schroder AsiaPacific Fund,investment trust
+SOI.L,Schroder Oriental Income,investment trust
+SAIN.L,Scottish American Investment Company,investment trust
+SEIT.L,SDCL Energy Efficiency Income,investment trust
+SEQI.L,Sequoia Economic Infrastructure Income,investment trust
+SSIT.L,Seraphim Space Investment Trust,investment trust
+SYNC.L,Syncona,investment trust
+TMPL.L,Temple Bar Investment Trust,investment trust
+TEM.L,Templeton Emerging Markets Investment Trust,investment trust
+TRIG.L,The Renewables Infrastructure Group,investment trust
+TRY.L,TR Property Investment Trust,investment trust
+TFIF.L,Twentyfour Income Fund,investment trust
+UEM.L,Utilico Emerging Markets,investment trust
+VEIL.L,Vietnam Enterprise Investments,investment trust
+VOF.L,VinaCapital Vietnam Opportunity,investment trust
+WWH.L,Worldwide Healthcare Trust,investment trust
+MMM,3M,US company
+AOS,A. O. Smith,US company
+ABT,Abbott Laboratories,US company
+ABBV,AbbVie,US company
+ACN,Accenture,US company
+ADBE,Adobe,US company
+AMD,Advanced Micro Devices,US company
+AFL,Aflac,US company
+A,Agilent Technologies,US company
+APD,Air Products,US company
+ABNB,Airbnb,US company
+AKAM,Akamai Technologies,US company
+ALB,Albemarle,US company
+ALGN,Align Technology,US company
+ALLE,Allegion,US company
+LNT,Alliant Energy,US company
+ALL,Allstate,US company
+GOOGL,Alphabet (Google) Class A,US company
+GOOG,Alphabet (Google) Class C,US company
+MO,Altria,US company
+AMZN,Amazon,US company
+AMCR,Amcor,US company
+AEE,Ameren,US company
+AEP,American Electric Power,US company
+AXP,American Express,US company
+AIG,American International Group,US company
+AMT,American Tower,US company
+AWK,American Water Works,US company
+AMP,Ameriprise Financial,US company
+AME,Ametek,US company
+AMGN,Amgen,US company
+APH,Amphenol,US company
+ADI,Analog Devices,US company
+AON,Aon,US company
+APA,APA,US company
+APO,Apollo Global Management,US company
+AAPL,Apple,US company
+AMAT,Applied Materials,US company
+APP,AppLovin,US company
+APTV,Aptiv,US company
+ACGL,Arch Capital Group,US company
+ADM,Archer Daniels Midland,US company
+ARES,Ares Management,US company
+ANET,Arista Networks,US company
+AJG,Arthur J. Gallagher & Co.,US company
+AIZ,Assurant,US company
+T,AT&T,US company
+ATO,Atmos Energy,US company
+ADSK,Autodesk,US company
+ADP,Automatic Data Processing,US company
+AZO,AutoZone,US company
+AVY,Avery Dennison,US company
+AXON,Axon Enterprise,US company
+BKR,Baker Hughes,US company
+BALL,Ball,US company
+BAC,Bank of America,US company
+BAX,Baxter International,US company
+BDX,Becton Dickinson,US company
+BRK-B,Berkshire Hathaway,US company
+BBY,Best Buy,US company
+BIIB,Biogen,US company
+BLK,BlackRock,US company
+BX,Blackstone,US company
+XYZ,Block,US company
+BE,Bloom Energy,US company
+BNY,BNY Mellon,US company
+BA,Boeing,US company
+BKNG,Booking Holdings,US company
+BSX,Boston Scientific,US company
+BMY,Bristol Myers Squibb,US company
+AVGO,Broadcom,US company
+BR,Broadridge Financial Solutions,US company
+BRO,Brown & Brown,US company
+BF-B,Brown–Forman,US company
+BG,Bunge Global,US company
+BXP,BXP,US company
+CHRW,C.H. Robinson,US company
+CDNS,Cadence Design Systems,US company
+CPT,Camden Property Trust,US company
+COF,Capital One,US company
+CAH,Cardinal Health,US company
+CCL,Carnival,US company
+CARR,Carrier Global,US company
+CVNA,Carvana,US company
+CASY,Casey's,US company
+CAT,Caterpillar,US company
+CBOE,Cboe Global Markets,US company
+CBRE,CBRE Group,US company
+CDW,CDW,US company
+COR,Cencora,US company
+CNC,Centene,US company
+CNP,CenterPoint Energy,US company
+CF,CF Industries,US company
+CRL,Charles River Laboratories,US company
+SCHW,Charles Schwab,US company
+CHTR,Charter Communications,US company
+LNG,Cheniere Energy,US company
+CVX,Chevron,US company
+CMG,Chipotle Mexican Grill,US company
+CB,Chubb Limited,US company
+CHD,Church & Dwight,US company
+CIEN,Ciena,US company
+CI,Cigna,US company
+CINF,Cincinnati Financial,US company
+CTAS,Cintas,US company
+CSCO,Cisco,US company
+C,Citigroup,US company
+CFG,Citizens Financial Group,US company
+CLX,Clorox,US company
+CME,CME Group,US company
+CMS,CMS Energy,US company
+KO,Coca-Cola Company (The),US company
+CTSH,Cognizant,US company
+COHR,Coherent,US company
+COIN,Coinbase,US company
+CL,Colgate-Palmolive,US company
+CMCSA,Comcast,US company
+FIX,Comfort Systems USA,US company
+COP,ConocoPhillips,US company
+ED,Consolidated Edison,US company
+STZ,Constellation Brands,US company
+CEG,Constellation Energy,US company
+COO,Cooper Companies (The),US company
+CPRT,Copart,US company
+GLW,Corning,US company
+CPAY,Corpay,US company
+CSGP,CoStar Group,US company
+COST,Costco,US company
+CRH,CRH,US company
+CRWD,CrowdStrike,US company
+CCI,Crown Castle,US company
+CSX,CSX,US company
+CMI,Cummins,US company
+CVS,CVS Health,US company
+DHR,Danaher,US company
+DRI,Darden Restaurants,US company
+DDOG,Datadog,US company
+DVA,DaVita,US company
+DECK,Deckers Brands,US company
+DE,Deere & Company,US company
+DELL,Dell Technologies,US company
+DAL,Delta Air Lines,US company
+DVN,Devon Energy,US company
+DXCM,Dexcom,US company
+FANG,Diamondback Energy,US company
+DLR,Digital Realty,US company
+DG,Dollar General,US company
+DLTR,Dollar Tree,US company
+D,Dominion Energy,US company
+DPZ,Domino's,US company
+DASH,DoorDash,US company
+DOV,Dover,US company
+DOW,Dow,US company
+DHI,D. R. Horton,US company
+DTE,DTE Energy,US company
+DUK,Duke Energy,US company
+DD,DuPont,US company
+ETN,Eaton,US company
+EBAY,eBay,US company
+ECHO,EchoStar,US company
+ECL,Ecolab,US company
+EIX,Edison International,US company
+EW,Edwards Lifesciences,US company
+ELV,Elevance Health,US company
+EME,Emcor,US company
+EMR,Emerson Electric,US company
+ETR,Entergy,US company
+EOG,EOG Resources,US company
+EQT,EQT,US company
+EFX,Equifax,US company
+EQIX,Equinix,US company
+ERIE,Erie Indemnity,US company
+ESS,Essex Property Trust,US company
+EL,Estée Lauder Companies (The),US company
+EG,Everest Group,US company
+EVRG,Evergy,US company
+P,Everpure,US company
+ES,Eversource Energy,US company
+EXC,Exelon,US company
+EXE,Expand Energy,US company
+EXPE,Expedia Group,US company
+EXPD,Expeditors International,US company
+EXR,Extra Space Storage,US company
+XOM,ExxonMobil,US company
+FFIV,F5,US company
+FDS,FactSet,US company
+FICO,Fair Isaac,US company
+FAST,Fastenal,US company
+FRT,Federal Realty Investment Trust,US company
+FDX,FedEx,US company
+FDXF,FedEx Freight,US company
+FERG,Ferguson Enterprises,US company
+FIS,Fidelity National Information Services,US company
+FITB,Fifth Third Bancorp,US company
+FSLR,First Solar,US company
+FE,FirstEnergy,US company
+FISV,Fiserv,US company
+FLEX,Flex,US company
+F,Ford Motor Company,US company
+FTNT,Fortinet,US company
+FTV,Fortive,US company
+FOXA,Fox Corporation (Class A),US company
+FOX,Fox Corporation (Class B),US company
+BEN,Franklin Resources,US company
+FCX,Freeport-McMoRan,US company
+GRMN,Garmin,US company
+IT,Gartner,US company
+GE,GE Aerospace,US company
+GEHC,GE HealthCare,US company
+GEV,GE Vernova,US company
+GEN,Gen Digital,US company
+GNRC,Generac,US company
+GD,General Dynamics,US company
+GIS,General Mills,US company
+GM,General Motors,US company
+GPC,Genuine Parts Company,US company
+GILD,Gilead Sciences,US company
+GPN,Global Payments,US company
+GL,Globe Life,US company
+GDDY,GoDaddy,US company
+GS,Goldman Sachs,US company
+HAL,Halliburton,US company
+HIG,Hartford (The),US company
+HAS,Hasbro,US company
+HCA,HCA Healthcare,US company
+DOC,Healthpeak Properties,US company
+HSIC,Henry Schein,US company
+HSY,Hershey Company (The),US company
+HPE,Hewlett Packard Enterprise,US company
+HLT,Hilton Worldwide,US company
+HD,Home Depot (The),US company
+HONA,Honeywell Aerospace,US company
+HON,Honeywell Technologies,US company
+HRL,Hormel Foods,US company
+HST,Host Hotels & Resorts,US company
+HWM,Howmet Aerospace,US company
+HPQ,HP,US company
+HUBB,Hubbell,US company
+HUM,Humana,US company
+HBAN,Huntington Bancshares,US company
+HII,Huntington Ingalls Industries,US company
+IBM,IBM,US company
+IEX,IDEX,US company
+IDXX,Idexx Laboratories,US company
+ITW,Illinois Tool Works,US company
+ILMN,Illumina,US company
+INCY,Incyte,US company
+IR,Ingersoll Rand,US company
+PODD,Insulet,US company
+INTC,Intel,US company
+IBKR,Interactive Brokers,US company
+ICE,Intercontinental Exchange,US company
+IFF,International Flavors & Fragrances,US company
+IP,International Paper,US company
+INTU,Intuit,US company
+ISRG,Intuitive Surgical,US company
+IVZ,Invesco,US company
+INVH,Invitation Homes,US company
+IQV,IQVIA,US company
+IRM,Iron Mountain,US company
+JBHT,J.B. Hunt,US company
+JBL,Jabil,US company
+JKHY,Jack Henry & Associates,US company
+J,Jacobs Solutions,US company
+JNJ,Johnson & Johnson,US company
+JCI,Johnson Controls,US company
+JPM,JPMorgan Chase,US company
+KDP,Keurig Dr Pepper,US company
+KEY,KeyCorp,US company
+KEYS,Keysight Technologies,US company
+KMB,Kimberly-Clark,US company
+KIM,Kimco Realty,US company
+KMI,Kinder Morgan,US company
+KKR,KKR & Co.,US company
+KLAC,KLA,US company
+KHC,Kraft Heinz,US company
+KR,Kroger,US company
+LHX,L3Harris,US company
+LH,Labcorp,US company
+LRCX,Lam Research,US company
+LVS,Las Vegas Sands,US company
+LDOS,Leidos,US company
+LEN,Lennar,US company
+LII,Lennox International,US company
+LLY,Lilly (Eli),US company
+LIN,Linde,US company
+LYV,Live Nation Entertainment,US company
+LMT,Lockheed Martin,US company
+L,Loews,US company
+LOW,Lowe's,US company
+LULU,Lululemon Athletica,US company
+LITE,Lumentum,US company
+LYB,LyondellBasell,US company
+MTB,M&T Bank,US company
+MPC,Marathon Petroleum,US company
+MAR,Marriott International,US company
+MRSH,Marsh McLennan,US company
+MLM,Martin Marietta Materials,US company
+MRVL,Marvell Technology,US company
+MAS,Masco,US company
+MA,Mastercard,US company
+MKC,McCormick & Company,US company
+MCD,McDonald's,US company
+MCK,McKesson,US company
+MDT,Medtronic,US company
+MRK,Merck & Co.,US company
+META,"Meta (Facebook, Instagram)",US company
+MET,MetLife,US company
+MTD,Mettler Toledo,US company
+MGM,MGM Resorts,US company
+MCHP,Microchip Technology,US company
+MU,Micron Technology,US company
+MSFT,Microsoft,US company
+MAA,Mid-America Apartment Communities,US company
+MRNA,Moderna,US company
+MDLZ,Mondelez International,US company
+MPWR,Monolithic Power Systems,US company
+MNST,Monster Beverage,US company
+MCO,Moody's,US company
+MS,Morgan Stanley,US company
+MSI,Motorola Solutions,US company
+MSCI,MSCI,US company
+NDAQ,Nasdaq,US company
+NTAP,NetApp,US company
+NFLX,Netflix,US company
+NEM,Newmont,US company
+NWSA,News Corp (Class A),US company
+NWS,News Corp (Class B),US company
+NEE,NextEra Energy,US company
+NKE,Nike,US company
+NI,NiSource,US company
+NDSN,Nordson,US company
+NSC,Norfolk Southern,US company
+NTRS,Northern Trust,US company
+NOC,Northrop Grumman,US company
+NCLH,Norwegian Cruise Line Holdings,US company
+NRG,NRG Energy,US company
+NUE,Nucor,US company
+NVDA,Nvidia,US company
+NVR,NVR,US company
+NXPI,NXP Semiconductors,US company
+ORLY,O'Reilly Automotive,US company
+OXY,Occidental Petroleum,US company
+OKTA,Okta,US company
+ODFL,Old Dominion,US company
+OMC,Omnicom Group,US company
+ON,ON Semiconductor,US company
+OKE,Oneok,US company
+ORCL,Oracle,US company
+OTIS,Otis Worldwide,US company
+PCAR,Paccar,US company
+PKG,Packaging Corporation of America,US company
+PLTR,Palantir Technologies,US company
+PANW,Palo Alto Networks,US company
+PH,Parker Hannifin,US company
+PAYX,Paychex,US company
+PYPL,PayPal,US company
+PNR,Pentair,US company
+PEP,PepsiCo,US company
+PFE,Pfizer,US company
+PCG,PG&E,US company
+PM,Philip Morris International,US company
+PSX,Phillips 66,US company
+PNW,Pinnacle West Capital,US company
+PNC,PNC Financial Services,US company
+PPG,PPG Industries,US company
+PPL,PPL,US company
+PFG,Principal Financial Group,US company
+PG,Procter & Gamble,US company
+PGR,Progressive,US company
+PLD,Prologis,US company
+PRU,Prudential Financial,US company
+PTC,PTC,US company
+PEG,Public Service Enterprise Group,US company
+PSA,Public Storage,US company
+PHM,PulteGroup,US company
+Q,Qnity Electronics,US company
+QCOM,Qualcomm,US company
+PWR,Quanta Services,US company
+DGX,Quest Diagnostics,US company
+RL,Ralph Lauren,US company
+RJF,Raymond James Financial,US company
+RDDT,Reddit,US company
+O,Realty Income,US company
+REG,Regency Centers,US company
+REGN,Regeneron Pharmaceuticals,US company
+RF,Regions Financial,US company
+RSG,Republic Services,US company
+RMD,ResMed,US company
+RVTY,Revvity,US company
+HOOD,Robinhood Markets,US company
+RKT,Rocket Companies,US company
+ROK,Rockwell Automation,US company
+ROIV,Roivant Sciences,US company
+ROL,Rollins,US company
+ROP,Roper Technologies,US company
+ROST,Ross Stores,US company
+RCL,Royal Caribbean Group,US company
+RTX,RTX,US company
+SPGI,S&P Global,US company
+CRM,Salesforce,US company
+SNDK,Sandisk,US company
+SBAC,SBA Communications,US company
+SLB,SLB (Schlumberger),US company
+STX,Seagate Technology,US company
+SRE,Sempra,US company
+NOW,ServiceNow,US company
+SN,SharkNinja,US company
+SHW,Sherwin-Williams,US company
+SPG,Simon Property Group,US company
+SKYD,Skydance,US company
+SWKS,Skyworks Solutions,US company
+SJM,J.M. Smucker Company (The),US company
+SW,Smurfit Westrock,US company
+SNA,Snap-on,US company
+SOLV,Solventum,US company
+SO,Southern Company,US company
+LUV,Southwest Airlines,US company
+SWK,Stanley Black & Decker,US company
+SBUX,Starbucks,US company
+STT,State Street,US company
+STLD,Steel Dynamics,US company
+STE,Steris,US company
+SYK,Stryker,US company
+SMCI,Super Micro Computer,US company
+SYF,Synchrony Financial,US company
+SNPS,Synopsys,US company
+SYY,Sysco,US company
+TMUS,T-Mobile US,US company
+TROW,T. Rowe Price,US company
+TTWO,Take-Two Interactive,US company
+TPR,Tapestry,US company
+TRGP,Targa Resources,US company
+TGT,Target,US company
+TEL,TE Connectivity,US company
+TDY,Teledyne Technologies,US company
+TER,Teradyne,US company
+TSLA,Tesla,US company
+TXN,Texas Instruments,US company
+TPL,Texas Pacific Land,US company
+TXT,Textron,US company
+TMO,Thermo Fisher Scientific,US company
+TJX,TJX Companies,US company
+TKO,TKO Group Holdings,US company
+TSCO,Tractor Supply,US company
+TT,Trane Technologies,US company
+TDG,TransDigm Group,US company
+TRV,Travelers Companies (The),US company
+TRMB,Trimble,US company
+TFC,Truist Financial,US company
+TWLO,Twilio,US company
+TYL,Tyler Technologies,US company
+TSN,Tyson Foods,US company
+USB,U.S. Bancorp,US company
+UBER,Uber,US company
+UDR,UDR,US company
+ULTA,Ulta Beauty,US company
+UNP,Union Pacific,US company
+UAL,United Airlines Holdings,US company
+UPS,United Parcel Service,US company
+URI,United Rentals,US company
+UNH,UnitedHealth Group,US company
+UHS,Universal Health Services,US company
+VLO,Valero Energy,US company
+VEEV,Veeva Systems,US company
+VTR,Ventas,US company
+VLTO,Veralto,US company
+VRSN,Verisign,US company
+VRSK,Verisk Analytics,US company
+VZ,Verizon,US company
+VRTX,Vertex Pharmaceuticals,US company
+VRT,Vertiv,US company
+VTRS,Viatris,US company
+VICI,Vici Properties,US company
+V,Visa,US company
+VST,Vistra,US company
+VMRK,Vivmark Residential,US company
+VMC,Vulcan Materials Company,US company
+VYLR,Vylor,US company
+WRB,W. R. Berkley,US company
+GWW,W. W. Grainger,US company
+WAB,Wabtec,US company
+WMT,Walmart,US company
+DIS,Walt Disney Company (The),US company
+WM,Waste Management,US company
+WAT,Waters,US company
+WEC,WEC Energy Group,US company
+WFC,Wells Fargo,US company
+WELL,Welltower,US company
+WST,West Pharmaceutical Services,US company
+WDC,Western Digital,US company
+WY,Weyerhaeuser,US company
+WSM,Williams-Sonoma,US company
+WMB,Williams Companies,US company
+WTW,Willis Towers Watson,US company
+WDAY,Workday,US company
+WYNN,Wynn Resorts,US company
+XEL,Xcel Energy,US company
+XYL,Xylem,US company
+YUM,Yum! Brands,US company
+ZBRA,Zebra Technologies,US company
+ZBH,Zimmer Biomet,US company
+ZTS,Zoetis,US company
+RKLB,Rocket Lab,US company
+IONQ,IonQ,US company
+GME,GameStop,US company
+AMC,AMC Entertainment,US company
+RIVN,Rivian,US company
+LCID,Lucid,US company
+SOFI,SoFi,US company
+HIMS,Hims & Hers Health,US company
+SNOW,Snowflake,US company
+NET,Cloudflare,US company
+MSTR,Strategy (MicroStrategy),US company
+RBLX,Roblox,US company
+SNAP,Snap,US company
+PINS,Pinterest,US company
+ZM,Zoom,US company
+CRWV,CoreWeave,US company
+PATH,UiPath,US company
+U,Unity Software,US company
+ASTS,AST SpaceMobile,US company
+OKLO,Oklo,US company
+JOBY,Joby Aviation,US company
+AFRM,Affirm,US company
+DKNG,DraftKings,US company
+CELH,Celsius,US company
+ETSY,Etsy,US company
+LYFT,Lyft,US company
+PTON,Peloton,US company
+BYND,Beyond Meat,US company
+QBTS,D-Wave Quantum,US company
+RGTI,Rigetti Computing,US company
+UPST,Upstart,US company
+MARA,MARA Holdings,US company
+RIOT,Riot Platforms,US company
+CHWY,Chewy,US company
+SPCX,SpaceX,US company
+ARM,Arm Holdings,overseas company
+TSM,TSMC (Taiwan Semiconductor),overseas company
+ASML,ASML,overseas company
+NVO,Novo Nordisk,overseas company
+SAP,SAP,overseas company
+BABA,Alibaba,overseas company
+TCEHY,Tencent,overseas company
+BIDU,Baidu,overseas company
+JD,JD.com,overseas company
+PDD,PDD (Temu),overseas company
+NIO,NIO,overseas company
+XPEV,XPeng,overseas company
+BYDDY,BYD,overseas company
+SHOP,Shopify,overseas company
+SPOT,Spotify,overseas company
+SE,Sea Limited,overseas company
+MELI,MercadoLibre,overseas company
+GRAB,Grab,overseas company
+NU,Nu Holdings,overseas company
+TM,Toyota,overseas company
+SONY,Sony,overseas company
+HMC,Honda,overseas company
+NTDOY,Nintendo,overseas company
+INFY,Infosys,overseas company
+HDB,HDFC Bank,overseas company
+MC.PA,LVMH,overseas company
+RMS.PA,Hermès,overseas company
+OR.PA,L'Oréal,overseas company
+TTE.PA,TotalEnergies,overseas company
+AIR.PA,Airbus,overseas company
+SAN.PA,Sanofi,overseas company
+BNP.PA,BNP Paribas,overseas company
+SU.PA,Schneider Electric,overseas company
+SIE.DE,Siemens,overseas company
+VOW3.DE,Volkswagen,overseas company
+BMW.DE,BMW,overseas company
+MBG.DE,Mercedes-Benz,overseas company
+P911.DE,Porsche,overseas company
+ADS.DE,Adidas,overseas company
+RHM.DE,Rheinmetall,overseas company
+DTE.DE,Deutsche Telekom,overseas company
+ALV.DE,Allianz,overseas company
+NESN.SW,Nestlé,overseas company
+NOVN.SW,Novartis,overseas company
+RACE,Ferrari,overseas company
+SAN.MC,Banco Santander,overseas company
+ITX.MC,Inditex (Zara),overseas company
+STLAM.MI,Stellantis,overseas company
+ADYEN.AS,Adyen,overseas company
+RYAAY,Ryanair,overseas company
+005930.KS,Samsung Electronics,overseas company
+BHP,BHP,overseas company
+MICC.L,Magnum Ice Cream Company,smaller UK company
+JET2.L,Jet2,smaller UK company
+ASC.L,ASOS,smaller UK company
+FEVR.L,Fevertree,smaller UK company
+DEC.L,Diversified Energy,smaller UK company
+RWS.L,RWS,smaller UK company
+YCA.L,Yellow Cake,smaller UK company
+GGP.L,Greatland Gold,smaller UK company
+PRTC.L,PureTech Health,smaller UK company
+AVCT.L,Avacta,smaller UK company
+0P0000TKZI.L,Vanguard LifeStrategy 40% Equity A Acc,mixed fund
+0P0000TKZK.L,Vanguard LifeStrategy 60% Equity A Acc,mixed fund
+0P0000TKZM.L,Vanguard LifeStrategy 80% Equity A Acc,mixed fund
+0P0000TKZO.L,Vanguard LifeStrategy 100% Equity A Acc,world fund
+0P00018XAR.L,Vanguard FTSE Global All Cap Index Acc,world fund
+0P00013P6I.L,HSBC FTSE All-World Index C Acc,world fund
+0P000125KV.L,Fidelity Index World P Acc,world fund
+0P000125KU.L,Fidelity Index US P Acc,US fund
+0P000125KT.L,Fidelity Index UK P Acc,UK fund
+0P00011YDA.L,Fidelity Index Emerging Markets P Acc,Asia and emerging fund
+0P00012CU7.L,Fidelity Global Technology W-Acc-GBP,theme fund
+0P00018MM4.L,Fidelity Cash W Acc,cash-like fund
+0P0000WUU1.L,Fidelity Special Situations W Acc,UK fund
+0P0000WUT3.L,Fidelity Global Dividend W Acc,world fund
+0P0000WN7D.L,HSBC FTSE 250 Index C Acc,UK fund
+0P0000WN7H.L,HSBC American Index C Acc,US fund
+0P0000WN82.L,HSBC Global Strategy Balanced C Acc,mixed fund
+0P0000WN7V.L,HSBC Global Strategy Dynamic C Acc,mixed fund
+0P0001BGJB.L,HSBC Global Strategy Adventurous AC,mixed fund
+0P00017UWU.L,Vanguard Target Retirement 2050 Acc,mixed fund
+0P00017UWV.L,Vanguard Target Retirement 2055 Acc,mixed fund
+0P0001CE2H.L,Vanguard Target Retirement 2060 Acc,mixed fund
+0P0001CE2G.L,Vanguard Target Retirement 2065 Acc,mixed fund
+0P0000WHPR.L,L&G Global Equity Index I Acc,world fund
+0P000023CB.L,L&G US Index I Acc,US fund
+0P000023C8.L,L&G UK Index I Acc,UK fund
+0P000023GU.L,L&G Global 100 Index I Acc,world fund
+0P00011JBB.L,L&G Multi-Index 7 C Acc,mixed fund
+0P00011JAR.L,L&G Multi-Index 5 C Acc,mixed fund
+0P000023NW.L,L&G European Index I Acc,Europe fund
+0P000102M8.L,L&G Pacific Index C Acc,Asia and emerging fund
+0P000023CK.L,L&G Japan Index I Acc,Asia and emerging fund
+0P00008F5Y.L,L&G Cash Trust I Acc,cash-like fund
+0P0001FVLM.L,L&G Global Technology Index C Acc,theme fund
+0P000023MW.L,L&G Global Technology Index I Acc,theme fund
+0P00013MG3.L,Royal London Sustainable World D Acc,mixed fund
+0P0001C9KX.L,Royal London Global Equity Select R Acc,world fund
+0P0000WGSX.L,iShares Japan Equity Index (UK) D Acc,Asia and emerging fund
+0P0000U20R.L,Jupiter India I Acc,Asia and emerging fund
+0P0000W36K.L,Artemis Global Income I Acc,world fund
+0P0000V25A.L,Artemis UK Select I Acc,UK fund
+0P0000KKC0.L,Artemis SmartGARP European Equity I Acc GBP,Europe fund
+0P00013YAP.L,Artemis US Smaller Companies I Acc GBP,US fund
+0P00000VC9.L,Baillie Gifford American B Acc,US fund
+0P0001BDIT.L,Baillie Gifford Positive Change B Acc,world fund
+0P00000QWU.L,Baillie Gifford Managed B Acc,mixed fund
+0P00000VC8.L,Baillie Gifford Global Discovery B Acc,world fund
+0P0000RU81.L,Fundsmith Equity I Acc,world fund
+0P00012PN5.L,Lindsell Train Global Equity D GBP,world fund
+0P0001261V.L,WS Lindsell Train UK Equity D Acc,UK fund
+0P0000VDYA.L,Rathbone Global Opportunities Fund I Acc,world fund
+0P000177KL.L,Liontrust Global Technology C GBP Acc,theme fund
+0P00015BZ7.L,Liontrust UK Smaller Companies I Acc,UK fund
+0P0001DXPC.L,Liontrust Special Situations I Acc,UK fund
+0P0001BG6N.L,WS Blue Whale Growth I Sterling Acc,world fund
+0P00017J9G.L,Jupiter Gold & Silver U2 GBP Acc,theme fund
+0P00009NF8.L,Ninety One Global Gold I Acc £,theme fund
+0P0000XBNL.L,WS Ruffer Gold C Acc,theme fund
+0P0001038I.L,Man Undervalued Assets Profl Acc C,UK fund
+0P000029CC.L,Man Income Professional Acc C,UK fund
+0P0000810W.L,Man Japan CoreAlpha Profl Acc C,Asia and emerging fund
+0P00016Y0C.L,Schroder Global Recovery Z Acc GBP,world fund
+0P000136HH.L,Ranmore Global Equity Investor GBP,world fund
+0P000127WE.L,Orbis OEIC Global Balanced Standard,mixed fund
+0P000127WC.L,Orbis OEIC Global Equity Standard,world fund
+0P0000V4D0.L,abrdn Global Smaller Companies I Acc,world fund
+0P0000WN3Z.L,M&G Japan GBP I Acc,Asia and emerging fund
+0P0000JNJ7.L,JPM US Equity Income C Net Acc,US fund
+0P000024UF.L,BNY Mellon Global Income X Acc,world fund
+0P0000V43Y.L,Guinness Global Equity Income Z GBP Dist,world fund
+0P0000VGS8.L,Guinness Global Energy Y GBP Acc,theme fund
+0P00015CNH.L,WS Gresham House UK Micro Cap C Acc,UK fund
+0P0001C98N.L,TM Gravis Clean Energy Income C GBP Acc,theme fund
+0P0000WGST.L,iShares Corporate Bond Index (UK) D Acc,bond fund
+0P0000KKC5.L,Artemis Strategic Bond I Monthly,bond fund
+0P00006TW8.L,M&G Optimal Income GBP I Acc,bond fund
+0P0000U212.L,Jupiter Strategic Bond I Acc,bond fund
+0P0000WUU0.L,Fidelity Asia W Acc,Asia and emerging fund
+0P00000MW1.L,CG Aegon High Yield Bond GBP B Acc,bond fund
+0P00000R43.L,abrdn UK Smaller Companies I Acc,UK fund
+0P0000KSP6.L,Vanguard FTSE Developed World ex-UK Equity Index Acc,world fund
+0P0000KSPA.L,Vanguard U.S. Equity Index Acc,US fund
+0P0000SAVS.L,Vanguard FTSE UK All Share Index,UK fund
+0P0000KM22.L,Vanguard Emerging Markets Stock Index Acc,Asia and emerging fund
+0P0000KM24.L,Vanguard Global Bond Index (pounds hedged) Acc,bond fund
+0P0000TKZG.L,Vanguard LifeStrategy 20% Equity A Acc,mixed fund
+0P0000Z8P7.L,Royal London Short Term Money Market Y Acc,cash-like fund
+0P0000WN7B.L,HSBC FTSE All Share Index C Acc,UK fund
+0P0000CUQ1.L,L&G International Index I Acc,world fund
+0P0000WGSW.L,iShares Emerging Markets Equity Index (UK) D Acc,Asia and emerging fund
+0P0000WGT4.L,iShares Pacific ex Japan Equity Index (UK) D Acc,Asia and emerging fund
+0P0000KOZS.L,BlackRock Gold and General D Acc,theme fund
+0P0001CBJD.L,Trojan Income Fund X Income,UK fund
+0P00000H6Q.L,Stewart Investors Asia Pacific Leaders B GBP Acc,Asia and emerging fund
+0P0000WGSY.L,iShares North American Equity Index (UK) D Acc,US fund
+0P0000KM26.L,Vanguard UK Government Bond Index Acc,bond fund
+0P0000WGSS.L,iShares Continental European Equity Index (UK) D Acc,Europe fund
+0P0000TKZL.L,Vanguard LifeStrategy 60% Equity A,mixed fund
+0P000147T9.L,UBS S&P 500 Index C Acc,US fund
+ANT,Anthropic,US company
+CBRS,Cerebras Systems,US company
+DEBS.L,Debenhams Group (Boohoo),smaller UK company
+TUI1.DE,TUI,overseas company

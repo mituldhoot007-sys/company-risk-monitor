@@ -1,0 +1,42 @@
+{
+ "chosen": [
+  0.9,
+  0.5
+ ],
+ "portfolios": 300,
+ "months": 155,
+ "funds": 101,
+ "shares": 641,
+ "test": {
+  "Plain history": {
+   "breach": 0.0607,
+   "low": 0.0406,
+   "high": 0.0831,
+   "breach_after_breach": 0.0633,
+   "worst_date": 0.9567,
+   "penalty": 6.7515
+  },
+  "Bell curve": {
+   "breach": 0.0459,
+   "low": 0.0285,
+   "high": 0.0656,
+   "breach_after_breach": 0.053,
+   "worst_date": 0.9533,
+   "penalty": 6.7609
+  },
+  "This model": {
+   "breach": 0.0565,
+   "low": 0.0372,
+   "high": 0.0777,
+   "breach_after_breach": 0.0527,
+   "worst_date": 0.9533,
+   "penalty": 6.7862
+  }
+ },
+ "by_size": {
+  "1": 0.0598,
+  "3": 0.0554,
+  "5": 0.0539,
+  "10": 0.0539
+ }
+}
