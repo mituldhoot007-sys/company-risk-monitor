@@ -209,6 +209,13 @@ def doubtful(c: dict, closes: dict, splits: list) -> bool:
     return share > 0.5 and (profit > 0 or digits <= 2)
 
 
+def plunged(closes: dict) -> bool:
+    """Did the price lose over 60% in one day? That is usually a rescue selling many new shares cheaply, which
+    yearly accounts can't show yet (Capita and Vistry, November 2026). The old share count would mislead."""
+    px = [closes[d] for d in sorted(closes)][-260:]
+    return any(b < 0.4 * a for a, b in zip(px, px[1:]))
+
+
 def in_accounts_currency(found: list[dict], closes: dict, fx: dict) -> dict:
     """London prices are mostly in pence, while some firms report in dollars or euros. Restate each
     price in the currency of the accounts at the latest exchange rate, so that exchange-rate moves

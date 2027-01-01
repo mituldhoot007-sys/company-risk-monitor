@@ -155,6 +155,8 @@ def rate_uk(splits: dict, gov: dict, today: date) -> tuple[list, list]:
     for c in found:
         if not c["why"] and c["t"] in px and uk.doubtful(c, px[c["t"]], splits.get(c["t"], ["", []])[1]):
             c["why"] = "figures"
+        elif not c["why"] and c["t"] in px and uk.plunged(px[c["t"]]):
+            c["why"] = "plunge"
     return rate_all(found, px, splits, {cur: gov.get(cur, pounds) for cur in fx}, today)
 
 

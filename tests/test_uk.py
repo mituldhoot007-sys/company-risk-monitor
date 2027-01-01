@@ -89,5 +89,11 @@ def test_doubts_share_counts_that_do_not_fit_the_price():
     assert uk.doubtful(c, {day: 2.0}, [["2026-06-01", 0.01]])
 
 
+def test_spots_a_cheap_share_sale():
+    days = [date(2026, 11, d) for d in range(16, 22)]
+    assert uk.plunged(dict(zip(days, [244, 240, 244, 62.5, 60, 58])))
+    assert not uk.plunged(dict(zip(days, [57, 57, 29, 24, 19, 18])))  # bad news, not new shares
+
+
 def test_ignores_pence_labelled_as_pounds():
     assert uk.share_count(uk.figures(doc(BasicEarningsLossPerShare=(Y, 13.2, "iso4217:GBP/xbrli:shares", 1)))) is None

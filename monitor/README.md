@@ -19,6 +19,7 @@ Things to know:
 - The rating was learned and tested on US companies. It has not been tested on UK bankruptcies.
 - Accounts change once a year, so they can be up to 16 months old.
 - Few UK companies label their share count, so it is worked out as profit for shareholders divided by profit per share.
+- A London company whose price lost over 60% in one day in the past year isn't rated: that is usually a cheap sale of new shares that the yearly accounts don't count yet.
   If rounding makes that unreliable, or the result doesn't fit the share price, the company is not rated.
 - Money stays in the currency of the company's own accounts. The interest rate is the Bank of England's overnight rate
   (SONIA), because there is no free daily one-year rate.
