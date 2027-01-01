@@ -33,7 +33,7 @@ def mood(series: dict) -> dict:
 
 SITE = sources.ROOT / "docs/companies"
 COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "z", "cover", "points", "equity", "vol", "bills",
-        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court"]
+        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court", "cik"]
 
 
 def well_known() -> list[dict]:
@@ -118,7 +118,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
                      r(now["equity"] / 1e6, 1), r(now["vol"], 3), r(now["bills"] / 1e6, 1),
                      r(now["ebit"] and now["ebit"] / 1e6, 1), r(now["interest"] and now["interest"] / 1e6, 1),
                      r(runway_months(latest), 0), now["accounts_date"].isoformat(), now["price_day"].isoformat(),
-                     trend, hist + [r(now["distance"], 1)], c["court"]])
+                     trend, hist + [r(now["distance"], 1)], c["court"], c["cik"]])
     return rows, unrated
 
 
