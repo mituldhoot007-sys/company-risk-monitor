@@ -1,25 +1,41 @@
-name: Refresh the monitor
+name: Refresh the site
 on:
   schedule:
     - cron: "30 22 * * 1-5"   # weekdays, after the US market closes
   workflow_dispatch:           # adds a "Run workflow" button
 permissions:
   contents: write
+concurrency: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
-        with: {python-version: "3.12", cache: pip}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
-      - run: python -m monitor.build
+      # One tool failing never stops the others. Its page just keeps its last good version.
+      - name: Savings goal
+        id: money
+        continue-on-error: true
+        run: python -m pytest -q tests/test_simulator.py && python -m simulator.build
+      - name: Companies
+        id: companies
+        continue-on-error: true
+        run: python -m pytest -q tests/test_monitor.py && python -m monitor.build
         env:
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-      - run: |
+      - name: Home page and menu
+        run: python -m pytest -q tests/test_hub.py && python -m hub.build
+      - name: Save
+        run: |
           git config user.name "refresh-bot"
           git config user.email "actions@users.noreply.github.com"
           git add docs data
           git diff --cached --quiet || git commit -m "Daily refresh"
+          git pull --rebase
           git push
+      - name: Report any tool that failed
+        if: steps.money.outcome == 'failure' || steps.companies.outcome == 'failure'
+        run: exit 1

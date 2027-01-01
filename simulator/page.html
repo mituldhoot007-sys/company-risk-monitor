@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Future money simulator</title>
+<meta name="claude:search" content="A UK savings goal calculator that shows odds instead of one answer. Enter pay, rent, savings and a goal, and it plays out 4,000 possible futures using current inflation and interest rates. Shows 100 dots on a green panel, a fan chart, what would help most, and what happens if rent jumps or markets crash. Also known as a Monte Carlo savings simulator.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--soft:light-dark(#55605a,#a3b5ab);--mist:light-dark(#eafaf2,#0e2219);--line:light-dark(#cfdcd5,#2a4437);--go:#00a862;--on:#06130c;--mark:light-dark(#007a47,#1fc780);--field:light-dark(#fff,#0a1a12);--warn:light-dark(#b3261e,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:66ch}a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header.band{padding-block:24px 18px}header .in{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;align-items:end}
+header p{color:var(--soft);margin-top:6px}
+.live{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0}.live div{display:flex;flex-direction:column-reverse}.live dt{font-size:13px;color:var(--soft)}.live dd{margin:0;font:600 20px/1.2 "Space Grotesk",sans-serif}
+#tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+form{background:var(--mist);padding:28px 32px 28px max(5vw,calc((100vw - 1180px)/2),16px)}
+.out{background:var(--go);color:var(--on);padding:28px max(5vw,calc((100vw - 1180px)/2),16px) 28px 40px;display:flex;flex-direction:column;gap:20px;justify-content:center}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font:600 19px/1.25 "Space Grotesk",sans-serif;padding:0;margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end}
+label{display:block;font-size:14px}
+.box{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:6px;margin-top:4px;padding-inline:12px}
+.box:focus-within{outline:3px solid var(--mark);outline-offset:1px}.box span{color:var(--soft)}
+.box input,select{width:100%;height:44px;border:0;background:none;color:inherit;font:600 16px Inter,sans-serif;padding:0 6px;outline:0}
+select{background:var(--field)}select option{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible,input[type=range]:focus-visible,input[type=checkbox]:focus-visible,#fan:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin:0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.check{display:flex;gap:10px;align-items:start;margin-top:14px;font-size:15px}.check input{width:22px;height:22px;flex:none;accent-color:var(--mark);margin:0}
+.note{font-size:14px;color:var(--soft)}#left{font-weight:600;margin-top:12px}#left.bad,.bad{color:var(--warn)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:28px;align-items:center}
+.big{font-size:clamp(76px,11vw,148px);letter-spacing:-.04em;line-height:.85}.big small{display:block;font-size:clamp(24px,2.7vw,34px);letter-spacing:-.01em;line-height:1.12;margin-top:12px}
+#dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%}#dots i{aspect-ratio:1;border-radius:50%;border:2px solid var(--on)}#dots i.y{background:var(--on)}
+.cap{font-size:14px;margin-top:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:2px solid var(--on);padding-top:14px;margin:0}
+.three dt{font-size:14px;line-height:1.35}.three dd{margin:2px 0 0;font:600 clamp(20px,2.4vw,28px)/1.1 "Space Grotesk",sans-serif}
+.verdict{font-size:17px}
+#fan{display:block;width:100%;height:360px;margin-top:18px;overflow:visible;touch-action:pan-y}#fan text{font:13px Inter,sans-serif;fill:var(--soft)}#fan .k{fill:var(--ink);font-weight:600}
+.wrap{position:relative}#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:13px;line-height:1.5;width:176px}#tip b{font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);font-size:15px}th{font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}.pair h2+p{margin-top:10px;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.row strong{font-weight:600}.row .n{font:600 19px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}.row .n small{font:14px Inter,sans-serif;color:var(--soft)}
+.bar{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--line);position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--go);border-radius:0 4px 4px 0}.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.row button{min-height:44px;font-size:14px}.act{display:flex;gap:12px;align-items:center}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:22px}.learn .f{font:600 clamp(32px,4vw,46px)/1 "Space Grotesk",sans-serif;color:var(--mark);margin-bottom:10px}.learn p{margin-top:8px}
+.mist{background:var(--mist)}.trust p+p{margin-top:12px}.trust ul{padding-left:20px;margin:12px 0 0;max-width:66ch}.trust li{margin-bottom:6px}
+#peek{display:none}footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
+@media(max-width:860px){#tool{grid-template-columns:minmax(0,1fr)}form,.out{padding:24px max(5vw,16px)}form{padding-bottom:0}#peek{display:block;position:sticky;bottom:0;margin:20px calc(-1*max(5vw,16px)) 0;padding:12px max(5vw,16px);max-width:none;background:var(--go);color:var(--on);font-weight:600}.pair,.learn{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media(max-width:520px){.score{grid-template-columns:minmax(0,1fr) 128px;gap:16px}#dots{gap:3px}#dots i{border-width:1.5px}.three{gap:10px}#fan{height:300px}.row .act button{padding:0 10px}}
+</style></head><body><!--NAV-->
+<header class="band"><div class="in"><div><h1>Future money simulator</h1><p>Will you hit your savings goal? See it play out in 4,000 possible futures.</p></div>
+<dl class="live" id="live"></dl></div></header>
+
+<main><div id="tool">
+<form id="f" autocomplete="off">
+ <fieldset><legend>What are you saving for?</legend>
+  <div class="chips" id="goals"></div>
+  <div class="two"><label for="goal">Amount, in today's money<span class="box"><span>£</span><input id="goal" inputmode="numeric"></span></label>
+  <label for="years">When do you need it?<span class="box"><select id="years"></select></span></label></div></fieldset>
+ <fieldset><legend>Your money now</legend>
+  <div class="two"><label for="savings">Savings so far<span class="box"><span>£</span><input id="savings" inputmode="numeric"></span></label>
+  <label for="pay">Monthly pay after tax<span class="box"><span>£</span><input id="pay" inputmode="numeric"></span></label>
+  <label for="rent">Monthly rent and bills<span class="box"><span>£</span><input id="rent" inputmode="numeric"></span></label>
+  <label for="spend">Everything else a month<span class="box"><span>£</span><input id="spend" inputmode="numeric"></span></label></div>
+  <p id="left" aria-live="polite"></p></fieldset>
+ <fieldset><legend>Where do you keep it?</legend>
+  <label for="invested" id="mix"></label><input type="range" id="invested" min="0" max="100" step="10">
+  <div class="ends"><span>All in a savings account</span><span>All in world shares</span></div>
+  <label class="check" for="lisa"><input type="checkbox" id="lisa"><span>Use a Lifetime ISA. The government adds 25%, up to £1,000 a year. For ages 18 to 39 buying a first home up to £450,000.</span></label></fieldset>
+ <details id="more"><summary>More options</summary>
+  <div class="two"><label for="account">Interest your account pays<span class="box"><input id="account" inputmode="decimal"><span>%</span></span></label>
+  <label for="surprises">Surprise bills a year<span class="box"><span>£</span><input id="surprises" inputmode="numeric"></span></label>
+  <label for="payx">Yearly pay rise above inflation<span class="box"><input id="payx" inputmode="decimal"><span>%</span></span></label>
+  <label for="rentx">Yearly rent rise above inflation<span class="box"><input id="rentx" inputmode="decimal"><span>%</span></span></label></div></details>
+ <p class="note" id="example">These are example numbers. Change them to yours. They stay on your device.</p>
+ <button type="button" id="reset" style="margin-top:10px">Start again</button>
+ <p id="peek" aria-hidden="true"></p>
+</form>
+<section class="out" aria-label="Your result">
+ <div class="score"><div><p class="big"><span id="n"></span><small id="of"></small></p></div><div><div id="dots" role="img"></div><p class="cap">Each dot is one possible future. Filled ones make it.</p></div></div>
+ <p class="verdict" id="verdict" aria-live="polite"></p>
+ <dl class="three" id="three"></dl>
+ <p class="cap" style="margin:0">In today's money, so you can compare with today's prices.</p>
+</section></div>
+
+<section class="band"><div class="in"><h2 id="fanh"></h2><div class="wrap"><svg id="fan" tabindex="0" role="img" aria-label="Range of possible savings over time. Use the left and right arrow keys to read values."></svg><div id="tip" hidden></div></div>
+<details><summary>See the numbers as a table</summary><div class="scroll"><table id="tab"></table></div></details></div></section>
+
+<section class="band mist"><div class="in pair">
+ <div><h2>What would help most</h2><p>Each line changes one thing. The black mark is where you are now.</p><div id="help"></div></div>
+ <div><h2>What if life happens?</h2><p>Same plan, but something goes wrong along the way.</p><div id="bad"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>What your numbers can teach you</h2><div class="learn" id="learn"></div></div></section>
+
+<section class="band mist"><div class="in pair trust"><div><h2>Would it have been right?</h2><div id="test"></div></div>
+<div><h2>How it works</h2><p style="color:inherit" id="how"></p>
+<ul><li>Savings interest and investment growth are treated as tax-free, as they are in an ISA.</li><li>Pay, rent, spending and your goal all rise with prices unless you change that.</li><li>Shares means a fund of large companies in richer countries, in pounds, costing 0.3% a year.</li><li>It ignores student loans, benefits, fixed-rate accounts and losing your job for good.</li><li>Surprise bills are an assumption. Put in what feels true for you.</li></ul></div></div></section></main>
+<footer class="band"><div class="in"><p id="src"></p><p>For learning, not financial advice. Free help: <a href="https://www.moneyhelper.org.uk">moneyhelper.org.uk</a>. Lifetime ISA rules: <a href="https://www.gov.uk/lifetime-isa">gov.uk/lifetime-isa</a>. Taking money out early for anything else costs 25% of it, and the government plans to replace the account for new savers from April 2029.</p></div></footer>
+
+<script>/*ENGINE*/</script>
+<script>
+{
+const DATA = /*DATA*/null, N = 4000, $ = id => document.getElementById(id), L = DATA.live;
+const gbp = x => (x < 0 ? "-£" : "£") + Math.round(Math.abs(x)).toLocaleString("en-GB");
+const neat = x => gbp(Math.abs(x) >= 1000 ? Math.round(x / 100) * 100 : Math.round(x / 10) * 10);
+const day = (s, o) => new Date(s + "T12:00").toLocaleDateString("en-GB", o);
+const MY = { month: "long", year: "numeric" }, DMY = { day: "numeric", ...MY };
+const base = Math.max(0, Math.round((L.rate - .5) * 10) / 10);
+const GOALS = [["House deposit", 20000, 5], ["Emergency fund", 3000, 1], ["Car", 6000, 2], ["Big trip", 2500, 1]];
+const FIRST = { goal: 20000, years: 5, savings: 2000, pay: 1900, rent: 850, spend: 700, invested: 30, lisa: false, account: base, surprises: 400, payx: 0, rentx: 0 };
+const KEY = "future-money-1", MAX = { payx: 20, rentx: 20, account: 15 }, MIN = { payx: -10, rentx: -10 };
+let S = { ...FIRST }, touched = false;
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { for (const k in S) if (typeof o[k] === typeof S[k] && (k === "lisa" || isFinite(o[k]))) S[k] = o[k]; touched = true; } } catch {}
+
+$("years").innerHTML = [1,2,3,4,5,6,7,8,10,12,15,20,25,30].map(y => `<option value="${y}">In ${y} year${y > 1 ? "s" : ""}</option>`).join("");
+$("goals").innerHTML = GOALS.map((g, i) => `<button type="button" data-g="${i}">${g[0]}</button>`).join("");
+$("dots").innerHTML = "<i></i>".repeat(100);
+$("live").innerHTML = [[L.inflation.toFixed(1) + "%", `Inflation, ${day(L.inflation_month, MY)}`], [L.rate.toFixed(2) + "%", `UK interest rate, ${day(L.rate_date, { day: "numeric", month: "long" })}`]].map(a => `<div><dt>${a[1]}</dt><dd>${a[0]}</dd></div>`).join("");
+$("src").textContent = `Updated ${day(L.updated, DMY)}. Inflation: Office for National Statistics (CPI). Interest rate: SONIA, the overnight rate that closely follows the Bank of England's Bank Rate, from the Bank of England via FRED. Government bond yields and older data: OECD via FRED. Shares: MSCI World via Yahoo Finance. Exchange rate: Federal Reserve via FRED.`;
+$("how").textContent = `Each future starts from today's inflation and interest rate, then lives through real months from ${L.history[0].slice(0, 4)} to ${L.history[1].slice(0, 4)}, shuffled in runs of about a year. So a future can contain a crash like 2008 or a price surge like 2022, but in a new order. Your plan is run through ${N.toLocaleString("en-GB")} of them and the page counts how many reach the goal.`;
+
+// Futures are drawn once per length and shared by every comparison, so differences come from the plan, not luck.
+const store = new Map();
+function world(T, replay) {
+  const key = T + (replay || "");
+  if (!store.has(key)) {
+    if (store.size > 8) store.clear();
+    const d = Engine.draw(DATA.model.e_rate.length, N, T, 20270101);
+    store.set(key, { d, s: Engine.scenarios(DATA.model, d, N, T, replay && DATA.replays[replay]) });
+  }
+  return store.get(key);
+}
+function play(change = {}, replay) {
+  const a = { ...S, ...change }, T = a.years * 12, w = world(T, replay);
+  const h = { savings: a.savings, pay: a.pay, rent: a.rent, spend: a.spend, surprises: a.surprises, invested: a.invested / 100, margin: a.account - L.rate, pay_extra: a.payx / 100, rent_extra: a.rentx / 100, lisa: a.lisa, no_pay_from: a.years > 1 ? 12 : 3, no_pay_months: a.noPay || 0 };
+  const r = Engine.household(h, w.s, w.d.bills);
+  return { r, s: w.s, T, odds: Engine.odds(r, w.s, a.goal, T), short: r.short.reduce((x, y) => x + y, 0) / N };
+}
+const count = o => Math.round(o * 100);
+function pct(run, t, qs) { // percentiles of savings at the end of month t, in today's money
+  const v = new Float64Array(N);
+  for (let p = 0; p < N; p++) { const k = p * run.T + t; v[p] = run.r.out[k] / run.s.prices[k]; }
+  v.sort(); return qs.map(q => v[Math.round(q * (N - 1))]);
+}
+function needed(target) { // extra a month that brings the odds up to the target
+  const ok = x => play({ spend: S.spend - x }).odds >= target;
+  let lo = 0, hi = 100; while (!ok(hi)) { lo = hi; hi *= 2; if (hi > 12800) return null; }
+  while (hi - lo > 5) { const m = (lo + hi) / 2; ok(m) ? hi = m : lo = m; }
+  return Math.ceil(hi / 5) * 5;
+}
+
+let fan = [], at = null;
+function bars(el, rows, now) {
+  el.innerHTML = rows.map((r, i) => { const d = count(r.odds) - count(now);
+    return `<div class="row"><strong>${r.name}</strong><span class="act"><span class="n">${count(r.odds)} <small>in 100 (${d > 0 ? "+" + d : d || "no change"})</small></span>${r.set ? `<button type="button" data-i="${i}" aria-label="Use this: ${r.name}">Use</button>` : ""}</span><span class="bar"><i style="width:${r.odds * 100}%"></i><b style="left:calc(${now * 100}% - 1px)"></b></span></div>`; }).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (b) { Object.assign(S, rows[b.dataset.i].set); touched = true; fill(); update(); } };
+}
+function update() {
+  const left = S.pay - S.rent - S.spend, me = play(), n = count(me.odds), when = new Date(); when.setFullYear(when.getFullYear() + S.years);
+  const date = when.toLocaleDateString("en-GB", MY), last = pct(me, me.T - 1, [.1, .5, .9]);
+  $("left").textContent = left >= 0 ? `That leaves ${gbp(left)} a month to save.` : `You're spending ${gbp(-left)} a month more than you earn.`;
+  $("left").className = left < 0 ? "bad" : "";
+  $("mix").textContent = S.invested ? `${S.invested}% in shares, ${100 - S.invested}% in a savings account` : "All in a savings account";
+  $("example").hidden = touched;
+  document.querySelectorAll("#goals button").forEach((b, i) => b.setAttribute("aria-pressed", S.goal === GOALS[i][1] && S.years === GOALS[i][2]));
+  $("n").textContent = n; $("peek").textContent = `${n} in 100 futures reach ${gbp(S.goal)}`; $("of").textContent = `in 100 futures reach ${gbp(S.goal)} by ${date}`;
+  $("dots").setAttribute("aria-label", `${n} of 100 dots filled`); [...$("dots").children].forEach((d, i) => d.className = i < n ? "y" : "");
+  const extra = n < 80 ? needed(.8) : 0, sh = count(me.short);
+  $("verdict").textContent = (n >= 80 ? "You're in good shape. Most futures get you there, even with bad luck." : extra ? `To make it in 80 of 100 futures, put away about ${gbp(extra)} more a month.` : "This goal is out of reach at the moment. Try more time or a smaller amount.")
+    + (sh ? ` In ${sh} of 100 futures your savings hit zero at some point.` : "");
+  $("three").innerHTML = [["If luck is bad", last[0]], ["Typical", last[1]], ["If luck is good", last[2]]].map(a => `<div><dt>${a[0]}</dt><dd>${neat(a[1])}</dd></div>`).join("");
+
+  fan = [[0, S.savings, S.savings, S.savings, S.savings, S.savings]];
+  const step = Math.max(1, Math.floor(me.T / 60)); for (let t = step; t <= me.T; t += step) fan.push([t, ...pct(me, t - 1, [.1, .25, .5, .75, .9])]);
+  $("fanh").textContent = last[1] >= S.goal ? `The typical future ends ${neat(last[1] - S.goal)} above your goal` : `The typical future ends ${neat(S.goal - last[1])} short of your goal`;
+  const rows = [0]; for (let y = 1; y <= S.years; y += S.years > 10 ? 5 : 1) rows.push(y); if (!rows.includes(S.years)) rows.push(S.years);
+  $("tab").innerHTML = "<tr><th>Year</th><th>Bad luck</th><th>Typical</th><th>Good luck</th></tr>" + rows.map(y => { const f = y ? pct(me, y * 12 - 1, [.1, .5, .9]) : [S.savings, S.savings, S.savings]; return `<tr><td>${y || "Now"}</td>${f.map(v => `<td>${neat(v)}</td>`).join("")}</tr>`; }).join("");
+  at = null; draw();
+
+  const opts = [...$("years").options].map(o => +o.value), later = opts.find(y => y > S.years), help = [];
+  const add = (name, set) => help.push({ name, set, odds: play(set).odds });
+  add(`Save £50 more a month`, { spend: S.spend - 50 });
+  if (S.spend < 50) help.pop();
+  if (later) add(`Give it ${later - S.years === 1 ? "one more year" : `${later - S.years} more years`}`, { years: later });
+  add(`Aim for ${gbp(S.goal * .9)} instead`, { goal: Math.round(S.goal * .9) });
+  if (S.invested < 50) add("Put half in shares", { invested: 50 }); if (S.invested > 0) add("Keep it all in savings", { invested: 0 });
+  if (!S.lisa && S.years > 1) add("Use a Lifetime ISA (first home only)", { lisa: true });
+  if (S.account < L.rate) add(`Find an account paying ${L.rate.toFixed(1)}%`, { account: +L.rate.toFixed(1) });
+  bars($("help"), help.sort((a, b) => b.odds - a.odds), me.odds);
+  bars($("bad"), [["Rent and bills jump by 20%", { rent: S.rent * 1.2 }], ["Three months with no pay", { noPay: 3 }], ["The 2008 crash happens again now", {}, "crash"], ["The 2021 to 2022 price surge happens again now", {}, "surge"]].map(a => ({ name: a[0], odds: play(a[1], a[2]).odds })), me.odds);
+
+  // Lessons: £1,000 left alone for the same time, in the same futures
+  const alone = { savings: 1000, pay: 0, rent: 0, spend: 0, surprises: 0, lisa: false, payx: 0, rentx: 0 };
+  const mid = m => pct(m, m.T - 1, [.5])[0], zero = mid(play({ ...alone, account: -50, invested: 0 })), acc = mid(play({ ...alone, invested: 0 }));
+  const sh1 = play({ ...alone, invested: 100 }), v = sh1.r.out, sp = sh1.s.prices, c = play({ ...alone, invested: 0 });
+  let lose = 0; for (let p = 0; p < N; p++) { const k = p * sh1.T + sh1.T - 1; if (v[k] < c.r.out[k]) lose++; }
+  const y = `${S.years} year${S.years > 1 ? "s" : ""}`, d = Math.round(acc - 1000);
+  $("learn").innerHTML = [
+    [gbp(zero), "Cash under the bed shrinks", `That's what £1,000 earning nothing would typically buy after ${y}, in today's money. The notes are all still there, but prices have moved.`],
+    [(d >= 0 ? "+" : "") + gbp(d), "Interest mostly fights inflation", `That's the typical real change on £1,000 in your account after ${y}. ${d > 0 ? "It grows a little faster than prices do." : "The interest doesn't quite keep up with prices."} What you put in each month does most of the work.`],
+    [`${count(lose / N)} in 100`, "Shares can lose to savings", `That's how often world shares would end up behind your savings account after ${y}. ${S.years < 5 ? "With so little time, there's not much chance to recover from a fall." : "Change the date above and watch how time affects it."}`],
+  ].map(a => `<div><p class="f">${a[0]}</p><h3>${a[1]}</h3><p>${a[2]}</p></div>`).join("");
+  if (touched) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+}
+
+function draw() {
+  const el = $("fan"), W = el.clientWidth, H = el.clientHeight; if (!W || !fan.length) return;
+  const T = S.years * 12, l = 58, r = 12, top = 26, bot = H - 28;
+  const hi = Math.max(S.goal * 1.15, fan.at(-1)[5], ...fan.map(f => f[5])) || 1, mag = 10 ** Math.floor(Math.log10(hi / 4)), tick = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => hi / x <= 5);
+  const X = t => l + (W - l - r) * t / T, Y = v => bot - (bot - top) * v / hi, P = (i, a) => a.map(f => `${X(f[0]).toFixed(1)},${Y(f[i]).toFixed(1)}`);
+  const area = (a, b) => `M${P(a, fan).join("L")}L${P(b, [...fan].reverse()).join("L")}Z`;
+  let g = ""; for (let v = 0; v <= hi; v += tick) g += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? "£" + +(v / 1000).toFixed(1) + "k" : gbp(v)}</text>`;
+  const ys = Math.ceil(S.years / (W < 500 ? 5 : 10)); for (let y = 0; y <= S.years; y += ys) g += `<text x="${X(y * 12)}" y="${H - 6}" text-anchor="${y ? y === S.years ? "end" : "middle" : "start"}">${y ? (W < 500 ? y + "y" : "Year " + y) : "Now"}</text>`;
+  g += `<path d="${area(1, 5)}" fill="var(--go)" opacity=".2"/><path d="${area(2, 4)}" fill="var(--go)" opacity=".38"/><path d="M${P(3, fan).join("L")}" fill="none" stroke="var(--mark)" stroke-width="2.5"/>`;
+  g += `<line x1="${l}" x2="${W - r}" y1="${Y(S.goal)}" y2="${Y(S.goal)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/><text class="k" x="${l + 6}" y="${Y(S.goal) - 8}">Your goal, ${gbp(S.goal)}</text>`;
+  if (at !== null) { const f = fan[at]; g += `<line x1="${X(f[0])}" x2="${X(f[0])}" y1="${top}" y2="${bot}" stroke="var(--ink)"/><circle cx="${X(f[0])}" cy="${Y(f[3])}" r="5" fill="var(--mark)" stroke="var(--bg)" stroke-width="2"/>`; }
+  el.innerHTML = g;
+  const tip = $("tip"); tip.hidden = at === null;
+  if (at !== null) { const f = fan[at], y = Math.floor(f[0] / 12), m = f[0] % 12, x = X(f[0]); tip.innerHTML = `${f[0] ? [y ? y + (y > 1 ? " years" : " year") : "", m ? m + (m > 1 ? " months" : " month") : ""].filter(Boolean).join(", ") : "Now"}<br><b>${neat(f[3])}</b> typical<br><b>${neat(f[1])}</b> bad luck<br><b>${neat(f[5])}</b> good luck`; tip.style.left = Math.max(0, x > W / 2 ? x - 190 : x + 14) + "px"; }
+}
+$("fan").onpointermove = e => { const b = $("fan").getBoundingClientRect(), t = (e.clientX - b.left - 58) / (b.width - 70); at = Math.max(0, Math.min(fan.length - 1, Math.round(t * (fan.length - 1)))); draw(); };
+$("fan").onpointerleave = $("fan").onblur = () => { at = null; draw(); };
+$("fan").onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); at = Math.max(0, Math.min(fan.length - 1, (at ?? 0) + d)); draw(); } };
+
+const fields = Object.keys(FIRST);
+function fill() { for (const k of fields) if (k === "lisa") $(k).checked = S.lisa; else $(k).value = ["account", "payx", "rentx", "years", "invested"].includes(k) ? S[k] : Math.round(S[k]).toLocaleString("en-GB"); }
+let timer;
+$("f").oninput = e => { const k = e.target.id; if (!(k in S)) return; touched = true;
+  if (k === "lisa") S.lisa = e.target.checked; else { const v = parseFloat(e.target.value.replace(/[^0-9.-]/g, "")); S[k] = Math.min(MAX[k] ?? 1e7, Math.max(MIN[k] ?? (k === "goal" ? 1 : 0), isFinite(v) ? v : 0)); }
+  clearTimeout(timer); timer = setTimeout(update, 120); };
+$("f").onchange = e => { if (e.target.id in S) fill(); };
+$("f").onsubmit = e => e.preventDefault();
+$("goals").onclick = e => { const g = GOALS[e.target.dataset.g]; if (g) { S.goal = g[1]; S.years = g[2]; if (g[0] !== "House deposit") S.lisa = false; touched = true; fill(); update(); } };
+$("reset").onclick = () => { S = { ...FIRST }; touched = false; try { localStorage.removeItem(KEY); } catch {} fill(); update(); };
+
+const R = DATA.test.results, pick = (y, w) => R.find(r => r.years === y && r.invested === w), one = x => Math.round(x * 100), won = R.filter(r => r.miss_model < r.miss_calculator).length;
+$("test").innerHTML = `<p style="margin-top:10px">It was tested on the past. Starting from ${pick(5, 0).tests} different months since ${DATA.test.first.slice(0, 4)}, it had to forecast a simple savings plan knowing only what was known then. The "bad luck to good luck" range should catch what really happened about 80 times in 100.</p>
+<div class="scroll" style="margin-top:14px"><table><tr><th>Plan</th><th>Caught in range, 5 years</th><th>10 years</th></tr>${[[0, "All savings"], [.5, "Half shares"], [1, "All shares"]].map(a => `<tr><td>${a[1]}</td><td>${one(pick(5, a[0]).inside80)} in 100</td><td>${one(pick(10, a[0]).inside80)} in 100</td></tr>`).join("")}</table></div>
+<p>It was closer than an ordinary one-number savings calculator in ${won} of these ${R.length} tests.</p>
+<p>${pick(10, 0).inside80 < .72 ? `Its weak spot is savings over 10 years. It was too hopeful, because almost nobody expected interest rates to stay near zero after 2008. ` : ""}These tests overlap a lot, so they amount to about ${Math.round(pick(5, 0).separate)} separate 5-year periods and ${Math.round(pick(10, 0).separate)} separate 10-year ones. That's encouraging, not proof.</p>`;
+new ResizeObserver(draw).observe($("fan"));
+fill(); update();
+}
+</script></body></html>

@@ -1,4 +1,4 @@
-"""Refresh everything and write docs/index.html.   Usage: python -m monitor.build [--backtest]"""
+"""Refresh everything and write docs/companies/index.html.   Usage: python -m monitor.build [--backtest]"""
 from __future__ import annotations
 import csv, json, math, sys
 from datetime import date, datetime, timedelta, timezone
@@ -99,14 +99,14 @@ def main() -> None:
     rows = [l for l in log.read_text().splitlines() if not l.startswith(today.isoformat())] if log.exists() else ["date,ticker,level,distance"]
     rows += [f"{today},{c['t']},{c['level']},{c['distance']}" for c in companies]
     log.write_text("\n".join(rows) + "\n")
-    print(f"{len(companies)} companies scored, {len(skipped)} skipped -> docs/index.html")
+    print(f"{len(companies)} companies scored, {len(skipped)} skipped -> docs/companies/index.html")
 
 
 def write_page(data: dict) -> None:
     page = (sources.ROOT / "monitor/page.html").read_text()
     blob = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    (sources.ROOT / "docs").mkdir(exist_ok=True)
-    (sources.ROOT / "docs/index.html").write_text(page.replace("__DATA__", blob))
+    (sources.ROOT / "docs/companies").mkdir(parents=True, exist_ok=True)
+    (sources.ROOT / "docs/companies/index.html").write_text(page.replace("__DATA__", blob))
 
 
 if __name__ == "__main__":
