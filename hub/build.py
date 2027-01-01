@@ -12,7 +12,7 @@ TOOLS = [  # folder, menu name, question, explanation, button
     ("investments", "Investments", "How much could my investments lose?",
      "Pick the shares and funds you own. See what a bad month could cost in pounds, and whether you're really spread out.", "Check your mix"),
     ("companies", "Companies", "Could this company run out of money?",
-     "Look up a company before you work for it, buy from it or supply it. Get a plain answer and the reasons behind it.", "Look one up"),
+     "Search about 2,800 US-listed companies, or their brands, before you work for one, buy from it or supply it. Get a plain answer and the reasons.", "Look one up"),
 ]
 MARK = re.compile(r"<!--NAV-->(?:.*?<!--/NAV-->)?", re.S)
 STYLE = """<style>.hub{--hi:light-dark(#0b0b10,#eef6f1);background:light-dark(#fff,#07130d);color:var(--hi);border-bottom:1px solid light-dark(#cfdcd5,#2a4437);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:0 max(5vw,16px)}
