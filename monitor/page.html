@@ -217,7 +217,7 @@ const r6=s6.rates;
 $('btnote').textContent=`${s6.cases} cases is a small sample. At six months the likely range is ${pc(r6.monitor[1])} to ${pc(r6.monitor[2])} for this monitor and ${pc(r6.altman[1])} to ${pc(r6.altman[2])} for the Altman score${r6.altman[2]>=r6.monitor[1]&&r6.monitor[2]>=r6.altman[1]?', so the difference between them isn’t proven':''}. The survivors are companies that still exist today, which flatters every method.`;
 $('bt').innerHTML=`<tr><th>Company</th>${Object.keys(H).map(h=>`<th>${h} before</th>`).join('')}</tr>`+B.table.map(r=>`<tr><td><b>${esc(r.name)}</b><br><span class="soft">failed ${new Date(r.filed.slice(0,7)+'-15').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></td>${Object.keys(H).map(h=>`<td>${r[h]?mark(r[h].level):'<span class="soft">No data</span>'}</td>`).join('')}</tr>`).join('');
 $('skipped').textContent=D.skipped.length?`Left out today: ${D.skipped.map(s=>`${s.ticker} (${s.why})`).join(', ')}.`:'';
-$('foot').textContent='An educational project built on free public data. It is not financial advice or an official credit rating.';
+$('foot').textContent='An educational project built on free public data. It is not financial advice or an official credit rating.'+(D.checked?` Last refreshed ${date(D.built)} at ${D.checked}.`:'');
 const hot=window.claude?.hot,start=d=>{if(d&&C.some(c=>c.t===d.sel))S={...S,...d};$('q').value=S.q;draw();moods()};
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 const ro=new ResizeObserver(()=>{strip();hist(C.find(c=>c.t===S.sel));moods()});ro.observe(document.body);

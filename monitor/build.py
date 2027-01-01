@@ -1,7 +1,7 @@
 """Refresh everything and write docs/index.html.   Usage: python -m monitor.build [--backtest]"""
 from __future__ import annotations
 import csv, json, math, sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from . import sources, backtest
 from .score import assess, LEVELS
 
@@ -91,7 +91,7 @@ def main() -> None:
     if "--backtest" in sys.argv or not bt_path.exists():
         bt_path.write_text(json.dumps(backtest.run(loaded, gov), indent=1))
     week = lambda s: [[d.isoformat(), s[d]] for d in sorted(s) if d.weekday() == 4 and d > today - timedelta(days=3 * 365)]
-    data = {"built": today.isoformat(), "companies": companies, "skipped": skipped, "backtest": json.loads(bt_path.read_text()),
+    data = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"), "companies": companies, "skipped": skipped, "backtest": json.loads(bt_path.read_text()),
             "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}}}
     write_page(data)
     # Keep a dated log. Months from now this is the honest test: calls made before the outcome was known.
