@@ -4089,7 +4089,6 @@ date,ticker,from,to
 2027-01-01,COA.L,,Lower
 2027-01-01,COST.L,,Lower
 2027-01-01,CPG.L,,Lower
-2027-01-01,CPI.L,,High
 2027-01-01,CRDA.L,,Lower
 2027-01-01,CRN.L,,Lower
 2027-01-01,CRTM.L,,Lower
@@ -4226,7 +4225,6 @@ date,ticker,from,to
 2027-01-01,TATE.L,,Lower
 2027-01-01,TEP.L,,Lower
 2027-01-01,TGA.L,,Watch
-2027-01-01,TGR.L,,High
 2027-01-01,TMI.L,,Lower
 2027-01-01,TPT.L,,Watch
 2027-01-01,TRI.L,,Lower
@@ -4239,7 +4237,6 @@ date,ticker,from,to
 2027-01-01,UU.L,,Lower
 2027-01-01,VCT.L,,Lower
 2027-01-01,VSVS.L,,Lower
-2027-01-01,VTY.L,,High
 2027-01-01,WEIR.L,,Lower
 2027-01-01,WIX.L,,Watch
 2027-01-01,WOSG.L,,Lower
