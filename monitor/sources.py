@@ -11,7 +11,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 # The SEC asks automated tools to say who they are. Set SEC_CONTACT to your own email.
-CONTACT = os.environ.get("SEC_CONTACT", "student-project contact-not-set")
+CONTACT = os.environ.get("SEC_CONTACT") or "student-project contact-not-set"
 SEC_HEADERS = {"User-Agent": f"default-risk-monitor ({CONTACT})"}
 WEB_HEADERS = {"User-Agent": "Mozilla/5.0 (default-risk-monitor)"}
 FRED_HEADERS: dict = {}  # FRED hangs up on unusual browser names, so use the library's default

@@ -1,258 +1,30 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Company safety checker</title>
-<meta name="claude:search" content="Search for a US-listed company and get a plain answer on whether it looks able to pay its bills, with advice for working there, buying from it or supplying it. Includes a quiz on spotting companies about to fail. White page with an ultramarine accent and a large search box. Also called a credit risk or bankruptcy early-warning checker.">
-<meta name="description" content="Search any US-listed company and see in plain English whether it looks able to pay its bills, before you work for it, buy from it or supply it.">
+<html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap">
+<title>Money checks</title>
+<meta name="description" content="Free tools that answer everyday money questions with live data, in plain English.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#efeff4);--soft:light-dark(#5b5d68,#a5a8b8);--line:light-dark(#dcdee6,#2c2f42);--wash:light-dark(#f2f3f8,#171928);--blue:light-dark(#1d2bd8,#8f9bff);--field:light-dark(#1d2bd8,#1a2280);--high:light-dark(#dc3c3d,#eb6263);--watch:light-dark(#f2a600,#fbb315);--low:light-dark(#257de0,#338ced)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--mist:light-dark(#eafaf2,#0e2219);--soft:light-dark(#55605a,#a3b5ab);--go:#00a862;--on:#06130c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,52px);max-width:20ch}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
-p{margin:0;max-width:68ch}a{color:var(--blue)}
-.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1240px)/2),4vw)}
-.wash{background:var(--wash)}.soft{color:var(--soft)}small,.small{font-size:14px}
-.stack-y>*+*{margin-top:14px}
-svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font:13px Inter,sans-serif}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.pill{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);display:inline-flex;align-items:center;gap:8px}
-.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.mark{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.mark svg{width:13px;height:13px;flex:none}
-input[type=search]{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-size:16px;flex:1 1 200px;max-width:340px}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:6px;font-size:14px;line-height:1.35;max-width:240px;display:none}
-.ask{max-width:820px}
-.find{position:relative}.find input{width:100%;max-width:none;min-height:60px;font-size:20px;padding:0 20px;border:2px solid var(--ink);border-radius:30px;background:var(--bg)}
-#hits{position:absolute;z-index:5;left:0;right:0;top:66px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0003}
-#hits:empty{display:none}#hits button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:50px;padding:6px 20px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}#hits button:hover,#hits button.on{background:var(--wash)}#hits p{padding:16px 20px}
-.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:start}
-.big{font-family:Spectral,Georgia,serif;font-size:clamp(28px,4vw,44px);line-height:1.1;display:flex;gap:14px;align-items:center}.big svg{width:30px;height:30px;flex:none}
-ol,ul{margin:0;padding-left:20px;max-width:66ch}li{margin-top:8px}
-.tests{border-top:1px solid var(--line)}.tests>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
-.rank{height:12px;border-radius:6px;background:var(--line);position:relative;margin:30px 0 8px}.rank i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px}
-.sim label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:12px}.sim input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--blue)}
-.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.quiz>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}.quiz .pill{justify-content:center;margin-top:auto}.quiz dl{margin:0;display:grid;gap:10px}.quiz dt{color:var(--soft);font-size:14px}.quiz dd{margin:0;font-weight:600}
-.names{display:flex;flex-wrap:wrap;gap:8px}.names button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
-.bar{display:grid;grid-template-columns:180px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:15px;margin-top:8px}
-.bar i{display:block;height:14px;background:var(--line);border-radius:0 4px 4px 0}.bar .us{background:var(--blue)}
-.track{position:relative}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:10px 8px 10px 0;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--soft);font-size:14px}
-.scroll{overflow-x:auto}
-details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600}details p{padding-bottom:16px}
-.field{background:var(--field);color:#fff}
-@media(max-width:900px){.cols,.three,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.tests>div,.quiz{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:112px minmax(0,1fr) 44px}}
-</style></head><body>
-<header class="band stack-y">
-  <h1>Is this company safe to deal with?</h1>
-  <p id="sub">Check whether a company looks able to pay its bills before you take a job there, pay a deposit or send an invoice.</p>
-  <div class="ask stack-y">
-    <div class="row" id="why" role="group" aria-label="What are you planning?"></div>
-    <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Company or brand name" aria-label="Company or brand name" aria-controls="hits"><div id="hits"></div></div>
-    <div class="row small" id="try"></div>
-  </div>
-</header>
-<main>
-<section class="band wash" id="answer" aria-live="polite"><p>Loading today’s ratings…</p></section>
-<section class="band stack-y" id="learn">
-  <h2>Which one was about to go bust?</h2>
-  <p>Both sets of clues are real, taken six months before one of the two companies filed for bankruptcy. Pick the one you think failed.</p>
-  <div class="quiz" id="quiz"></div>
-  <div id="quizout" class="stack-y" aria-live="polite"></div>
-</section>
-<section class="band wash stack-y">
-  <h2>Household names today</h2>
-  <p>Select a name to see why. Within each group, the riskiest come first.</p>
-  <div id="names" class="stack-y"></div>
-</section>
-<section class="band stack-y">
-  <h2 id="moodtitle"></h2><p id="moodtext"></p>
-  <div class="two"><div><h3>Risky companies</h3><svg id="m1" role="img" aria-label="Extra borrowing cost for risky companies"></svg></div><div><h3>Solid companies (BBB grade)</h3><svg id="m2" role="img" aria-label="Extra borrowing cost for solid companies"></svg></div></div>
-  <p class="small soft">Extra yearly interest that companies pay on top of US government rates. Source: ICE BofA indices via FRED.</p>
-</section>
-<section class="band wash stack-y" id="record">
-  <h2 id="bttitle"></h2><p id="bttext"></p>
-  <div class="two">
-    <div class="stack-y"><h3>Who ranks failures as riskier, more often?</h3><p class="small soft">Chance that a company about to fail scored worse than a survivor on the same day. The line at 50% is a coin toss.</p><div id="bars"></div><p class="small soft" id="btnote"></p></div>
-    <div class="stack-y"><h3>What it said before each bankruptcy</h3><div class="scroll"><table id="bt"></table></div></div>
-  </div>
-</section>
-<section class="band stack-y">
-  <h2>How the rating works</h2>
-  <div class="three">
-    <div class="stack-y"><h3>Share-price test</h3><p>Compares what the whole business is worth with what it owes, and asks how many typical yearly swings would wipe out the gap. It counts double because share prices react every day.</p><p class="small soft">Merton model, 1974. Under 1.5 swings fails, under 3 is a caution.</p></div>
-    <div class="stack-y"><h3>Accounts test</h3><p>Blends five figures from the company’s own accounts, such as cash on hand, past profits and sales, into one health score.</p><p class="small soft">Altman Z-score, 1968. Under 1.81 fails, under 2.99 is a caution.</p></div>
-    <div class="stack-y"><h3>Interest test</h3><p>Asks how many times over last year’s profit from running the business would cover the interest on its loans.</p><p class="small soft">Interest cover. Under 1.5 times fails, under 3 is a caution.</p></div>
-  </div>
-  <div>
-    <details><summary>Which companies are covered?</summary><p id="cover"></p></details>
-    <details><summary>What do the three answers mean?</summary><p>Each test gives 0 (pass), 1 (caution) or 2 (fail). We average them, counting the share-price test twice. An average of 1.25 or more is “Be careful”, 0.5 or more is “Some warning signs”, and anything lower is “Looks solid”. Small young companies often get “Be careful”, and most of them don’t go bankrupt.</p></details>
-    <details><summary>Where does the information come from, and how fresh is it?</summary><p>Share prices are daily closes from Yahoo Finance, updated on weekdays. Accounts come from filings with the US regulator (SEC), which change every three months and are re-read weekly. Borrowing costs come from the US central bank’s FRED database.</p></details>
-    <details><summary>What can it get wrong?</summary><p>It can’t see fraud, a lawsuit, a loan that suddenly falls due or a rescue by investors. Carmakers look riskier than they are, because their accounts include car loans made to customers. Jumpy share prices can flag a company that has plenty of cash, even when the price has been rising. It also says nothing about whether a company treats people well.</p></details>
-  </div>
-</section>
-</main>
-<footer class="band field"><p id="foot">An educational project built on free public data. It is not financial, legal or career advice, or an official credit rating.</p></footer>
-<div id="tip"></div>
-<script>
-{
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const COL={High:'var(--high)',Watch:'var(--watch)',Lower:'var(--low)'},SAY={High:'Be careful',Watch:'Some warning signs',Lower:'Looks solid'};
-const shape=(l,x=6.5,y=6.5,r=6)=>l==='High'?`<path d="M${x} ${y-r}L${x+r} ${y+r*.85}H${x-r}Z" fill="${COL[l]}"/>`:l==='Watch'?`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="${COL[l]}"/>`:`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="${COL[l]}"/>`;
-const icon=l=>`<svg viewBox="0 0 13 13" aria-hidden="true">${shape(l)}</svg>`,mark=(l,t)=>`<span class="mark">${icon(l)}${t||SAY[l]}</span>`;
-const nice=n=>{n=n.replace(/\s*\/[A-Z]{2,}\/?\s*$/,'').replace(/,?\s+(inc|corp|co|ltd|plc|corporation|company|incorporated|limited)\b\.?(?=\s*$)/i,'').replace(/[,.]$/,'');return n===n.toUpperCase()&&n.length>4?n.toLowerCase().replace(/(^|[\s&-])\w/g,m=>m.toUpperCase()):n};
-const date=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
-const money=m=>{const a=Math.abs(m);return a>=1e6?'$'+(a/1e6).toFixed(1)+' trillion':a>=1e4?'$'+(a/1e3).toFixed(0)+' billion':a>=1e3?'$'+(a/1e3).toFixed(1)+' billion':a>=10?'$'+a.toFixed(0)+' million':'$'+a.toFixed(1)+' million'};
-const tip=$('tip'),show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,e.clientX+12))+'px';tip.style.top=(e.clientY>90?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'},hide=()=>tip.style.display='none';
-const cdf=x=>{const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),z=Math.abs(x)/Math.SQRT2,e=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);return x<0?(1-e)/2:(1+e)/2};
-const solve=(f,a,b)=>{let s=Math.sign(f(a));for(let i=0;i<70;i++){const m=(a+b)/2;if(Math.sign(f(m))===s)a=m;else b=m}return(a+b)/2};
-function merton(E,vol,B,r){const val=s=>solve(V=>{const d=(Math.log(V/B)+r+s*s/2)/s;return V*cdf(d)-B*Math.exp(-r)*cdf(d-s)-E},E*.999,E+B),s=solve(s=>{const V=val(s),d=(Math.log(V/B)+r+s*s/2)/s;return cdf(d)*s*V/E-vol},.001,vol*1.0001),V=val(s);return{V,s,d:(Math.log(V/B)+r-s*s/2)/s}}
-window.merton=merton;
-// What-if: a price fall or extra debt does not calm the business itself, so hold its own swings (s) fixed.
-function whatif(c,px,debt,vol){const s=merton(c.equity,c.vol,c.bills,c.rate).s*(1+vol/100),E=c.equity*(1+px/100),B=c.bills*(1+debt/100),d1=V=>(Math.log(V/B)+c.rate+s*s/2)/s,V=solve(V=>V*cdf(d1(V))-B*Math.exp(-c.rate)*cdf(d1(V)-s)-E,E*.999,E+B);return d1(V)-s}
-window.whatif=whatif;
-function lines(svg,pts,{h=170,bands,fmt,name}){
-  const W=svg.clientWidth,L=6,R=46,T=12,B=24,ys=pts.map(p=>p[1]),lo=Math.min(0,...ys),hi=Math.max(...ys,bands?4:0)*1.05,x=i=>L+(W-L-R)*i/Math.max(1,pts.length-1),y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
-  svg.setAttribute('viewBox',`0 0 ${W} ${h}`);svg.style.height=h+'px';
-  let s='';if(bands)s+=`<rect x="${L}" width="${W-L-R}" y="${y(1.5)}" height="${y(lo)-y(1.5)}" fill="var(--high)" opacity=".1"/><rect x="${L}" width="${W-L-R}" y="${y(3)}" height="${y(1.5)-y(3)}" fill="var(--watch)" opacity=".13"/>`;
-  s+=`<line x1="${L}" x2="${W-R}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--line)"/><polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>x(i)+','+y(p[1])).join(' ')}"/>`;
-  const e=pts.length-1,mon=d=>{const[a,b]=d.split('-');return new Date(a,b-1).toLocaleDateString('en-GB',{month:'short',year:'numeric'})};
-  s+=`<circle cx="${x(e)}" cy="${y(pts[e][1])}" r="5" fill="var(--blue)"/><text x="${x(e)+9}" y="${y(pts[e][1])+4}" style="fill:var(--ink);font-weight:600">${fmt(pts[e][1])}</text><text x="${L}" y="${h-5}">${mon(pts[0][0])}</text><text x="${W-R}" y="${h-5}" text-anchor="end">${mon(pts[e][0])}</text><g class="cur" visibility="hidden"><line y1="${T}" y2="${h-B}" stroke="var(--soft)"/><circle r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/></g>`;
-  svg.innerHTML=s;const cur=svg.querySelector('.cur');
-  svg.onpointermove=ev=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(e,Math.round((ev.clientX-b.left-L)/(W-L-R)*e)));cur.setAttribute('visibility','visible');cur.firstChild.setAttribute('x1',x(i));cur.firstChild.setAttribute('x2',x(i));cur.lastChild.setAttribute('cx',x(i));cur.lastChild.setAttribute('cy',y(pts[i][1]));show(ev,`${date(pts[i][0])}<br><b>${fmt(pts[i][1])}</b> ${name}`)};
-  svg.onpointerleave=()=>{hide();cur.setAttribute('visibility','hidden')};
-}
-
-const PLANS={work:'Work there',buy:'Buy from them',supply:'Supply them',look:'Just curious'};
-const ADVICE={
- work:{Lower:['Nothing here suggests it will struggle to pay wages. Judge the job on everything else.','Large companies still cut jobs when they’re healthy, so ask how the team is doing.'],
-  Watch:['Ask in the interview: “What are the company’s plans for the next year, and has the team grown or shrunk?”','Get your start date, pay and any bonus in writing.','If part of your pay is in shares, treat it as a bonus and not as money you can count on.'],
-  High:['Ask directly: “How long does your current cash last, and do any big loans fall due soon?” A good manager will have an answer.','Value cash pay above shares or promised bonuses.','Keep a few months of living costs saved before you leave a secure job for this one.','Search the news for its name plus “layoffs” or “refinancing”.']},
- buy:{Lower:['Nothing here suggests it will disappear before your order arrives.','Paying by credit card is still the safest habit for anything expensive.'],
-  Watch:['Pay by credit card for big orders, holidays or anything delivered later.','Spend gift cards and credit soon instead of saving them.'],
-  High:['Avoid large deposits and paying far ahead. If you must, use a credit card.','Use up gift cards, vouchers and points now. They can become worthless if a company fails.','Don’t pay extra for a long warranty that only this company stands behind.']},
- supply:{Lower:['Normal payment terms look reasonable. Healthy companies can still pay late, so put the due date in your contract.'],
-  Watch:['Ask for shorter terms, such as 14 days instead of 60.','Set a limit on how much they can owe you at once, and stop work if they pass it.','Check this page again each month.'],
-  High:['Ask for part or all of the payment up front.','Keep the amount they owe you small enough that losing it wouldn’t sink you.','Invoice straight away and chase on the day it’s due.','For large contracts, ask a broker about trade credit insurance.']},
- look:{Lower:['Look at which test came closest to a caution. That’s where trouble would show first.'],Watch:['Look at the line chart below. A slow slide matters more than a single bad month.'],High:['Compare it with a rival in the same industry. If both look bad, the whole industry is under pressure.']}};
-const UK='<p class="small soft">In the UK, credit card purchases over £100 and up to £30,000 have legal protection if the seller goes bust. <a href="https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/if-a-company-stops-trading-or-goes-out-of-business/">Citizens Advice explains how to claim</a>. Other countries have their own rules.</p>';
-const NOT={bank:'This is a bank, insurer or other finance company. They run on borrowed money by design, so this method doesn’t suit them. To check whether your savings are protected, look for your country’s deposit guarantee scheme.',property:'This is a property or investment company. Their accounts are laid out differently, so this method doesn’t suit them.',shell:'This is a shell company set up to buy another business. It has no normal trading to rate.',layout:'Its accounts aren’t in the standard US layout we can read. This is common for companies based outside the US.',missing:'Some of the figures we need aren’t in its published accounts.',late:'It hasn’t published accounts for more than about ten months, so there is nothing recent to rate. That can itself be a warning sign.',price:'We couldn’t get a full year of share prices, often because it joined the stock market recently.',figures:'Its published share count and share price don’t fit together, so we’d rather give no answer than a wrong one.'};
-let D,C=[],U=[],BY={},IDX=[],SORT=[],hitsNow=[],on=-1,S={t:null,plan:'work',q:0,right:0,px:0,debt:0,vol:0};
-const save=()=>{try{localStorage.setItem('plan',S.plan)}catch{}};try{S.plan=PLANS[localStorage.getItem('plan')]?localStorage.getItem('plan'):'work'}catch{}
-
-function plans(){$('why').innerHTML=Object.entries(PLANS).map(([k,v])=>`<button class="pill" data-k="${k}" aria-pressed="${S.plan===k}">${v}</button>`).join('')}
-$('why').onclick=e=>{const b=e.target.closest('button');if(b){S.plan=b.dataset.k;save();plans();if(D)answer()}};
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
-function find(q){
-  q=norm(q.trim());if(!q)return[];const seen=new Set,out=[];
-  for(const x of IDX){const k=x.k===q?0:x.tk===q?1:x.k.startsWith(q)?2:x.k.includes(' '+q)?4:q.length>2&&x.k.includes(q)?6:9;if(k<9)out.push([k+(x.brand?-.5:0)+(x.c.why?1.5:0)-(x.size||0)/100,x])}
-  return out.sort((a,b)=>a[0]-b[0]).filter(([,x])=>!seen.has(x.c.t)&&seen.add(x.c.t)).slice(0,7).map(([,x])=>x);
-}
-function hits(){
-  const q=$('q').value;hitsNow=find(q);on=-1;
-  $('hits').innerHTML=!q.trim()?'':hitsNow.length?hitsNow.map((x,i)=>`<button data-i="${i}"><span><b>${esc(x.label)}</b> <span class="small soft">${x.brand?'owned by '+esc(x.c.nm):x.c.t}</span></span>${x.c.why?'<span class="small soft">Not rated</span>':mark(x.c.level)}</button>`).join(''):'<p>No match. This covers companies on US stock exchanges, so private firms and most non-US companies aren’t here. For a UK company, you can read its accounts free at <a href="https://find-and-update.company-information.service.gov.uk/">Companies House</a>.</p>';
-}
-$('q').oninput=hits;
-const choose=x=>{$('q').value='';$('hits').innerHTML='';go(x.c.t,x.brand?x.label:null)};
-$('hits').onclick=e=>{const b=e.target.closest('button');if(b)choose(hitsNow[+b.dataset.i])};
-$('q').onkeydown=e=>{if(e.key==='Enter'&&hitsNow.length){e.preventDefault();choose(hitsNow[Math.max(0,on)])}else if(e.key==='Escape'){$('q').value='';hits()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on=Math.max(0,Math.min(hitsNow.length-1,on+(e.key==='ArrowDown'?1:-1)));[...$('hits').children].forEach((b,i)=>b.classList.toggle('on',i===on))}};
-document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('hits').innerHTML=''});
-
-function go(t,brand,quiet){S={...S,t,brand:brand||null,px:0,debt:0,vol:0};answer();if(!quiet){history.replaceState(null,'','#'+t.toLowerCase().replace(/[^a-z0-9-]/g,'-'));$('answer').scrollIntoView({block:'start'})}}
-const PT=['Pass','Caution','Fail'],LP=['Lower','Watch','High'];
-const level=p=>{const w=[2,1,1];let a=0,b=0;p.forEach((v,i)=>{if(v!=null){a+=w[i]*v;b+=w[i]}});a/=b;return a>=1.25?'High':a>=.5?'Watch':'Lower'};
-const tag=p=>p==null?'<span class="soft">No data</span>':mark(LP[p],PT[p]);
-function reason(c){
-  const cu=Math.round(c.cushion*100),v=c.vol>.7?' Its share price jumps around a lot, so a fall that size is easier to imagine.':c.vol<.28?' Its share price is calm, so a fall that size would be unusual.':'';
-  let s=c.cushion<=0?'It owes more in the near term than markets think the business is worth.':`The value of the business could fall about ${cu}% before it no longer covered what it owes.${v}`;
-  s+=c.runway!=null?` It spends more cash than it brings in, and has about ${c.runway>48?'four years or more':c.runway<1.5?'a month or less':c.runway+' months'} of cash left at last year’s pace.`:c.cover==null?'':c.ebit<0?' It lost money running its business last year.':c.cover<1.5?' Last year’s profit barely covered, or didn’t cover, its interest.':c.cover<3?' Last year’s profit covered its interest, without much to spare.':' Last year’s profit covered its interest comfortably.';
-  return s;
-}
-const ago=c=>{const o=c.history[9];return o==null?'':c.trend==='worse'?'It has got noticeably worse over the past three months.':c.trend==='better'?'It has improved over the past three months.':''};
-function answer(){
-  const c=BY[S.t],el=$('answer');if(!c)return;
-  const title=`<h2>${esc(S.brand||c.nm)}</h2>${S.brand?`<p class="soft">${esc(S.brand)} belongs to ${esc(c.nm)}, so this rates the owner.</p>`:`<p class="soft">${c.t}${c.industry?', '+esc(c.industry.toLowerCase().replace(/^services-/,'')):''}</p>`}`;
-  if(c.court){el.innerHTML=`<div class="stack-y">${title}<p class="big">${icon('High')}It reported a court bankruptcy filing</p><p>The company told the regulator about a bankruptcy or receivership on ${date(c.court)}. It may still be trading, and the filing can concern only part of the group, so check the news for where things stand.</p><ul><li>Don’t pay deposits or buy gift cards.</li><li>If it already owes you money, look for the official claims process and its deadline.</li><li>If you work there, ask what happens to wages and leave you’ve already earned.</li></ul></div>`;return}
-  if(c.why){el.innerHTML=`<div class="stack-y">${title}<p class="big">We can’t rate this one</p><p>${NOT[c.why]}</p></div>`;return}
-  const rank=SORT.filter(d=>d<c.risk).length/SORT.length,pc=Math.round(rank*100);
-  el.innerHTML=`<div class="cols"><div class="stack-y">${title}<p class="big">${icon(c.level)}${SAY[c.level]}</p><p>${reason(c)} ${ago(c)}</p>
-   <h3 style="margin-top:28px">${{work:'Before you take a job there',buy:'Before you buy',supply:'Before you supply them',look:'What to look at next'}[S.plan]}</h3><ul>${ADVICE[S.plan][c.level].map(a=>`<li>${a}</li>`).join('')}</ul>${S.plan==='buy'?UK:''}</div>
-  <div class="stack-y"><h3>Compared with everyone else</h3><div class="rank"><i style="left:calc(${pc}% - 2px)"></i></div><div class="row small soft" style="justify-content:space-between"><span>Safest</span><span>Riskiest</span></div><p>Riskier than ${pc}% of the ${C.length.toLocaleString('en-GB')} companies we rate.</p>
-   <h3 style="margin-top:28px">Safety margin over the past year</h3><svg id="hist" role="img" aria-label="Safety margin month by month"></svg><p class="small soft">Typical yearly swings between what the business is worth and what it owes. Higher is safer.</p></div></div>
-  <div style="margin-top:28px"><details><summary>Show the three tests and the figures</summary><div class="tests">
-   <div>${tag(c.points[0])}<span><b>Share-price test.</b> The business is worth about ${money(merton(c.equity,c.vol,c.bills,D.rate).V)}. We count ${money(c.bills)} of what it owes: everything due within a year plus half of the rest. The gap is ${c.distance.toFixed(1)} typical yearly swings.</span></div>
-   <div>${tag(c.points[1])}<span><b>Accounts test.</b> ${c.z==null?'The company doesn’t publish every figure this needs.':`Health score of ${c.z.toFixed(1)}. Above 3 is healthy and below 1.8 is a warning.`}</span></div>
-   <div>${tag(c.points[2])}<span><b>Interest test.</b> ${c.cover==null?'The company doesn’t publish a separate interest figure.':c.ebit<0?`It lost ${money(c.ebit)} running the business and owed ${money(c.interest)} of interest.`:`Profit of ${money(c.ebit)} against ${money(c.interest)} of interest, or ${c.cover>99?'over 99':c.cover.toFixed(1)} times.`}</span></div></div>
-   <p class="small soft">Accounts up to ${date(c.accounts)}. Share price from ${date(c.price)}.</p></details>
-   <details><summary>Try “what if?”</summary><div class="sim" style="padding-bottom:20px">
-   <label for="px"><span>Share price</span><output id="o-px"></output><input id="px" type="range" min="-90" max="100" step="5" value="${S.px}"></label>
-   <label for="debt"><span>What it owes</span><output id="o-debt"></output><input id="debt" type="range" min="-50" max="100" step="5" value="${S.debt}"></label>
-   <label for="vol"><span>Ups and downs of the business</span><output id="o-vol"></output><input id="vol" type="range" min="-50" max="150" step="10" value="${S.vol}"></label><p id="simout" style="margin-top:14px" aria-live="polite"></p></div></details></div>`;
-  ['px','debt','vol'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;sim(c)});sim(c);hist(c);
-}
-function sim(c){
-  const d=whatif({...c,rate:D.rate},S.px,S.debt,S.vol),f=v=>v===0?'as today':(v>0?'+':'')+v+'%';['px','debt','vol'].forEach(k=>$('o-'+k).textContent=f(S[k]));
-  const l=level([d<1.5?2:d<3?1:0,c.points[1],c.points[2]]);
-  $('simout').innerHTML=S.px||S.debt||S.vol?`The safety margin would go from ${c.distance.toFixed(1)} to <b>${d.toFixed(1)}</b> swings, and the answer would ${l===c.level?'stay':'become'} ${mark(l)}<br><span class="small soft">Only the share-price test is re-run. The other two are held as they are.</span>`:'Move a slider to see how the answer responds.';
-}
-function hist(c){
-  const svg=$('hist');if(!svg)return;const n=c.history.length,p=new Date(...c.price.split('-').map((v,i)=>i===1?v-1:+v)),pts=c.history.map((v,i)=>{const d=new Date(p);d.setDate(d.getDate()-Math.round((n-1-i)*30.44));return[`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,v]}).filter(x=>x[1]!=null);
-  lines(svg,pts,{bands:true,fmt:v=>v.toFixed(1),name:'swings of room'});
-}
-
-function clues(x){const ch=Math.round(x.change*100);return`<dl><div><dt>The business could shrink by this much before it no longer covered what it owed</dt><dd>${x.cushion<=0?'No room at all':Math.round(x.cushion*100)+'%'}</dd></div><div><dt>How much its share price swings in a typical year</dt><dd>${Math.round(x.vol*100)}%</dd></div><div><dt>Share price over the previous year</dt><dd>${ch<0?'Down '+-ch:'Up '+ch}%</dd></div><div><dt>Profit compared with interest on its loans</dt><dd>${x.cover==null?'Not published':x.cover<0?'It was losing money':(x.cover>99?'Over 99':x.cover)+' times'}</dd></div></dl>`}
-function quiz(){
-  const Q=D.backtest.quiz,q=Q[S.q%Q.length],flip=(S.q*7+3)%5%2===0,ab=flip?[q.safe,q.failed]:[q.failed,q.safe];
-  $('quiz').innerHTML=ab.map((x,i)=>`<div><h3>Company ${'AB'[i]}</h3>${clues(x)}<button class="pill" data-ok="${x===q.failed?1:0}">Company ${'AB'[i]} failed</button></div>`).join('');
-  $('quizout').innerHTML=`<p class="small soft">Round ${S.q%Q.length+1} of ${Q.length}${S.q%Q.length?`. You have ${S.right} right so far`:''}.</p>`;
-  $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.ok==='1';if(ok)S.right++;$('quiz').onclick=null;
-    [...$('quiz').children].forEach((el,i)=>{el.querySelector('h3').textContent=ab[i].name;el.querySelector('button').remove();el.insertAdjacentHTML('beforeend',`<strong>${ab[i]===q.failed?mark('High','Filed for bankruptcy'):mark('Lower','Survived')}</strong>`)});
-    const f=q.failed,s=q.safe,tell=f.cushion<s.cushion-.15?'how little room it had before it couldn’t cover what it owed':f.vol>s.vol*1.5?'how wildly its share price was swinging':f.change<s.change-.25?'how far its share price had fallen':'profit that didn’t cover its interest';
-    const last=(S.q+1)%Q.length===0;
-    $('quizout').innerHTML=`<p><b>${ok?'Right.':'Not this time.'}</b> It was ${esc(f.name)}, which filed for bankruptcy on ${date(f.filed)}. The biggest clue was ${tell}.</p>${last?`<p>That was the last round. You got ${S.right} of ${Q.length}.</p>`:''}<button class="pill" id="next">${last?'Play again':'Next round'}</button>`;
-    $('next').onclick=()=>{S.q++;if(S.q%Q.length===0)S.right=0;quiz()}};
-}
-function names(){
-  const K=D.known.map(t=>BY[t]).filter(c=>c&&c.level&&!c.court).sort((a,b)=>b.risk-a.risk);
-  $('names').innerHTML=['High','Watch','Lower'].map(l=>{const g=K.filter(c=>c.level===l);return g.length?`<h3 class="mark" style="margin-top:24px">${icon(l)}${SAY[l]}</h3><div class="names">${g.map(c=>`<button data-t="${c.t}">${esc(c.nm)}</button>`).join('')}</div>`:''}).join('');
-}
-$('names').onclick=$('try').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t,b.dataset.b)};
-function mood(){const o={fmt:v=>v.toFixed(1)+'%',name:'extra a year'};lines($('m1'),D.mood.junk.line,o);lines($('m2'),D.mood.safe.line,o)}
-function fixed(){
-  const M=D.mood,z=M.junk.z,feel=z>2?'unusually nervous':z>.75?'more nervous than usual':z<-.75?'more relaxed than usual':'in their usual mood';
-  $('moodtitle').textContent=`Lenders are ${feel}`;
-  $('moodtext').textContent=`Risky companies now pay ${M.junk.now.toFixed(1)}% a year more than the US government to borrow, against an average of ${M.junk.avg.toFixed(1)}% over the past year. When this jumps, weak companies find it harder to replace old loans, so more of them fail.`;
-  const H=D.backtest.horizons,s=H['6 months'],pc=v=>Math.round(v*100)+'%',r=s.rates;
-  $('bttitle').textContent=`Does it work? It caught ${s.caught_high} of ${s.cases}, with plenty of false alarms`;
-  $('bttext').textContent=`We replayed ${s.cases} real bankruptcies using only what the public knew at the time. Six months before filing, ${s.caught_high} of ${s.cases} would have got “Be careful”. So would ${pc(s.false_high)} of a random group of companies that survived. Treat “Be careful” as a reason to look closer, not a prediction.`;
-  const NM={monitor:'This checker',distance:'Share-price test alone',altman:'Altman score alone',pricefall:'Biggest share-price fall'};
-  $('bars').innerHTML=Object.entries(H).map(([h,x])=>`<p style="margin-top:18px"><b>${h} before</b></p>`+Object.keys(NM).map(k=>`<div class="bar"><span>${NM[k]}</span><span class="track"><i class="${k==='monitor'||k==='distance'?'us':''}" style="width:${x.rates[k][0]*100}%"></i><span style="position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)"></span></span><span>${pc(x.rates[k][0])}</span></div>`).join('')).join('');
-  $('btnote').textContent=`${s.cases} cases is a small sample. At six months the likely range is ${pc(r.monitor[1])} to ${pc(r.monitor[2])} for this checker, ${pc(r.altman[1])} to ${pc(r.altman[2])} for the Altman score and ${pc(r.pricefall[1])} to ${pc(r.pricefall[2])} for the share-price fall. The survivors all still exist today, which flatters every method.`;
-  $('bt').innerHTML=`<tr><th>Company</th>${Object.keys(H).map(h=>`<th>${h} before</th>`).join('')}</tr>`+D.backtest.table.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="soft">failed ${new Date(x.filed.slice(0,7)+'-15').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></td>${Object.keys(H).map(h=>`<td>${x[h]?mark(x[h].level,{High:'Careful',Watch:'Warning',Lower:'Solid'}[x[h].level]):'<span class="soft">No data</span>'}</td>`).join('')}</tr>`).join('');
-  const n=l=>C.filter(c=>c.level===l).length,k=w=>U.filter(c=>w.includes(c.why)).length;
-  $('cover').textContent=`Companies listed on the main US stock exchanges that publish US-style accounts. Today that is ${C.length.toLocaleString('en-GB')} rated companies: ${pc(n('High')/C.length)} get “Be careful”, ${pc(n('Watch')/C.length)} “Some warning signs” and ${pc(n('Lower')/C.length)} “Looks solid”. Another ${U.length.toLocaleString('en-GB')} are listed but not rated, mostly banks and insurers (${k(['bank']).toLocaleString('en-GB')}), property and shell companies (${k(['property','shell']).toLocaleString('en-GB')}) and companies with different accounts (${k(['layout','missing']).toLocaleString('en-GB')}). Private companies and most non-US companies aren’t covered.`;
-  $('foot').textContent+=` Last refreshed ${date(D.built)} at ${D.checked}.`;
-}
-function start(d){
-  D=d;C=D.rows.map(r=>Object.fromEntries(D.cols.map((k,i)=>[k,r[i]])));U=D.unrated;
-  for(const c of[...C,...U]){c.nm=D.short[c.t]||nice(c.name);c.risk=(c.score||0)*100-(c.distance||0);BY[c.t]=c}
-  SORT=C.map(c=>c.risk);
-  IDX=[...D.brands.filter(b=>BY[b[1]]).map(([n,t])=>({label:n,k:norm(n),brand:norm(n)!==norm(BY[t].nm),c:BY[t],size:40})),...[...C,...U].map(c=>({label:c.nm,k:norm(c.nm),tk:c.t.toLowerCase(),c,size:Math.log10((c.equity||1)+1)*6})),...Object.entries(D.also).filter(([,t])=>BY[t]).map(([x,t])=>({label:BY[t].nm,k:x.toLowerCase(),tk:x.toLowerCase(),c:BY[t]}))];
-  $('try').innerHTML='<span class="soft">Try</span>'+[['Starbucks','SBUX'],['Peloton','PTON'],['Old Navy','GAP'],['JetBlue','JBLU'],['Duolingo','DUOL']].filter(x=>BY[x[1]]).map(([n,t])=>`<button class="pill" data-t="${t}"${n==='Old Navy'?' data-b="Old Navy"':''}>${n}</button>`).join('');
-  fixed();names();quiz();mood();
-  const h=()=>{const k=location.hash.slice(1),c=k&&[...C,...U].find(c=>c.t.toLowerCase().replace(/[^a-z0-9-]/g,'-')===k);return c&&c.t};
-  addEventListener('hashchange',()=>{const t=h();if(t&&t!==S.t)go(t,null,true)});
-  go(h()||(BY.PTON?'PTON':C[0].t),null,true);
-  const ro=new ResizeObserver(()=>{mood();if(BY[S.t].level&&!BY[S.t].court)hist(BY[S.t])});ro.observe(document.body);
-}
-plans();
-fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(e=>{console.error(e);$('answer').innerHTML='<p>The ratings didn’t load. Check your connection and refresh the page. If you opened this file from your computer, see “Run it” in the README.</p>'});
-}
-</script></body></html>
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);max-width:18ch}h2{font-size:clamp(27px,3.6vw,40px);max-width:16ch}
+p{margin:0;max-width:56ch}.in{max-width:1180px;margin:auto}
+header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}header p{margin-top:14px;color:var(--soft)}
+section .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center}section p{margin:14px 0 20px}
+section svg{width:100%;max-height:200px;fill:currentColor}
+.money{background:var(--go);color:var(--on)}.investments{background:var(--ink);color:var(--bg)}.companies{background:var(--mist)}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:currentColor;font-weight:600;text-decoration:none}
+.go{background:var(--ink);color:var(--bg)}.money .go{background:var(--on);color:#fff}.investments .go{background:var(--go);color:var(--on)}
+.go:hover{text-decoration:underline;text-underline-offset:4px}.go:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+footer{color:var(--soft);font-size:15px}
+@media(max-width:640px){section .in{grid-template-columns:minmax(0,1fr);gap:22px}section svg{max-height:130px}}
+</style></head><body><!--NAV--><style>.hub{--hi:light-dark(#0b0b10,#eef6f1);background:light-dark(#fff,#07130d);color:var(--hi);border-bottom:1px solid light-dark(#cfdcd5,#2a4437);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:0 max(5vw,16px)}
+.hub div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:22px}.hub a{color:inherit;text-decoration:none;min-height:46px;display:inline-flex;align-items:center;border-block:3px solid transparent}
+.hub a:first-child{font:600 18px "Space Grotesk",Inter,sans-serif;margin-right:auto}.hub a[aria-current]{border-bottom-color:#00a862}.hub a:hover{text-decoration:underline;text-underline-offset:4px}.hub a:focus-visible{outline:3px solid #00a862;outline-offset:-3px}
+@media(max-width:560px){.hub div{column-gap:18px}.hub a:first-child{width:100%;min-height:38px}.hub a{min-height:44px}}</style><nav class="hub" aria-label="Site"><div><a href="./">Money checks</a><a href="./money/">Savings goal</a><a href="./investments/">Investments</a><a href="./companies/">Companies</a></div></nav><!--/NAV-->
+<header><div class="in"><h1>Three questions worth asking about your money</h1><p>Free tools that use live data and explain the answer in plain English. UK inflation is 3.6% (November 2026) and the UK interest rate is 3.99% (29 December).</p></div></header>
+<main><section class="money"><div class="in"><div><h2>Will I hit my savings goal?</h2><p>Enter your pay, rent and goal. See how many of 4,000 possible futures get you there, and what would help most.</p><a class="go" href="./money/">Try your numbers</a></div><svg viewBox="0 0 320 180" aria-hidden="true"><path d="M0 168C110 150 200 90 320 6V150C210 150 110 166 0 172Z" opacity=".22"/><path d="M0 169C110 154 210 112 320 50V116C210 136 110 162 0 171Z" opacity=".35"/><path d="M0 170C110 158 210 124 320 84" fill="none" stroke="currentColor" stroke-width="5"/><path d="M0 70H320" stroke="currentColor" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg></div></section><section class="investments"><div class="in"><div><h2>How much could my investments lose?</h2><p>Pick the shares and funds you own. See what a bad month could cost in pounds, and whether you're really spread out.</p><a class="go" href="./investments/">Check your mix</a></div><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="2" y="56" width="23" height="34" rx="3" opacity="0.4"/><rect x="31" y="38" width="23" height="52" rx="3" opacity="0.4"/><rect x="60" y="90" width="23" height="22" rx="3" opacity="0.4"/><rect x="89" y="50" width="23" height="40" rx="3" opacity="0.4"/><rect x="118" y="28" width="23" height="62" rx="3" opacity="0.4"/><rect x="147" y="90" width="23" height="84" rx="3" opacity="1"/><rect x="176" y="64" width="23" height="26" rx="3" opacity="0.4"/><rect x="205" y="42" width="23" height="48" rx="3" opacity="0.4"/><rect x="234" y="90" width="23" height="14" rx="3" opacity="0.4"/><rect x="263" y="34" width="23" height="56" rx="3" opacity="0.4"/><rect x="292" y="60" width="23" height="30" rx="3" opacity="0.4"/><path d="M0 90H320" stroke="currentColor" stroke-width="3"/></svg></div></section><section class="companies"><div class="in"><div><h2>Could this company run out of money?</h2><p>Look up a company before you work for it, buy from it or supply it. Get a plain answer and the reasons behind it.</p><a class="go" href="./companies/">Look one up</a></div><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="6" y="74" width="66" height="96" rx="4" opacity="0.35"/><rect x="84" y="20" width="60" height="150" rx="4" opacity="0.35"/><rect x="156" y="108" width="72" height="62" rx="4" opacity="1"/><rect x="240" y="48" width="70" height="122" rx="4" opacity="0.35"/><path d="M0 171H320" stroke="currentColor" stroke-width="3"/></svg></div></section></main>
+<footer><div class="in"><p>For learning, not financial advice. Figures refresh every weekday evening, and investment prices every Saturday.</p></div></footer>
+</body></html>

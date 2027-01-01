@@ -180,10 +180,10 @@ const ago=c=>{const o=c.history[9];return o==null?'':c.trend==='worse'?'It has g
 function answer(){
   const c=BY[S.t],el=$('answer');if(!c)return;
   const title=`<h2>${esc(S.brand||c.nm)}</h2>${S.brand?`<p class="soft">${esc(S.brand)} belongs to ${esc(c.nm)}, so this rates the owner.</p>`:`<p class="soft">${c.t}${c.industry?', '+esc(c.industry.toLowerCase().replace(/^services-/,'')):''}</p>`}`;
-  if(c.court){el.innerHTML=`<div class="stack-y">${title}<p class="big">${icon('High')}It reported a court bankruptcy filing</p><p>The company told the regulator about a bankruptcy or receivership on ${date(c.court)}. It may still be trading, and the filing can concern only part of the group, so check the news for where things stand.</p><ul><li>Don’t pay deposits or buy gift cards.</li><li>If it already owes you money, look for the official claims process and its deadline.</li><li>If you work there, ask what happens to wages and leave you’ve already earned.</li></ul></div>`;return}
-  if(c.why){el.innerHTML=`<div class="stack-y">${title}<p class="big">We can’t rate this one</p><p>${NOT[c.why]}</p></div>`;return}
+  const court=c.court?`<p><b>Check the news first.</b> On ${date(c.court)} it filed a notice with the US regulator under the heading “Bankruptcy or receivership”. That can be about a subsidiary, a case that has since ended or a filing mistake, so find out which before you rely on the rating.</p>`:'';
+  if(c.why){el.innerHTML=`<div class="stack-y">${title}<p class="big">We can’t rate this one</p><p>${NOT[c.why]}</p>${court}</div>`;return}
   const rank=SORT.filter(d=>d<c.risk).length/SORT.length,pc=Math.round(rank*100);
-  el.innerHTML=`<div class="cols"><div class="stack-y">${title}<p class="big">${icon(c.level)}${SAY[c.level]}</p><p>${reason(c)} ${ago(c)}</p>
+  el.innerHTML=`<div class="cols"><div class="stack-y">${title}<p class="big">${icon(c.level)}${SAY[c.level]}</p><p>${reason(c)} ${ago(c)}</p>${court}
    <h3 style="margin-top:28px">${{work:'Before you take a job there',buy:'Before you buy',supply:'Before you supply them',look:'What to look at next'}[S.plan]}</h3><ul>${ADVICE[S.plan][c.level].map(a=>`<li>${a}</li>`).join('')}</ul>${S.plan==='buy'?UK:''}</div>
   <div class="stack-y"><h3>Compared with everyone else</h3><div class="rank"><i style="left:calc(${pc}% - 2px)"></i></div><div class="row small soft" style="justify-content:space-between"><span>Safest</span><span>Riskiest</span></div><p>Riskier than ${pc}% of the ${C.length.toLocaleString('en-GB')} companies we rate.</p>
    <h3 style="margin-top:28px">Safety margin over the past year</h3><svg id="hist" role="img" aria-label="Safety margin month by month"></svg><p class="small soft">Typical yearly swings between what the business is worth and what it owes. Higher is safer.</p></div></div>
@@ -221,7 +221,7 @@ function quiz(){
     $('next').onclick=()=>{S.q++;if(S.q%Q.length===0)S.right=0;quiz()}};
 }
 function names(){
-  const K=D.known.map(t=>BY[t]).filter(c=>c&&c.level&&!c.court).sort((a,b)=>b.risk-a.risk);
+  const K=D.known.map(t=>BY[t]).filter(c=>c&&c.level).sort((a,b)=>b.risk-a.risk);
   $('names').innerHTML=['High','Watch','Lower'].map(l=>{const g=K.filter(c=>c.level===l);return g.length?`<h3 class="mark" style="margin-top:24px">${icon(l)}${SAY[l]}</h3><div class="names">${g.map(c=>`<button data-t="${c.t}">${esc(c.nm)}</button>`).join('')}</div>`:''}).join('');
 }
 $('names').onclick=$('try').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t,b.dataset.b)};
@@ -251,7 +251,7 @@ function start(d){
   const h=()=>{const k=location.hash.slice(1),c=k&&[...C,...U].find(c=>c.t.toLowerCase().replace(/[^a-z0-9-]/g,'-')===k);return c&&c.t};
   addEventListener('hashchange',()=>{const t=h();if(t&&t!==S.t)go(t,null,true)});
   go(h()||(BY.PTON?'PTON':C[0].t),null,true);
-  const ro=new ResizeObserver(()=>{mood();if(BY[S.t].level&&!BY[S.t].court)hist(BY[S.t])});ro.observe(document.body);
+  const ro=new ResizeObserver(()=>{mood();if(BY[S.t].level)hist(BY[S.t])});ro.observe(document.body);
 }
 plans();
 fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(e=>{console.error(e);$('answer').innerHTML='<p>The ratings didn’t load. Check your connection and refresh the page. If you opened this file from your computer, see “Run it” in the README.</p>'});

@@ -1,49 +1,25 @@
-# Is this company safe to deal with?
+# Money checks
 
-Search a US-listed company or brand and get a plain answer on whether it looks able to pay its bills,
-with practical advice for working there, buying from it or supplying it. Free public data only.
+Free tools that answer everyday money questions with live data, in plain English.
+See it at [mituldhoot007-sys.github.io/company-risk-monitor](https://mituldhoot007-sys.github.io/company-risk-monitor/).
 
-**Live page:** https://mituldhoot007-sys.github.io/company-risk-monitor/
+| Tool | Question it answers | How it works |
+|---|---|---|
+| Savings goal | Will I hit my savings goal? | [simulator/](simulator/README.md) |
+| Investments | How much could my investments lose? | [checker/](checker/README.md) |
+| Companies | Could this company run out of money? | [monitor/](monitor/README.md) |
 
-## What it covers
+## Run it
 
-Companies on the main US stock exchanges that file US-style accounts, a few thousand in all. Banks, insurers,
-property companies and shell companies are listed but not rated, because the method does not suit them.
-Private companies and most non-US companies are not covered.
+1. Install Python 3.11 or newer, plus Node.js for the tests.
+2. `pip install -r requirements.txt`
+3. `python -m simulator.build`, `python -m monitor.build`, `python -m checker.build`, then `python -m hub.build`
+4. Run `python -m http.server -d docs` and open `localhost:8000`
 
-## Run it yourself
+`hub/` makes the home page and puts the same menu on every tool. Run the checks with `python -m pytest`.
 
-1. Install Python 3.11 or newer, then `pip install -r requirements.txt`
-2. `python -m monitor.build` fetches today's prices and re-rates everything (about 20 minutes)
-3. `python -m http.server -d docs`, then open http://localhost:8000
+GitHub refreshes the site every weekday evening (`.github/workflows/refresh.yml`) and investment prices every
+Saturday (`.github/workflows/investments.yml`). If one tool's data is down, that page
+keeps its last good version and the others still update.
 
-Other commands: `python -m monitor.universe` re-reads every company's accounts (about 30 minutes),
-`python -m monitor.build --backtest` also replays past bankruptcies, `python -m pytest` runs the checks.
-
-## How it updates itself
-
-GitHub runs `.github/workflows/refresh.yml` every weekday evening for share prices, and every Saturday for
-accounts. To run it by hand: Actions > "Refresh the monitor" > Run workflow. If Yahoo refuses the request that
-day, the page keeps its last good version.
-
-Optional: save an email as a secret called `SEC_CONTACT` under Settings > Secrets and variables > Actions.
-The SEC asks automated tools for a contact address.
-
-## What is in here
-
-| File | Job |
-|---|---|
-| `monitor/universe.py` | Finds every listed company and boils its filings down to a few figures |
-| `monitor/accounts.py` | Picks out the figures, using only what was public on a given day |
-| `monitor/prices.py` | Share prices and share splits, fetched politely |
-| `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |
-| `monitor/score.py` | Turns three tests into one rating |
-| `monitor/backtest.py` | Replays real bankruptcies and makes the quiz |
-| `monitor/build.py` | Daily job, writes `docs/data.json` |
-| `docs/index.html` | The page |
-| `brands.csv` | Which company owns which brand. Add your own |
-| `companies.csv` | The household names shown on the page |
-| `data/rating_changes.csv` | Every rating change, dated, to check later |
-
-Prices of the failed companies in `data/bankrupt_prices` are a saved copy from Alpha Vantage, because live sites
-drop failed companies. Lending-cost data is © ICE BofA via FRED. Educational use only. Not financial advice.
+For learning, not financial advice.

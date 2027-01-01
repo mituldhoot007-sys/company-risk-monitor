@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Investment risk checker</title>
+<meta name="claude:search" content="A free risk checker for shares, funds and crypto. Add what you own or are thinking of buying and see in pounds how much you could lose in a bad month, whether you are really spread out, which holding causes the risk, and what past crashes would have done. White page with a green answer panel. Also known as a portfolio risk or value at risk calculator.">
+<meta name="description" content="See in pounds how much your shares and funds could lose in a bad month, and whether you're really spread out.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eafaf2);--soft:light-dark(#50595a,#a3b8ad);--line:light-dark(#d3ddd7,#274034);--tint:light-dark(#eafaf2,#10231a);--loss:light-dark(#c8202f,#ff6b6b);--gain:light-dark(#00a862,#00a862);--field:#00a862}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,#big,.three strong{font-family:"Space Grotesk",Inter,system-ui,sans-serif}h1,h2{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:18px;margin:0}
+p{margin:0;max-width:66ch}a{color:inherit}small,.small{font-size:14.5px;color:var(--soft)}
+.wrap{max-width:1180px;margin:auto;padding:0 max(16px,4vw)}
+header.wrap{padding-block:clamp(22px,4vw,44px) 20px}header p{margin-top:10px;font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px)}
+section{padding-block:clamp(30px,4.5vw,56px);border-top:1px solid var(--line)}section>.wrap>p,section h2+p{margin-top:10px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}button:hover{background:var(--tint)}
+input,select{min-height:44px;font-size:17px;padding:6px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--gain);outline-offset:2px}#answer :focus-visible{outline-color:#0b0b10}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.find{position:relative;margin:14px 0 4px}label{display:block;font-weight:600;margin-bottom:4px}
+#hits{position:absolute;z-index:5;inset:100% 0 auto;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--soft);border-radius:6px;max-height:340px;overflow:auto;box-shadow:0 8px 24px #0003}
+#hits li{padding:9px 10px;border-radius:4px;cursor:pointer;line-height:1.3}#hits li[aria-selected=true],#hits li:hover{background:var(--tint)}#hits span{display:block;font-size:14px;color:var(--soft)}
+#items{list-style:none;padding:0;margin:10px 0}#items li{display:grid;grid-template-columns:minmax(0,1fr) 128px 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.3}
+#items small{display:block}.money{position:relative}.money input{padding-left:26px;text-align:right}.money::before{content:"£";position:absolute;left:11px;top:9px}
+.x{padding:0;border:0;font-size:24px;color:var(--soft)}
+#answer{background:var(--field);color:#0b0b10;border-radius:6px;padding:clamp(20px,3vw,34px)}#answer small{color:#0b0b10}
+#big{font-size:clamp(54px,8vw,88px);line-height:1;font-weight:600;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+#months{display:flex;height:190px;gap:2px;margin:22px 0 6px;position:relative}
+#months div{flex:1;position:relative;outline-offset:-2px}#months i{position:absolute;left:0;right:0;background:#fff;border-radius:3px 3px 0 0}#months .down i{background:#0b0b1099;border-radius:0 0 3px 3px}#months .worst i{background:#0b0b10}
+#months .zero{position:absolute;left:0;right:0;height:1px;background:#0b0b10}
+#say{min-height:3em}
+.bar{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--soft);min-width:2px}.bar.l{background:var(--loss)}.bar.g{background:var(--gain)}
+.who{display:grid;gap:16px;margin-top:18px}.who>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 18px;align-items:center}
+.pair{display:grid;gap:2px}.pair div{display:flex;align-items:center;gap:8px;font-size:14.5px;white-space:nowrap}
+.meter{display:flex;gap:2px;height:30px;margin:18px 0 8px}.meter i{background:var(--gain);border-radius:4px 0 0 4px}.meter b{background:var(--loss);border-radius:0 4px 4px 0}
+.ends{display:flex;justify-content:space-between;gap:20px;font-size:15px}.ends span:last-child{text-align:right}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:20px}.three .bar{margin:8px 0 4px}.three strong{display:block;font-size:clamp(30px,4vw,42px);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.note{background:var(--tint);border-radius:6px;padding:12px 16px;margin-top:14px;max-width:none}
+#swap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:18px 0}#swap .full{grid-column:1/-1}input[type=range]{padding:0;border:0;accent-color:var(--gain)}
+dl{margin:0;display:grid;gap:14px}dt{font-weight:600}dd{margin:0;max-width:66ch}
+footer{background:var(--tint);padding-block:28px;margin-top:10px}footer p+p{margin-top:8px}
+#load{padding:40px 0}[hidden]{display:none!important}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}.who>div{grid-template-columns:minmax(0,1fr)}#items li{grid-template-columns:minmax(0,1fr) 112px 36px}#months{height:150px}}
+</style></head><body>
+<!--NAV--><style>.hub{--hi:light-dark(#0b0b10,#eef6f1);background:light-dark(#fff,#07130d);color:var(--hi);border-bottom:1px solid light-dark(#cfdcd5,#2a4437);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:0 max(5vw,16px)}
+.hub div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:22px}.hub a{color:inherit;text-decoration:none;min-height:46px;display:inline-flex;align-items:center;border-block:3px solid transparent}
+.hub a:first-child{font:600 18px "Space Grotesk",Inter,sans-serif;margin-right:auto}.hub a[aria-current]{border-bottom-color:#00a862}.hub a:hover{text-decoration:underline;text-underline-offset:4px}.hub a:focus-visible{outline:3px solid #00a862;outline-offset:-3px}
+@media(max-width:560px){.hub div{column-gap:18px}.hub a:first-child{width:100%;min-height:38px}.hub a{min-height:44px}}</style><nav class="hub" aria-label="Site"><div><a href="../">Money checks</a><a href="../money/">Savings goal</a><a href="../investments/" aria-current=page>Investments</a><a href="../companies/">Companies</a></div></nav><!--/NAV-->
+<header class="wrap"><h1>How much could you lose?</h1>
+<p>Add the shares, funds or crypto you own, or are thinking of buying. See what a bad month could cost in pounds, and whether you're really spread out. Nothing you type leaves your device.</p></header>
+<main>
+<p id="load" class="wrap" role="status">Loading prices…</p>
+<div id="app" hidden>
+<div class="wrap two" style="padding-bottom:clamp(30px,4.5vw,56px)">
+<div><h2 style="font-size:24px">Your investments</h2>
+<div class="find"><label for="q">Add a share, fund or coin</label><input id="q" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Try Tesco, S&amp;P 500 or Bitcoin"><ul id="hits" role="listbox" aria-label="Matches" hidden></ul></div>
+<ul id="items"></ul>
+<div class="row"><small id="total" style="flex:1 1 130px"></small><button id="undo" hidden>Undo remove</button><button id="link" hidden>Copy link to this mix</button></div>
+<p class="small" style="margin:16px 0 6px">Or start from an example</p><div class="row" id="egs"></div></div>
+<div id="answer" aria-live="polite"><h2 style="font-size:20px;font-weight:400">In a bad month, you could lose</h2><div id="big"></div><p id="say"></p>
+<div id="months" role="img"></div><small id="cap"></small></div>
+</div>
+<section><div class="wrap two"><div><h2 id="spreadT"></h2><p id="spreadP"></p><div class="meter" id="meter"></div><div class="ends" id="ends"></div><p class="note" id="pairs" hidden></p></div>
+<div><h3>Who causes the losses?</h3><p class="small">Each holding's share of your money, next to its share of the loss in your worst months.</p><div class="who" id="who"></div></div></div></section>
+<section><div class="wrap"><h2>If it happened again</h2><p>What these past crashes would do to your mix, from the day they began to the bottom.</p><div class="three" id="shocks"></div><p class="small" id="shockN" style="margin-top:14px"></p></div></section>
+<section><div class="wrap two"><div><h2>Try a change</h2><p>Move some money and watch both ends. Cutting the bad months usually cuts the good ones too.</p>
+<div id="swap"><div><label for="from">Take from</label><select id="from"></select></div><div><label for="to">Move to</label><select id="to"></select></div><div class="full"><label for="much">Move <span id="muchV"></span></label><input id="much" type="range" min="0" max="100" step="5" value="50"></div></div></div>
+<div><div class="who" id="after"></div><p id="afterP" style="margin-top:16px"></p></div></div></section>
+<section><div class="wrap two"><div><h2>Should you believe it?</h2><p id="testP"></p><p style="margin-top:12px" id="rangeP"></p></div>
+<div><h3>What it can't tell you</h3><ul style="padding-left:20px;margin:8px 0 0"><li>It doesn't predict whether prices will go up or down.</li><li>It learns from the past ten years. Something brand new could be worse.</li><li>One company can collapse overnight. Vistry, a UK housebuilder, lost 75% in a day in November 2026. Past swings rarely warn you.</li><li>It ignores fees and tax, and counts savings as never losing money.</li></ul></div></div></section>
+<section><div class="wrap"><h2>The ideas behind it</h2><p>These are the names banks and fund managers use for what you've just seen.</p><div class="two" style="margin-top:20px"><dl><div><dt>Value at risk</dt><dd>The "bad month" number. Nineteen months out of twenty should be better than this.</dd></div><div><dt>Expected shortfall</dt><dd>The average loss in that one month out of twenty. It answers "and if it does go wrong, how wrong?"</dd></div><div><dt>Volatility</dt><dd>How jumpy a price is. Calm spells and wild spells cluster, so recent weeks count extra here.</dd></div></dl>
+<dl><div><dt>Diversification</dt><dd>Owning things that don't all fall together. Ten tech shares is less spread out than one world fund.</dd></div><div><dt>Market risk and specific risk</dt><dd>Market risk hits nearly everyone at once and can't be spread away. Specific risk belongs to one company or theme, and can.</dd></div><div><dt>Stress test</dt><dd>Replaying a past crash on what you own today.</dd></div></dl></div></div></section>
+</div></main>
+<footer><div class="wrap"><p class="small" id="src"></p><p class="small">For learning, not financial advice. It doesn't know your circumstances. For free, impartial help in the UK, see <a href="https://www.moneyhelper.org.uk">MoneyHelper</a>.</p></div></footer>
+<script src="model.js"></script>
+<script>{
+const $=id=>document.getElementById(id),M=Model,KEY="risk-checker-1";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const nice=x=>{const a=Math.abs(x),step=a>=10000?100:a>=1000?10:1;return Math.round(a/step)*step};
+const gbp=x=>"£"+nice(x).toLocaleString("en-GB");
+const signed=x=>(nice(x)?x<0?"−":"+":"")+gbp(x),pc=x=>Math.round(x*100)+"%";
+const EG={"World fund only":[["VWRP.L",3000]],"Fund plus favourites":[["VWRP.L",2000],["NVDA",500],["LLOY.L",300],["BTC-GBP",200]],"Tech fan":[["NVDA",600],["AAPL",600],["TSLA",600],["MSFT",600],["AMZN",600]],"UK favourites":[["RR.L",600],["LLOY.L",600],["BP.L",600],["TSCO.L",600],["LGEN.L",600]],"Steadier":[["VWRP.L",1200],["IGLT.L",600],["SGLN.L",300],["CASH",900]]};
+const CASH={name:"Cash savings",kind:"cash"};
+let D,cols=new Map(),items=[],gone=null,pick=-1,found=[];
+
+const at=s=>D.symbols.indexOf(s);
+const ANY={"gold and commodities":"commodity holding","crypto":"cryptocurrency"},other=k=>"Another "+(ANY[k]||k);
+const info=it=>it.s==="CASH"?CASH:{name:it.as?other(it.as):D.names[at(it.s)],kind:D.kinds[at(it.s)],real:D.real[at(it.s)]};
+function column(s){
+  if(!cols.has(s)){const i=at(s),out=Array(D.weeks).fill(0);
+    if(s!=="CASH")for(let t=0;t<D.weeks;t++)out[t]=Math.expm1(D.view.getInt16((i*D.weeks+t)*2,true)/D.scale);
+    cols.set(s,out)}
+  return cols.get(s)}
+const known=it=>it&&(it.s==="CASH"||at(it.s)>=0)&&(!it.as||it.as in D.typical);
+const tick=s=>s.startsWith("0P")||s==="CASH"?"":s.replace(/\.L$/,"").replace(/-GBP$/,"");
+function study(list){
+  const live=list.filter(x=>x.amt>0),sum=live.reduce((a,x)=>a+x.amt,0);if(!sum)return null;
+  const c=live.map(x=>column(x.s)),w=live.map(x=>x.amt/sum),line=M.mix(c,w),months=M.scenarios(line),bad=M.badMonth(months);
+  return{live,sum,c,w,line,months,bad,good:M.quantile(months,.95)}}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch{}}
+function drawItems(){
+  $("items").innerHTML=items.map((it,i)=>{const f=info(it),t=it.as?"":tick(it.s),sub=it.as?"using "+esc(D.names[at(it.s)])+" as a stand-in":esc(f.kind)+(t?" · "+esc(t):"");
+    const young=!it.as&&f.real<260?`<small>Only ${f.real<52?f.real+" weeks":(f.real/52).toFixed(1).replace(".0","")+" years"} of prices, so the rest is estimated from similar ones</small>`:"";
+    return `<li><div>${esc(f.name)}<small>${sub}</small>${young}</div><div class="money"><input id="amt${i}" data-i="${i}" inputmode="decimal" aria-label="Pounds in ${esc(f.name)}" value="${it.amt||""}"></div><button class="x" data-x="${i}" aria-label="Remove ${esc(f.name)}">×</button></li>`}).join("")||"<li><small>Nothing here yet. Search above to add your first one.</small></li>";
+  $("undo").hidden=!gone;
+  const f=$("from").value;$("from").innerHTML='<option value="all">Everything equally</option>'+items.map((it,i)=>`<option value="${i}">${esc(info(it).name)}</option>`).join("");
+  $("from").value=f!=="all"&&items[f]?f:"all";
+}
+function verdict(r){
+  const ref=D.references,own=M.ownBets(r.line,[ref.shares,ref.bonds,ref.gold,ref.gilts].map(column)).share;
+  const share=t=>r.live.reduce((a,x,i)=>a+(t(info(x).kind)?r.w[i]:0),0);
+  const gold=share(k=>k.startsWith("gold")),coin=share(k=>k==="crypto"),safe=share(k=>/bond|cash/.test(k)),bonds=share(k=>k==="bond fund"),funds=share(k=>/fund|trust/.test(k));
+  const top=r.w.indexOf(Math.max(...r.w)),one=/company|crypto/.test(info(r.live[top]).kind)&&r.w[top]>=.5;
+  let t,p;
+  if(r.bad.loss<.012)[t,p]=["Your mix hardly moves","Most of it is in cash or cash-like funds. The risk here is different: rising prices can slowly eat what it buys."];
+  else if(gold>.6)[t,p]=["No, this is mostly one thing","Gold and commodities make up "+pc(gold)+" of your money, so one market decides how you do."];
+  else if(bonds>.8)[t,p]=["Only partly: it's nearly all bonds","Bonds are often steadier than shares, but they fall together when interest rates rise, as they did in 2022."];
+  else if(own>.15&&funds>=.8)[t,p]=["You're partly spread out","Your funds hold many companies, which helps. But together they lean towards one country, sector or style, so they can fall when the rest of the world doesn't."];
+  else if(one||own>.4)[t,p]=["No, you're not really spread out",(one?esc(info(r.live[top]).name)+" alone is "+pc(r.w[top])+" of your money. ":"")+(coin>.3?"Crypto drives much of this. ":"")+"Much of your risk comes from your own particular picks, which is the kind you can reduce by owning a wider mix."];
+  else if(own>.15)[t,p]=["You're partly spread out","You have a wide base, but your particular picks still add a fair amount of risk of their own."];
+  else [t,p]=["Yes, you're well spread out",safe+gold>.15?"You're spread across companies, and part of your money is in things that often don't fall with shares.":"Your ups and downs mostly follow the whole market. But it's nearly all in shares, and shares tend to fall together, so you'd still feel a crash."];
+  $("spreadT").textContent=t;$("spreadP").innerHTML=p;
+  $("meter").innerHTML=`<i style="width:${100-own*100}%"></i><b style="width:${own*100}%"></b>`;
+  $("ends").innerHTML=`<span><strong>${pc(1-own)}</strong> of your ups and downs follow the big markets</span><span><strong>${pc(own)}</strong> come from your particular choices</span>`;
+  $("meter").hidden=$("ends").hidden=r.bad.loss<.012;
+  const twins=[];r.live.forEach((a,i)=>r.live.forEach((b,j)=>{if(j>i&&a.s!==b.s&&[a,b].every(x=>x.s!=="CASH"&&info(x).real>=104)){const k=M.correlation(M.fourWeek(r.c[i]),M.fourWeek(r.c[j]));if(k>.9)twins.push([k,a,b])}}));
+  twins.sort((a,b)=>b[0]-a[0]);$("pairs").hidden=!twins.length;
+  if(twins.length)$("pairs").innerHTML=twins.slice(0,2).map(([,a,b])=>`<strong>${esc(info(a).name)}</strong> and <strong>${esc(info(b).name)}</strong> move almost as one, so owning both adds little extra spread.`).join("<br>");
+}
+function bars(rows,max){return rows.map(([label,v,cls,text])=>`<div><i class="bar ${cls}" style="width:${Math.max(0,v)/max*62}%"></i>${text??esc(label)}</div>`).join("")}
+function draw(){
+  save();const r=study(items),none=!r;
+  $("total").textContent=r?"Total "+gbp(r.sum):"";
+  document.querySelectorAll("#app section").forEach((s,i)=>s.hidden=none&&i<3);
+  $("months").hidden=none;
+  if(none){$("big").textContent="£0";$("say").textContent="Add an investment and an amount to see your number.";$("cap").textContent="";return}
+  $("big").textContent=gbp(Math.max(0,r.bad.loss)*r.sum);
+  const lv=M.jumpiness(r.line),now=lv[lv.length-1]/Math.sqrt(r.line.reduce((a,x)=>a+x*x,0)/r.line.length||1);
+  $("say").innerHTML=`That's ${(Math.max(0,r.bad.loss)*100).toFixed(r.bad.loss<.1?1:0)}% of your money. About 1 month in 20 is worse than this, and in those months the average loss is <strong>${gbp(Math.max(0,r.bad.average)*r.sum)}</strong>.`+(now>1.15?" Your mix is jumpier than usual right now, which raises the number.":now<.87?" Your mix is calmer than usual right now, which lowers the number.":"");
+  const q=Array.from({length:20},(_,i)=>M.quantile(r.months,(i+.5)/20)*r.sum),hi=Math.max(0,...q),lo=Math.min(0,...q),span=hi-lo||1,zero=hi/span*100;
+  $("months").innerHTML=q.map((v,i)=>`<div tabindex="0" data-v="${i}" class="${v<0?"down":""} ${i?"":"worst"}"><i style="${v<0?`top:${zero}%;height:${-v/span*100}%`:`bottom:${100-zero}%;height:${v/span*100}%`}"></i></div>`).join("")+`<div class="zero" style="top:${zero}%"></div>`;
+  $("months").setAttribute("aria-label",`Twenty equally likely months, from ${signed(q[0])} to ${signed(q[19])}`);
+  const cap=`Twenty equally likely next months, worst to best: from ${signed(q[0])} to ${signed(q[19])}. Point at or tap a bar to see it.`;$("cap").textContent=cap;
+  $("months").onpointerover=$("months").onclick=$("months").onfocusin=e=>{const i=e.target.closest("[data-v]")?.dataset.v;if(i!=null)$("cap").textContent=`Month ${+i+1} of 20, counting from the worst: ${signed(q[i])}`};
+  $("months").onpointerleave=()=>$("cap").textContent=cap;
+  verdict(r);
+  const blame=M.blame(r.c,r.w,r.months,r.bad.cut),order=r.live.map((x,i)=>i).sort((a,b)=>blame[b]-blame[a]),max=Math.max(...blame,...r.w);
+  $("who").innerHTML=order.map(i=>`<div><span>${esc(info(r.live[i]).name)}</span><span class="pair">${bars([["",r.w[i],"",pc(r.w[i])+" of money"],["",blame[i],"l",blame[i]<-.005?"softens the loss":pc(Math.max(0,blame[i]))+" of loss"]],max)}</span></div>`).join("");
+  const S=[["2008 financial crisis","October 2007 to March 2009"],["Covid crash","February to March 2020"],["2022 rate rises","January to October 2022"]],guess=new Set;
+  $("shocks").innerHTML=S.map(([n,d],k)=>{let v=0;r.live.forEach((x,i)=>{if(x.s==="CASH")return;v+=r.w[i]*D.shocks[at(x.s)][k];if(D.shockGuessed[at(x.s)][k])guess.add(info(x).name)});
+    return `<div><h3>${n}</h3><small>${d}</small><strong>${signed(v*r.sum)}</strong><i class="bar ${v<0?"l":"g"}" style="width:${Math.min(100,Math.abs(v)*100)}%"></i><small>${Math.abs(v)<.005?"Barely any change":(v<0?"Down ":"Up ")+pc(Math.abs(v))}</small></div>`}).join("");
+  $("shockN").textContent=guess.size?`Not trading, or no prices, at the start of at least one crash: ${[...guess].join(", ")}. Similar investments stand in for ${guess.size>1?"them":"it"}.`+([...r.live].some(x=>info(x).kind==="crypto")?" Crypto didn't exist in 2008, so treat that figure as a rough guess.":""):"";
+  change(r);trust(r);
+}
+function change(r){
+  const part=$("much").value/100,from=$("from").value,to=$("to").value;$("muchV").textContent=$("much").value+"%";
+  let moved=0;const list=items.map((it,i)=>{const take=from==="all"||+from===i?it.amt*part:0;moved+=take;return{...it,amt:it.amt-take}});list.push({s:to,amt:moved});
+  const n=study(list),max=Math.max(r.bad.loss,n.bad.loss,r.good,n.good,1e-9),line=(a,b,c)=>bars([["",a,c,"Now "+gbp(Math.max(0,a)*r.sum)],["",b,c,"After "+gbp(Math.max(0,b)*r.sum)]],max);
+  $("after").innerHTML=`<div><span>A bad month loses</span><span class="pair">${line(r.bad.loss,n.bad.loss,"l")}</span></div><div><span>A good month gains</span><span class="pair">${line(r.good,n.good,"g")}</span></div>`;
+  const d=(r.bad.loss-n.bad.loss)*r.sum,u=(r.good-n.good)*r.sum;
+  $("afterP").textContent=Math.abs(d)<.005*r.bad.loss*r.sum||moved<=0?"This change makes almost no difference to your bad months.":`Moving ${gbp(moved)} makes a bad month about ${gbp(d)} ${d>0?"gentler":"worse"}, and a good month about ${gbp(u)} ${u>0?"smaller":"bigger"}. Good and bad here both mean 1 month in 20.`;
+}
+function trust(r){
+  const t=D.test.test["This model"],h=D.test.test["Plain history"];
+  $("testP").textContent=`We replayed it on ${D.test.portfolios} made-up mixes of shares and funds over ${D.test.months} months, 2015 to 2026, using only prices known at the time. Losses should pass the bad-month number 5% of the time. They did ${(t.breach*100).toFixed(1)}% of the time, so it ran slightly low. Simpler methods did about as well over those years. Bad months also arrive together: in the month Covid hit in 2020, ${pc(t.worst_date)} of the mixes went past their number.`;
+  let seed=7;const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296,n=r.months.length,L=26,cuts=[];
+  for(let b=0;b<200;b++){const s=[];while(s.length<n){const o=Math.floor(rnd()*(n-L));for(let j=0;j<L&&s.length<n;j++)s.push(r.months[o+j])}cuts.push(-M.quantile(s,.05)*r.sum)}
+  $("rangeP").textContent=`No one can know this number exactly. For your mix, anything from ${gbp(Math.max(0,M.quantile(cuts,.1)))} to ${gbp(Math.max(0,M.quantile(cuts,.9)))} would be a fair estimate.`;
+}
+
+const words=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g,"").replace(/(\w)&(?=\w)/g,"$1").split(/[^a-z0-9]+/).filter(w=>w&&w!=="and");
+const POP=new Set("MKS.L T VWRP.L VUAG.L SGLN.L ISF.L EQQQ.L JPM HSBA.L SSLN.L VFEM.L IGLT.L 0P0000TKZM.L 0P00018XAR.L 0P000125KV.L".split(" "));
+function search(text){
+  const q=words(text);if(!q.length)return[];
+  const out=[];D.index.forEach((w,i)=>{if(!q.every(a=>w.some(b=>b.startsWith(a))))return;
+    const t=tick(D.symbols[i]).toLowerCase();out.push([(t===q.join("")?-40:w[0]===q[0]?-30:w.includes(q[0])?-20:w[0].startsWith(q[0])?-15:0)+(POP.has(D.symbols[i])?-25:0)+w.length+(/US-listed|dollar line/.test(D.names[i])?8:0),{s:D.symbols[i]}])});
+  if(words("cash savings account").some(w=>w.startsWith(q[0])))out.push([-5,{s:"CASH"}]);
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,9).map(x=>x[1])}
+function show(list){found=list;pick=-1;
+  $("hits").innerHTML=list.map((h,i)=>`<li role="option" id="hit${i}" data-h="${i}" aria-selected="false">${h.kinds?"Can't find it? Use the closest kind<span>Good for anything that isn't in the list</span>":h.as?esc(other(h.as))+`<span>uses ${esc(D.names[at(h.s)])}, a middle-of-the-road one</span>`:esc(info(h).name)+`<span>${esc([info(h).kind,tick(h.s)].filter(Boolean).join(" · "))}</span>`}</li>`).join("");
+  $("hits").hidden=!list.length;$("q").setAttribute("aria-expanded",!!list.length);$("q").removeAttribute("aria-activedescendant")}
+function choose(h){
+  if(h.kinds){show(Object.entries(D.typical).sort((a,b)=>/company/.test(b[0])-/company/.test(a[0])||a[0].localeCompare(b[0],"en",{sensitivity:"base"})).map(([as,s])=>({s,as})));$("q").focus();return}
+  if(!h.as&&items.some(x=>x.s===h.s&&!x.as)){show([]);$("q").value="";$("amt"+items.findIndex(x=>x.s===h.s&&!x.as)).focus();return}
+  items.push({...h,amt:500});gone=null;show([]);$("q").value="";drawItems();draw();const e=$("amt"+(items.length-1));e.focus();e.select()}
+function start(){
+  const bytes=Uint8Array.from(atob(D.returns),c=>c.charCodeAt());D.view=new DataView(bytes.buffer);D.returns=null;
+  D.index=D.names.map((n,i)=>[...words(n),...words(tick(D.symbols[i])),...words(D.kinds[i])]);
+  $("to").innerHTML=[["VWRP.L","A world shares fund"],["CASH","Cash savings"],["IGLT.L","UK government bonds"],["SGLN.L","Gold"]].filter(([s])=>s==="CASH"||at(s)>=0).map(([s,n])=>`<option value="${s}">${n}</option>`).join("");
+  $("egs").innerHTML=Object.keys(EG).map(k=>`<button data-eg="${esc(k)}">${esc(k)}</button>`).join("");
+  const day=new Date(D.asof+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  $("src").textContent=`Prices to ${day} from Yahoo Finance, turned into pounds with dividends included where the source has them. Covers ${D.symbols.length.toLocaleString("en-GB")} shares, funds and coins.`;
+  const load=a=>{try{return a.filter(known).map(x=>({s:x.s,amt:Math.max(0,+x.amt||0),...(x.as?{as:x.as}:{})}))}catch{return[]}};
+  let kept=null;try{kept=JSON.parse(localStorage.getItem(KEY))}catch{}
+  const shared=/~/.test(location.hash)?load(decodeURIComponent(location.hash.slice(1)).split("_").map(p=>{const[s,amt]=p.split("~");return s.startsWith("any.")?{as:s.slice(4),s:D.typical[s.slice(4)],amt}:{s,amt}})):[];
+  items=shared.length?shared:Array.isArray(kept)?load(kept):EG["Fund plus favourites"].map(([s,amt])=>({s,amt}));
+  $("link").hidden=!/github\.io$|^localhost$|^127/.test(location.hostname);
+  $("load").hidden=true;$("app").hidden=false;drawItems();draw()}
+
+$("q").oninput=()=>{const t=$("q").value.trim();show(t?[...search(t),{kinds:1}]:[])};
+$("q").onkeydown=e=>{if(e.key==="Escape")return show([]);if(e.key==="Enter"&&found.length){e.preventDefault();return choose(found[Math.max(0,pick)])}
+  const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!found.length)return;e.preventDefault();pick=(pick+d+found.length)%found.length;
+  [...$("hits").children].forEach((li,i)=>{li.setAttribute("aria-selected",i===pick);if(i===pick)li.scrollIntoView({block:"nearest"})});$("q").setAttribute("aria-activedescendant","hit"+pick)};
+$("hits").onclick=e=>{const li=e.target.closest("li");if(li)choose(found[li.dataset.h])};
+document.addEventListener("click",e=>{if(!e.target.isConnected)return;if(!e.target.closest(".find"))show([])});
+$("items").oninput=e=>{const i=e.target.dataset.i;if(i==null)return;items[i].amt=Math.min(1e9,Math.max(0,parseFloat(e.target.value.replace(/[£,\s]/g,""))||0));draw()};
+$("items").onclick=e=>{const i=e.target.dataset.x;if(i==null)return;gone=[+i,items.splice(i,1)[0]];drawItems();draw();$("undo").focus()};
+$("undo").onclick=()=>{items.splice(gone[0],0,gone[1]);gone=null;drawItems();draw()};
+$("egs").onclick=e=>{const k=e.target.dataset.eg;if(!k)return;items=EG[k].map(([s,amt])=>({s,amt})).filter(known);gone=null;drawItems();draw()};
+$("link").onclick=async()=>{const u=location.href.split("#")[0]+"#"+encodeURIComponent(items.map(x=>(x.as?"any."+x.as:x.s)+"~"+x.amt).join("_"));let ok=true;try{await navigator.clipboard.writeText(u)}catch{location.hash=u.split("#")[1];ok=false}$("link").textContent=ok?"Link copied":"Copy it from the address bar";setTimeout(()=>$("link").textContent="Copy link to this mix",2500)};
+for(const id of["from","to","much"])$(id).oninput=()=>{const r=study(items);if(r)change(r)};
+fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;start()}).catch(e=>{console.error(e);$("load").textContent="The prices didn't load. Check your connection and refresh the page."});
+}</script></body></html>

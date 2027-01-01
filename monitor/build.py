@@ -123,11 +123,6 @@ def note_changes(rows: list, today: date) -> None:
                 f.write(f"{today},{r[0]},{book.get(r[0], '')},{r[3]}\n")
 
 
-def write_page() -> None:
-    page = (sources.ROOT / "monitor/page.html").read_text()
-    (SITE / "index.html").write_text(page.replace("<!--NAV-->", nav("companies")))
-
-
 def main() -> None:
     today = date.today()
     gov = sources.fred("DGS1")
@@ -158,7 +153,8 @@ def main() -> None:
     # One company per line, so each day's change stays small in the project history.
     SITE.mkdir(parents=True, exist_ok=True)
     (SITE / "data.json").write_text(j(head)[:-1] + ',"unrated":[\n' + ",\n".join(map(j, unrated)) + '\n],"rows":[\n' + ",\n".join(map(j, rows)) + "\n]}\n")
-    write_page()
+    # The shared menu is filled in by hub.build, the last step for the whole site.
+    (SITE / "index.html").write_text((sources.ROOT / "monitor/page.html").read_text())
     note_changes(rows, today)
     print({l: sum(r[3] == l for r in rows) for l in LEVELS}, f"{len(rows)} rated, {len(unrated)} not rated")
 
