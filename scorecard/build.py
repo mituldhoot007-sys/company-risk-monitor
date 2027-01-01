@@ -43,10 +43,21 @@ def finger(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+def values(book):
+    """The newest line for each company, since a clash between two updates can leave an older one behind."""
+    return {r["cik"]: r for r in sorted(read(book.home / "values.csv"), key=lambda r: r["day"])}
+
+
 class Book:
     def __init__(self, root=ROOT):
         self.root, self.home = root, root / "data/scorecard"
-        self.ledger = read(self.home / "ledger.csv")
+        # When two updates clash, git keeps the lines from both, so a set can be listed twice. Keep the line that matches its file.
+        lines = {}
+        for s in sorted(read(self.home / "ledger.csv"), key=lambda s: (s["made"], s["kind"], s["method"])):
+            k = s["kind"], s["made"], s["method"]
+            if k not in lines or self.fingerprint(lines[k]) != lines[k]["sha256"]:
+                lines[k] = s
+        self.ledger = list(lines.values())
 
     def sets(self, kind):
         return [s for s in self.ledger if s["kind"] == kind]
@@ -128,7 +139,7 @@ def follow(book, prices, market):
     was wrong one week and corrected the next, or a later share split, leaves no trace.
     """
     path = book.home / "values.csv"
-    old, new = {r["cik"]: r for r in read(path)}, {}
+    old, new = values(book), {}
     last = market.index[-1]
     for k, ticker, series in [("market", "market", market), *((key(c), c["t"], prices(c["t"])) for c in universe(book.root))]:
         series = None if series is None else series.dropna()
@@ -154,12 +165,12 @@ def save_odds(book):
     made = json.loads((folder / "lessons.json").read_text())["asof"]
     if not book.due_for_saving("odds", made, METHOD):
         return
-    values, cik = {r["cik"]: r for r in read(book.home / "values.csv")}, {c["t"]: key(c) for c in universe(book.root)}
-    if values["market"]["day"] != made:
+    now, cik = values(book), {c["t"]: key(c) for c in universe(book.root)}
+    if now["market"]["day"] != made:
         sys.exit("Prices and odds are from different days, so no odds were saved.")
     views = {t: d["view"] for p in folder.glob("*.json") if p.stem != "lessons" for t, d in json.loads(p.read_text()).items() if "view" in d}
-    book.save("odds", made, METHOD, [dict(v, ticker=t, cik=cik[t], start=values[cik[t]]["value"]) for t, v in sorted(views.items())
-                                     if values.get(cik.get(t), {}).get("day") == made])
+    book.save("odds", made, METHOD, [dict(v, ticker=t, cik=cik[t], start=now[cik[t]]["value"]) for t, v in sorted(views.items())
+                                     if now.get(cik.get(t), {}).get("day") == made])
 
 
 # Results
@@ -211,13 +222,13 @@ def outcomes(book, s):
     path = book.home / "results" / pathlib.Path(s["file"]).name
     if path.exists():
         return read(path), True
-    values = {r["cik"]: r for r in read(book.home / "values.csv")}
-    if "market" not in values:
+    now = values(book)
+    if "market" not in now:
         return [], False
-    at, starts = values["market"]["day"], read(book.home / "starts.csv")
+    at, starts = now["market"]["day"], read(book.home / "starts.csv")
     base = next(float(r["value"]) for r in starts if r["made"] == s["made"])
-    market = float(values["market"]["value"]) / base - 1
-    rows = [dict(ticker=r["ticker"], change=f'{float(values[r["cik"]]["value"]) / float(r["start"]) - 1:.4f}', market=f"{market:.4f}", day=values[r["cik"]]["day"])
+    market = float(now["market"]["value"]) / base - 1
+    rows = [dict(ticker=r["ticker"], change=f'{float(now[r["cik"]]["value"]) / float(r["start"]) - 1:.4f}', market=f"{market:.4f}", day=now[r["cik"]]["day"])
             for r in read(book.home / s["file"])]
     if at >= s["due"]:
         write(path, ["ticker", "change", "market", "day"], rows)
@@ -228,7 +239,7 @@ def outcomes(book, s):
 def note_start(book):
     """Remember the market's value on each day odds were made."""
     path, have = book.home / "starts.csv", read(book.home / "starts.csv")
-    now = next((r for r in read(book.home / "values.csv") if r["cik"] == "market"), None)
+    now = values(book).get("market")
     for s in book.sets("odds"):
         if now and s["made"] == now["day"] and s["made"] not in {r["made"] for r in have}:
             have.append(dict(made=s["made"], value=now["value"]))

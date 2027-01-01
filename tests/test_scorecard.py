@@ -36,6 +36,18 @@ def test_editing_a_saved_set_stops_the_job(tmp_path):
         sc.Book(tmp_path).check()
 
 
+def test_a_clash_between_two_updates_is_tidied(tmp_path):
+    sc.save_ratings(site(tmp_path))
+    p = tmp_path / "data/scorecard/ledger.csv"
+    head, good = p.read_text().splitlines()
+    p.write_text("\n".join([head, good.replace(good.split(",")[5], "0" * 64), good, good]) + "\n")
+    book = sc.Book(tmp_path)
+    book.check()
+    assert len(book.ledger) == 1
+    (tmp_path / "data/scorecard/values.csv").write_text("cik,ticker,first,day,value\n1,AAA,2027-01-01,2027-01-09,1.2\n1,AAA,2027-01-01,2027-01-02,1.1\n")
+    assert sc.values(book)["1"]["value"] == "1.2"
+
+
 def test_investment_results_can_be_filled_in_but_warnings_cannot_change(tmp_path):
     book, log = site(tmp_path), tmp_path / "data/investments/live_record.csv"
     log.write_text("date,mix,bad_month,actual\n2027-01-01,UK shares,-0.08,\n")
