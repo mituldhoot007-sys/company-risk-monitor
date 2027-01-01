@@ -12,7 +12,7 @@ concurrency: uk-accounts
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

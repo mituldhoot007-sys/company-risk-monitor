@@ -11,6 +11,7 @@ Nothing is estimated. If a company did not label a figure we need, it is listed 
 """
 from __future__ import annotations
 import csv, json, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 import requests
 from . import prices, sources
@@ -20,11 +21,12 @@ from .universe import pack
 SITE = "https://filings.xbrl.org"
 OUT = sources.ROOT / "data/uk_filings.json"
 TICKERS = sources.ROOT / "data/uk_tickers.csv"  # which London ticker belongs to which company, checked by hand
+VERSION = 2  # raise this when figures() learns to read more, so that failed filings are tried again
 LATE = 490  # UK firms publish once a year and have four months to do it, so figures can be 16 months old
 
 # Our name -> the official labels (IFRS) it can appear under, best first.
-POINT = {"assets": ["Assets"], "current_assets": ["CurrentAssets"], "current_liabilities": ["CurrentLiabilities"],
-         "liabilities": ["Liabilities"], "later_liabilities": ["NoncurrentLiabilities"], "equity": ["Equity"],
+POINT = {"assets": ["Assets"], "later_assets": ["NoncurrentAssets"], "current_assets": ["CurrentAssets"], "current_liabilities": ["CurrentLiabilities"],
+         "liabilities": ["Liabilities"], "later_liabilities": ["NoncurrentLiabilities"], "equity": ["Equity", "NetAssetsLiabilities"],
          "retained": ["RetainedEarnings"], "cash": ["CashAndCashEquivalents"],
          "shares": ["NumberOfSharesOutstanding"]}
 YEAR = {"revenue": ["Revenue", "RevenueFromContractsWithCustomers"], "operating": ["ProfitLossFromOperatingActivities"],
@@ -32,7 +34,10 @@ YEAR = {"revenue": ["Revenue", "RevenueFromContractsWithCustomers"], "operating"
         "cash_flow": ["CashFlowsFromUsedInOperatingActivities"],
         "owners_profit": ["ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity",
                           "ProfitLossAttributableToOwnersOfParent", "ProfitLoss"],
-        "eps": ["BasicEarningsLossPerShare"], "average_shares": ["WeightedAverageShares"]}
+        "stopped": ["ProfitLossFromDiscontinuedOperations"],
+        "eps": ["BasicEarningsLossPerShare", "BasicAndDilutedEarningsLossPerShare"],
+        "eps_continuing": ["BasicEarningsLossPerShareFromContinuingOperations",
+                           "BasicAndDilutedEarningsLossPerShareFromContinuingOperations"], "average_shares": ["WeightedAverageShares"]}
 STANDARD = {"concept", "entity", "period", "unit", "language", "noteId"}
 RETAINED = {"ifrs-full:ComponentsOfEquityAxis": "ifrs-full:RetainedEarningsMember"}
 
@@ -67,25 +72,31 @@ def figures(doc: dict) -> dict:
                 retained.setdefault(_day(start), []).append(row)
         elif not extra and 345 <= (date.fromisoformat(end[:10]) - date.fromisoformat(start[:10])).days <= 385:
             year.setdefault((tag, _day(end)), []).append(row)
-    ends = [d for t, d in point if t == "Assets" and ("CurrentLiabilities", d) in point]
+    # Some balance sheets show net assets at the bottom and never a total for assets, only its two halves.
+    ends = [d for t, d in point if t == "CurrentLiabilities" and (("Assets", d) in point or
+            ("CurrentAssets", d) in point and ("NoncurrentAssets", d) in point)]
     if not ends:
         raise ValueError("layout")
     day = max(ends)
-    money = max(point["Assets", day])[2]
+    money = max(point["CurrentLiabilities", day])[2]
     best = lambda rows, ok: max((r for r in rows if ok(r[2])), default=None, key=lambda r: r[0])
     out = {"end": day.isoformat(), "currency": money.rpartition(":")[2]}
     cash_units, count_units = (lambda u: u == money), (lambda u: u.endswith("shares") and "/" not in u)
     for group, book in ((POINT, point), (YEAR, year)):
         for name, tags in group.items():
             ok = count_units if name in ("shares", "average_shares") else \
-                (lambda u: u.startswith(money + "/")) if name == "eps" else cash_units
+                (lambda u: u.startswith(money + "/")) if name.startswith("eps") else cash_units
             hit = next((r for r in (best(book.get((t, day), []), ok) for t in tags) if r), None)
             if hit:
                 out[name] = hit[1]
-                if name == "eps":
-                    out["eps_digits"] = hit[0]
+                if name.startswith("eps"):
+                    out[name.replace("eps", "eps_digits")] = hit[0]
     if "retained" not in out and (r := best(retained.get(day, []), cash_units)):
         out["retained"] = r[1]
+    if "eps" not in out and "eps_continuing" in out and not out.get("stopped"):
+        out |= {"eps": out["eps_continuing"], "eps_digits": out["eps_digits_continuing"]}  # nothing was sold or closed, so the two are the same
+    if "assets" not in out:
+        out["assets"] = out["current_assets"] + out["later_assets"]
     return out
 
 
@@ -112,6 +123,8 @@ def accounts(f: dict, known: date) -> Accounts:
         total = f["assets"] - f["equity"]
     if total is None or not total >= f["current_liabilities"] > 0:
         raise ValueError("layout")
+    if "equity" in f and abs(f["assets"] - total - f["equity"]) > 0.02 * f["assets"]:
+        raise ValueError("layout")  # the parts don't add up, so something sits outside the labels we read
     n = share_count(f)
     if not n:
         raise ValueError("shares")
@@ -136,13 +149,12 @@ def companies(today: date) -> list[dict]:
             c["report"] = SITE + f["report"]
             if c["why"]:
                 continue
-            if "error" in f:
-                problem = f["error"]
-                continue
+            problem = f.get("error")
             try:
-                a = accounts(f, date.fromisoformat(f["added"]))
+                a = None if problem else accounts(f, date.fromisoformat(f["added"]))
             except ValueError as e:
                 problem = str(e)
+            if problem:
                 continue
             if c["currency"] not in (None, f["currency"]):
                 c["snaps"] = []  # switched currency: older figures no longer compare
@@ -150,8 +162,8 @@ def companies(today: date) -> list[dict]:
             c["snaps"].append([f["added"], pack(a)])
             newest = a.period_end
         if not c["why"]:
-            if not c["snaps"]:
-                c["why"] = problem
+            if problem:  # if the newest report can't be used, last year's is no substitute
+                c["why"], c["snaps"] = problem, []
             elif (today - newest).days > LATE:
                 c["why"], c["snaps"] = "late", []
         out.append(c)
@@ -184,10 +196,11 @@ _s = requests.Session()
 _s.headers["User-Agent"] = "default-risk-monitor"
 
 
-def _get(path: str, tries: int = 5) -> dict | None:
+def _get(path: str, tries: int = 12) -> dict | None:
+    """The library is run for free and is sometimes slow to answer, so ask again patiently."""
     for i in range(tries):
         try:
-            r = _s.get(SITE + path, timeout=90)
+            r = _s.get(SITE + path, timeout=60)
             if r.status_code == 200:
                 time.sleep(0.5)
                 return r.json()
@@ -195,7 +208,7 @@ def _get(path: str, tries: int = 5) -> dict | None:
                 return None
         except (requests.RequestException, ValueError):
             pass
-        time.sleep(3 * 2 ** i)
+        time.sleep(5)
     raise RuntimeError(f"no answer for {path}")
 
 
@@ -224,31 +237,46 @@ def main() -> None:
     library = newest_filings(today)
     want = {r["lei"] for r in csv.DictReader(TICKERS.open()) if not r["why"]} if TICKERS.exists() else set(library)
     print(f"{len(library)} UK filers in the library, {len(want)} wanted", flush=True)
-    got = failed = 0
-    stop = time.time() + 100 * 60
-    for lei in sorted(want & set(library)):
-        keep = []
-        for end, a in sorted(library[lei]["by_end"].items())[-2:]:  # this year and last
-            old = next((f for f in have.get(lei, []) if f["id"] == a["fxo_id"] and f["sha"] == a["sha256"][:12]), None)
-            if old or time.time() > stop or failed > 25:
-                keep += [old] if old else []
-                continue
-            f = {"id": a["fxo_id"], "sha": a["sha256"][:12], "added": a["date_added"][:10], "report": a["viewer_url"] or a["report_url"]}
-            try:
-                f |= figures(_get(a["json_url"]) or {})
-                got += 1
-            except ValueError as e:
-                f["error"] = str(e)
-            except RuntimeError as e:
-                failed += 1
-                print(e, flush=True)
-                continue
-            keep.append(f)
-        if keep:
-            have[lei] = keep
+    stop = time.time() + 150 * 60
+    todo = []
+    for lei in want & set(library):
+        ends = sorted(library[lei]["by_end"].items(), reverse=True)[:2]
+        keep = {f["id"]: f for f in have.get(lei, [])}
+        have[lei] = []
+        for age, (end, a) in enumerate(ends):  # this year's report first, then last year's
+            f = keep.get(a["fxo_id"])
+            if f and f["sha"] == a["sha256"][:12] and (f.get("v") == VERSION or "error" not in f and share_count(f)):
+                have[lei].append(f)
+            else:
+                todo.append((age, lei, a))
+    todo.sort(key=lambda x: x[:2])
+    print(f"{len(todo)} to read", flush=True)
+    done, failed = [], []
+
+    def work(job: tuple) -> None:
+        _, lei, a = job
+        if time.time() > stop or len(failed) > 40:
+            return
+        f = {"id": a["fxo_id"], "sha": a["sha256"][:12], "v": VERSION, "added": a["date_added"][:10], "report": a["viewer_url"] or a["report_url"]}
+        try:
+            f |= figures(_get(a["json_url"]) or {})
+        except ValueError as e:
+            f["error"] = str(e)
+        except RuntimeError as e:
+            failed.append(a["fxo_id"])
+            print(e, flush=True)
+            return
+        have[lei].append(f)
+        done.append(lei)
+        if len(done) % 20 == 0:
+            print(f"  {len(done)} read", flush=True)
+
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(work, todo))
+    have = {k: sorted(v, key=lambda f: f["id"]) for k, v in have.items() if v}
     OUT.write_text("{\n" + ",\n".join(f"{json.dumps(k)}:{json.dumps(have[k], separators=(',', ':'))}" for k in sorted(have)) + "\n}\n")
-    print(f"read {got} new filings, {failed} failed, {len(have)} companies saved")
-    if failed > 25:
+    print(f"read {len(done)} new filings, {len(failed)} failed, {len(have)} companies saved")
+    if len(failed) > 40:
         sys.exit("The library stopped answering. What we have is saved, and the next run carries on from there.")
 
 
