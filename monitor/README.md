@@ -39,7 +39,8 @@ The SEC asks automated tools for a contact address.
 | `monitor/prices.py` | Share prices and share splits, fetched politely |
 | `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |
 | `monitor/score.py` | Turns three tests into one rating |
-| `monitor/backtest.py` | Replays real bankruptcies and makes the quiz |
+| `monitor/backtest.py` | Replays real bankruptcies |
+| `monitor/quiz.py` | Makes the quiz by setting each bankruptcy beside three survivors that looked just as weak (run by hand) |
 | `monitor/build.py` | Daily job, writes `docs/companies/data.json` |
 | `monitor/page.html` | The page |
 | `brands.csv` | Which company owns which brand. Add your own |

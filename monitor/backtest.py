@@ -41,18 +41,10 @@ def load_survivors(tickers: list[str], ciks: dict) -> dict:
     return out
 
 
-def clues(r: dict) -> dict:
-    n = lambda x, k=2: None if x is None else round(x, k)
-    return {"cushion": n(r["cushion"]), "vol": n(r["vol"]), "cover": n(r["coverage"], 1), "z": n(r["z"], 1),
-            "change": n(r["change"]), "level": r["level"]}
-
-
 def run(rated: list[str], ciks: dict, gov: dict, sample: int = 150) -> dict:
     """Survivors are a random draw from every company we rate today, big and small."""
-    known = {w["ticker"]: w["name"] or w["ticker"] for w in csv.DictReader((sources.ROOT / "companies.csv").open())}
-    survivors = load_survivors(random.Random(2027).sample(sorted(rated), min(sample, len(rated))), ciks)
-    famous = load_survivors([t for t in known if t in ciks], ciks)
-    quiz, pick = [], random.Random(11)
+    drawn = random.Random(2027).sample(sorted(rated), min(sample, len(rated)))
+    survivors = load_survivors(drawn, ciks)
     measures = {"monitor": lambda r: r["score"], "distance": lambda r: -r["distance"],
                 "altman": lambda r: -r["z"], "pricefall": lambda r: -r["change"]}
     fails = list(csv.DictReader((sources.ROOT / "data/failures.csv").open()))
@@ -79,17 +71,6 @@ def run(rated: list[str], ciks: dict, gov: dict, sample: int = 150) -> dict:
                 except Exception:
                     pass  # not listed yet, or figures missing on that day
             cases.append((bad, good))
-            if label == "6 months":  # one quiz round: this failure against a famous survivor on the same day
-                for t in pick.sample(sorted(famous), len(famous)):
-                    try:
-                        g = assess(famous[t][0], famous[t][1], rate_on(gov, asof), asof)
-                        g["change"] = year_change(famous[t][1], asof)
-                    except Exception:
-                        continue
-                    if t not in [q["safe"]["t"] for q in quiz] and g["coverage"] is not None:
-                        quiz.append({"date": asof.isoformat(), "failed": {"name": f["name"], "filed": f["filed"], **clues(bad)},
-                                     "safe": {"t": t, "name": known[t], **clues(g)}})
-                        break
         fair = [(b, [g for g in gs if g["z"] is not None]) for b, gs in cases if b["z"] is not None]
         res = {"failures": len(fair), "survivors": round(sum(len(g) for _, g in fair) / max(1, len(fair))), "rates": {}}
         for name, fn in measures.items():
@@ -107,4 +88,4 @@ def run(rated: list[str], ciks: dict, gov: dict, sample: int = 150) -> dict:
         res["false_high"] = round(sum(g["level"] == "High" for g in flat) / len(flat), 3)
         res["false_any"] = round(sum(g["level"] != "Lower" for g in flat) / len(flat), 3)
         results[label] = res
-    return {"horizons": results, "table": list(table.values()), "problems": problems, "quiz": quiz}
+    return {"horizons": results, "table": list(table.values()), "problems": problems, "sample": drawn}

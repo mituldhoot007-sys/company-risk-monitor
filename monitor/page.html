@@ -36,7 +36,7 @@ ol,ul{margin:0;padding-left:20px;max-width:66ch}li{margin-top:8px}
 .tests{border-top:1px solid var(--line)}.tests>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
 .rank{height:12px;border-radius:6px;background:var(--line);position:relative;margin:30px 0 8px}.rank i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px}
 .sim label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:12px}.sim input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--blue)}
-.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.quiz>div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:12px}.quiz .pill{justify-content:center;margin-top:auto}.quiz dl{margin:0;display:grid;gap:10px}.quiz dt{color:var(--soft);font-size:14px}.quiz dd{margin:0;font-weight:600}
+.quiz{border-top:1px solid var(--line)}.quiz [role=row]{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.quiz [role=rowheader]{color:var(--soft);font-size:14px}.quiz [role=cell],.quiz [role=columnheader]{font-weight:600;overflow-wrap:anywhere}.quiz .pill{justify-content:center;width:100%}.quiz .mark{gap:5px;font-size:inherit}
 .names{display:flex;flex-wrap:wrap;gap:8px}.names button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
@@ -48,7 +48,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600}details p{padding-bottom:16px}
 .field{background:var(--field);color:light-dark(#0b0b10,#fff)}
 @media(max-width:900px){.cols,.three,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.tests>div,.quiz{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:112px minmax(0,1fr) 44px}}
+@media(max-width:600px){table{font-size:13px}.tests>div{grid-template-columns:minmax(0,1fr)}.quiz [role=row]{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;font-size:14px}.quiz [role=rowheader]{grid-column:1/-1}.bar{grid-template-columns:112px minmax(0,1fr) 44px}}
 </style></head><body>
 <!--NAV-->
 <header class="band stack-y">
@@ -64,7 +64,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 
 <section class="band wash" id="answer" aria-live="polite"><p>Loading today’s ratings…</p></section>
 <section class="band stack-y" id="learn">
   <h2>Which one was about to go bust?</h2>
-  <p>Both sets of clues are real, taken six months before one of the two companies filed for bankruptcy. Pick the one you think failed.</p>
+  <p>Four real companies on the same day. All of them looked shaky, but only one filed for bankruptcy six months later. Which one?</p>
   <div class="quiz" id="quiz"></div>
   <div id="quizout" class="stack-y" aria-live="polite"></div>
 </section>
@@ -108,7 +108,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const COL={High:'var(--high)',Watch:'var(--watch)',Lower:'var(--low)'},SAY={High:'Be careful',Watch:'Some warning signs',Lower:'Looks solid'};
 const shape=(l,x=6.5,y=6.5,r=6)=>l==='High'?`<path d="M${x} ${y-r}L${x+r} ${y+r*.85}H${x-r}Z" fill="${COL[l]}"/>`:l==='Watch'?`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="${COL[l]}"/>`:`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="${COL[l]}"/>`;
 const icon=l=>`<svg viewBox="0 0 13 13" aria-hidden="true">${shape(l)}</svg>`,mark=(l,t)=>`<span class="mark">${icon(l)}${t||SAY[l]}</span>`;
-const nice=n=>{n=n.replace(/\s*\/[A-Z]{2,}\/?\s*$/,'').replace(/,?\s+(inc|corp|co|ltd|plc|corporation|company|incorporated|limited)\b\.?(?=\s*$)/i,'').replace(/[,.]$/,'');return n===n.toUpperCase()&&n.length>4?n.toLowerCase().replace(/(^|[\s&-])\w/g,m=>m.toUpperCase()):n};
+const nice=n=>{n=n.replace(/\s*\/[A-Z]{2,}\/?\s*$/,'').replace(/(?<!&),?\s+(inc|corp|co|ltd|plc|corporation|company|incorporated|limited)\b\.?(?=\s*$)/i,'').replace(/[,.]$/,'');return n===n.toUpperCase()&&n.length>4?n.toLowerCase().replace(/(^|[\s&-])\w/g,m=>m.toUpperCase()):n};
 const date=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 const money=m=>{const a=Math.abs(m);return a>=1e6?'$'+(a/1e6).toFixed(1)+' trillion':a>=1e4?'$'+(a/1e3).toFixed(0)+' billion':a>=1e3?'$'+(a/1e3).toFixed(1)+' billion':a>=10?'$'+a.toFixed(0)+' million':'$'+a.toFixed(1)+' million'};
 const tip=$('tip'),show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,e.clientX+12))+'px';tip.style.top=(e.clientY>90?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'},hide=()=>tip.style.display='none';
@@ -208,17 +208,19 @@ function hist(c){
   lines(svg,pts,{bands:true,fmt:v=>v.toFixed(1),name:'swings of room'});
 }
 
-function clues(x){const ch=Math.round(x.change*100);return`<dl><div><dt>The business could shrink by this much before it no longer covered what it owed</dt><dd>${x.cushion<=0?'No room at all':Math.round(x.cushion*100)+'%'}</dd></div><div><dt>How much its share price swings in a typical year</dt><dd>${Math.round(x.vol*100)}%</dd></div><div><dt>Share price over the previous year</dt><dd>${ch<0?'Down '+-ch:'Up '+ch}%</dd></div><div><dt>Profit compared with interest on its loans</dt><dd>${x.cover==null?'Not published':x.cover<0?'It was losing money':(x.cover>99?'Over 99':x.cover)+' times'}</dd></div></dl>`}
+const short=m=>{const a=Math.abs(m);return(m<0?'−$':'$')+(a>=1e4?(a/1e3).toFixed(0)+'bn':a>=1e3?(a/1e3).toFixed(1)+'bn':a>=10?a.toFixed(0)+'m':a.toFixed(1)+'m')};
+const CLUES=[['What its shares were worth in total',x=>short(x.equity)],['What it owed in total',x=>short(x.owes)],['Yearly profit before interest',x=>short(x.ebit)],['Yearly interest bill',x=>short(x.interest)],['Share price over the year before',x=>{const c=Math.round(x.change*100);return c?(c<0?'Down ':'Up ')+Math.abs(c)+'%':'No change'}],['Typical yearly swing in share price',x=>Math.round(x.vol*100)+'%']];
 function quiz(){
-  const Q=D.backtest.quiz,q=Q[S.q%Q.length],flip=(S.q*7+3)%5%2===0,ab=flip?[q.safe,q.failed]:[q.failed,q.safe];
-  $('quiz').innerHTML=ab.map((x,i)=>`<div><h3>Company ${'AB'[i]}</h3>${clues(x)}<button class="pill" data-ok="${x===q.failed?1:0}">Company ${'AB'[i]} failed</button></div>`).join('');
-  $('quizout').innerHTML=`<p class="small soft">Round ${S.q%Q.length+1} of ${Q.length}${S.q%Q.length?`. You have ${S.right} right so far`:''}.</p>`;
-  $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.ok==='1';if(ok)S.right++;$('quiz').onclick=null;
-    [...$('quiz').children].forEach((el,i)=>{el.querySelector('h3').textContent=ab[i].name;el.querySelector('button').remove();el.insertAdjacentHTML('beforeend',`<strong>${ab[i]===q.failed?mark('High','Filed for bankruptcy'):mark('Lower','Survived')}</strong>`)});
-    const f=q.failed,s=q.safe,tell=f.cushion<s.cushion-.15?'how little room it had before it couldn’t cover what it owed':f.vol>s.vol*1.5?'how wildly its share price was swinging':f.change<s.change-.25?'how far its share price had fallen':'profit that didn’t cover its interest';
-    const last=(S.q+1)%Q.length===0;
-    $('quizout').innerHTML=`<p><b>${ok?'Right.':'Not this time.'}</b> It was ${esc(f.name)}, which filed for bankruptcy on ${date(f.filed)}. The biggest clue was ${tell}.</p>${last?`<p>That was the last round. You got ${S.right} of ${Q.length}.</p>`:''}<button class="pill" id="next">${last?'Play again':'Next round'}</button>`;
-    $('next').onclick=()=>{S.q++;if(S.q%Q.length===0)S.right=0;quiz()}};
+  const Q=D.quiz,n=S.q%Q.length,q=Q[n],O=q.options,L='ABCD',nm=x=>BY[x.t]?BY[x.t].nm:nice(x.name),bad=O.findIndex(x=>x.filed),per=x=>'$'+Math.round(x.equity/x.owes*100);
+  const row=(h,cells)=>`<div role="row"><span role="rowheader">${h}</span>${cells.map(c=>`<span role="cell">${c}</span>`).join('')}</div>`;
+  const head=f=>`<div role="row"><span role="rowheader">${f?'Who they were':'Company'}</span>${O.map((x,i)=>`<span role="columnheader">${f?esc(nm(x)):L[i]}</span>`).join('')}</div>`,body=CLUES.map(([h,f])=>row(h,O.map(f))).join('');
+  $('quiz').innerHTML=head()+body+row('Which one went bust?',O.map((x,i)=>`<button class="pill" data-i="${i}" aria-label="Company ${L[i]} went bust">${L[i]}</button>`));
+  $('quizout').innerHTML=`<p class="small soft">Round ${n+1} of ${Q.length}${n?`. You have ${S.right} right so far`:''}.</p>`;
+  $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const me=+b.dataset.i,ok=me===bad,f=O[bad],ours=q.checker===bad,last=n+1===Q.length;if(ok)S.right++;S.ours=(S.ours||0)+ours;$('quiz').onclick=null;
+    $('quiz').innerHTML=head(1)+row('What happened',O.map((x,i)=>i===bad?mark('High','Bankrupt'):mark('Lower','Survived')))+row('Share value for every $100 it owed',O.map(per))+body;
+    $('quizout').innerHTML=`<p><b>${ok?'Right.':`Not this time. You picked ${esc(nm(O[me]))}, which is still trading.`}</b> ${esc(f.name)} filed for bankruptcy on ${date(f.filed)}. Six months earlier, investors valued its shares at ${per(f)} for every $100 it owed.</p><p>${ours?'Our own rating also put it as the riskiest of the four.':`Our own rating got this wrong too: it put ${esc(nm(O[q.checker]))} as the riskiest.`}</p>${last?`<p>That was the last round. You got ${S.right} of ${Q.length}. Our rating got ${S.ours}, and pure guessing gets 2 or 3. It’s hard because we chose survivors that looked just as weak. Lots of companies get this close and recover, so “Be careful” isn’t a prediction.</p>`:''}<button class="pill" id="next">${last?'Play again':'Next round'}</button>`;
+    $('quizout').scrollIntoView({block:'nearest'});
+    $('next').onclick=()=>{S.q++;if(S.q%Q.length===0)S.right=S.ours=0;quiz();$('learn').scrollIntoView({block:'start'})}};
 }
 function names(){
   const K=D.known.map(t=>BY[t]).filter(c=>c&&c.level).sort((a,b)=>b.risk-a.risk);

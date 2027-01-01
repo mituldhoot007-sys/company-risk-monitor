@@ -162,7 +162,7 @@ def main() -> None:
             "known": [w["ticker"] for w in well_known()], "short": short, "brands": brands,
             "also": {x: c["t"] for c in universe for x in c.get("also", [])},
             "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}},
-            "backtest": json.loads(bt_path.read_text()), "cols": COLS}
+            "backtest": json.loads(bt_path.read_text()), "quiz": json.loads((sources.ROOT / "data/quiz.json").read_text()), "cols": COLS}
     j = lambda o: json.dumps(o, separators=(",", ":"), allow_nan=False)
     # One company per line, so each day's change stays small in the project history.
     SITE.mkdir(parents=True, exist_ok=True)

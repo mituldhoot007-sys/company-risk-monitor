@@ -121,6 +121,8 @@ def _shares(facts: dict, asof: date) -> tuple[float, date] | None:
     main = c or s
     fresh = lambda r: r and (asof - r["end"]).days < 400
     if fresh(main) and main["val"] > 0:
+        if a and 500 < main["val"] / max(a["val"], 1) < 2000:  # the average was typed in thousands: trust the cover
+            return float(main["val"]), main["filed"]
         # Firms with several share classes may list only one on the cover: use the average count then.
         if fresh(a) and a["val"] > 0 and abs((a["filed"] - main["filed"]).days) < 120 and not 0.6 < main["val"] / a["val"] < 1.8:
             return float(a["val"]), a["filed"]

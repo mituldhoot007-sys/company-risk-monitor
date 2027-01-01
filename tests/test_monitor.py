@@ -124,6 +124,14 @@ def test_bankruptcy_report_is_found():
     assert bankruptcy(r, date(2027, 1, 1)) is None
 
 
+def test_average_share_count_typed_in_thousands_does_not_replace_the_cover_count():
+    from monitor.accounts import _shares
+    row = lambda v: [{"start": "2023-01-01", "end": "2023-03-31", "val": v, "filed": "2023-05-03", "form": "10-Q"}]
+    facts = {"facts": {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": row(128586011)}}},
+                       "us-gaap": {"WeightedAverageNumberOfSharesOutstandingBasic": {"units": {"shares": row(127925)}}}}}
+    assert _shares(facts, date(2023, 6, 1))[0] == 128586011
+
+
 def test_share_count_in_thousands_is_repaired_from_the_reported_value():
     from monitor.build import adds_up
     a = Accounts(date(2024, 1, 1), 2e9, 40, 20, 50, 30, 120, 10, 5, 180049, date(2024, 2, 1))

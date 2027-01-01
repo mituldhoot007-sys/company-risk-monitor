@@ -1,0 +1,622 @@
+[
+ {
+  "date": "2021-12-15",
+  "options": [
+   {
+    "t": "CYH",
+    "name": "COMMUNITY HEALTH SYSTEMS INC",
+    "equity": 1757.0,
+    "owes": 16670.0,
+    "ebit": 1414.0,
+    "interest": 918.0,
+    "cushion": 0.15,
+    "vol": 0.67,
+    "cover": 1.5,
+    "change": 0.63,
+    "score": 1.75,
+    "distance": 1.44
+   },
+   {
+    "t": "AAL",
+    "name": "American Airlines",
+    "equity": 11001.3,
+    "owes": 75874.0,
+    "ebit": -2794.0,
+    "interest": 1708.0,
+    "cushion": 0.19,
+    "vol": 0.41,
+    "cover": -1.6,
+    "change": -0.0,
+    "score": 1.5,
+    "distance": 2.63
+   },
+   {
+    "name": "Revlon",
+    "filed": "2022-06-15",
+    "equity": 624.6,
+    "owes": 4514.5,
+    "ebit": 64.3,
+    "interest": 249.2,
+    "cushion": 0.19,
+    "vol": 0.64,
+    "cover": null,
+    "change": -0.03,
+    "score": 1.3333333333333333,
+    "distance": 1.56
+   },
+   {
+    "t": "CNDT",
+    "name": "CONDUENT Inc",
+    "equity": 1089.5,
+    "owes": 2767.0,
+    "ebit": 38.0,
+    "interest": 52.0,
+    "cushion": 0.37,
+    "vol": 0.45,
+    "cover": 0.7,
+    "change": -0.0,
+    "score": 1.5,
+    "distance": 2.66
+   }
+  ],
+  "checker": 0
+ },
+ {
+  "date": "2022-10-23",
+  "options": [
+   {
+    "name": "Bed Bath & Beyond",
+    "filed": "2023-04-23",
+    "equity": 375.3,
+    "owes": 5244.3,
+    "ebit": -937.0,
+    "interest": 67.6,
+    "cushion": 0.01,
+    "vol": 1.18,
+    "cover": -13.9,
+    "change": -0.67,
+    "score": 1.5,
+    "distance": 0.22
+   },
+   {
+    "t": "RGS",
+    "name": "REGIS CORP",
+    "equity": 45.5,
+    "owes": 800.3,
+    "ebit": -28.9,
+    "interest": 12.9,
+    "cushion": -0.0,
+    "vol": 1.22,
+    "cover": -2.2,
+    "change": -0.65,
+    "score": 2.0,
+    "distance": 0.14
+   },
+   {
+    "t": "AMC",
+    "name": "AMC Entertainment",
+    "equity": 3354.2,
+    "owes": 12145.1,
+    "ebit": -388.6,
+    "interest": 379.1,
+    "cushion": 0.27,
+    "vol": 1.14,
+    "cover": -1.0,
+    "change": -0.82,
+    "score": 2.0,
+    "distance": 0.51
+   },
+   {
+    "t": "HYFM",
+    "name": "HYDROFARM HOLDINGS GROUP, INC.",
+    "equity": 103.7,
+    "owes": 240.0,
+    "ebit": -246.0,
+    "interest": 6.8,
+    "cushion": 0.37,
+    "vol": 0.94,
+    "cover": -36.3,
+    "change": -0.93,
+    "score": 2.0,
+    "distance": 0.98
+   }
+  ],
+  "checker": 1
+ },
+ {
+  "date": "2023-02-05",
+  "options": [
+   {
+    "t": "UP",
+    "name": "Wheels Up Experience Inc.",
+    "equity": 336.6,
+    "owes": 1300.3,
+    "ebit": -150.3,
+    "interest": 14.4,
+    "cushion": 0.17,
+    "vol": 0.83,
+    "cover": -10.5,
+    "change": -0.63,
+    "score": 2.0,
+    "distance": 1.05
+   },
+   {
+    "t": "GT",
+    "name": "GOODYEAR TIRE & RUBBER CO /OH/",
+    "equity": 3241.6,
+    "owes": 18128.0,
+    "ebit": 1125.0,
+    "interest": 438.0,
+    "cushion": 0.17,
+    "vol": 0.59,
+    "cover": 2.6,
+    "change": -0.46,
+    "score": 1.25,
+    "distance": 1.78
+   },
+   {
+    "t": "IHRT",
+    "name": "iHeartMedia, Inc.",
+    "equity": 1259.1,
+    "owes": 7736.9,
+    "ebit": 7.0,
+    "interest": 328.5,
+    "cushion": 0.2,
+    "vol": 0.6,
+    "cover": 0.0,
+    "change": -0.56,
+    "score": 1.5,
+    "distance": 1.76
+   },
+   {
+    "name": "Yellow (trucking)",
+    "filed": "2023-08-06",
+    "equity": 198.9,
+    "owes": 2786.8,
+    "ebit": 213.3,
+    "interest": 155.5,
+    "cushion": 0.04,
+    "vol": 0.97,
+    "cover": 1.4,
+    "change": -0.61,
+    "score": 2.0,
+    "distance": 0.62
+   }
+  ],
+  "checker": 3
+ },
+ {
+  "date": "2023-04-16",
+  "options": [
+   {
+    "t": "FUBO",
+    "name": "FuboTV Inc.",
+    "equity": 255.8,
+    "owes": 874.4,
+    "ebit": -411.9,
+    "interest": 11.7,
+    "cushion": 0.23,
+    "vol": 1.02,
+    "cover": -35.2,
+    "change": -0.78,
+    "score": 2.0,
+    "distance": 0.7
+   },
+   {
+    "name": "Rite Aid",
+    "filed": "2023-10-15",
+    "equity": 138.5,
+    "owes": 8613.5,
+    "ebit": -685.3,
+    "interest": 204.2,
+    "cushion": -0.03,
+    "vol": 0.94,
+    "cover": -3.4,
+    "change": -0.66,
+    "score": 2.0,
+    "distance": 0.63
+   },
+   {
+    "t": "LUMN",
+    "name": "Lumen",
+    "equity": 2273.0,
+    "owes": 35144.0,
+    "ebit": 95.0,
+    "interest": 1332.0,
+    "cushion": 0.06,
+    "vol": 0.56,
+    "cover": 0.1,
+    "change": -0.8,
+    "score": 1.5,
+    "distance": 1.77
+   },
+   {
+    "t": "CAR",
+    "name": "AVIS BUDGET GROUP, INC.",
+    "equity": 7018.7,
+    "owes": 26627.0,
+    "ebit": 3886.0,
+    "interest": 250.0,
+    "cushion": 0.3,
+    "vol": 0.71,
+    "cover": 15.5,
+    "change": -0.33,
+    "score": 1.0,
+    "distance": 1.51
+   }
+  ],
+  "checker": 1
+ },
+ {
+  "date": "2023-10-23",
+  "options": [
+   {
+    "t": "VNCE",
+    "name": "VINCE HOLDING CORP.",
+    "equity": 15.1,
+    "owes": 212.3,
+    "ebit": 15.5,
+    "interest": 13.5,
+    "cushion": 0.05,
+    "vol": 0.46,
+    "cover": 1.1,
+    "change": -0.84,
+    "score": 1.5,
+    "distance": 2.24
+   },
+   {
+    "name": "Express",
+    "filed": "2024-04-22",
+    "equity": 34.3,
+    "owes": 1266.1,
+    "ebit": -178.5,
+    "interest": 28.6,
+    "cushion": -0.02,
+    "vol": 0.75,
+    "cover": -6.2,
+    "change": -0.63,
+    "score": 2.0,
+    "distance": 1.09
+   },
+   {
+    "t": "PLBY",
+    "name": "Playboy, Inc.",
+    "equity": 44.7,
+    "owes": 330.0,
+    "ebit": -510.1,
+    "interest": 20.6,
+    "cushion": 0.14,
+    "vol": 0.81,
+    "cover": -24.8,
+    "change": -0.82,
+    "score": 2.0,
+    "distance": 1.06
+   },
+   {
+    "t": "SPWH",
+    "name": "SPORTSMAN'S WAREHOUSE HOLDINGS, INC.",
+    "equity": 174.2,
+    "owes": 723.6,
+    "ebit": 14.1,
+    "interest": 8.4,
+    "cushion": 0.2,
+    "vol": 0.66,
+    "cover": 1.7,
+    "change": -0.44,
+    "score": 1.0,
+    "distance": 1.54
+   }
+  ],
+  "checker": 2
+ },
+ {
+  "date": "2024-02-05",
+  "options": [
+   {
+    "t": "COOK",
+    "name": "Traeger, Inc.",
+    "equity": 259.2,
+    "owes": 524.9,
+    "ebit": -65.0,
+    "interest": 31.1,
+    "cushion": 0.43,
+    "vol": 0.84,
+    "cover": -2.1,
+    "change": -0.53,
+    "score": 2.0,
+    "distance": 1.3
+   },
+   {
+    "t": "PTON",
+    "name": "Peloton",
+    "equity": 1449.0,
+    "owes": 3068.6,
+    "ebit": -811.2,
+    "interest": 108.8,
+    "cushion": 0.41,
+    "vol": 0.86,
+    "cover": -7.5,
+    "change": -0.75,
+    "score": 2.0,
+    "distance": 1.21
+   },
+   {
+    "t": "UIS",
+    "name": "UNISYS CORP",
+    "equity": 444.6,
+    "owes": 1964.7,
+    "ebit": 82.9,
+    "interest": 30.7,
+    "cushion": 0.22,
+    "vol": 0.81,
+    "cover": 2.7,
+    "change": 0.13,
+    "score": 1.75,
+    "distance": 1.13
+   },
+   {
+    "name": "SunPower",
+    "filed": "2024-08-05",
+    "equity": 601.5,
+    "owes": 1023.8,
+    "ebit": -71.7,
+    "interest": 25.5,
+    "cushion": 0.36,
+    "vol": 0.84,
+    "cover": -2.8,
+    "change": -0.8,
+    "score": 2.0,
+    "distance": 1.21
+   }
+  ],
+  "checker": 1
+ },
+ {
+  "date": "2024-03-11",
+  "options": [
+   {
+    "name": "Big Lots",
+    "filed": "2024-09-09",
+    "equity": 129.1,
+    "owes": 3312.3,
+    "ebit": -371.6,
+    "interest": 41.3,
+    "cushion": 0.0,
+    "vol": 0.93,
+    "cover": -9.0,
+    "change": -0.68,
+    "score": 1.75,
+    "distance": 0.68
+   },
+   {
+    "t": "GCO",
+    "name": "GENESCO INC",
+    "equity": 291.0,
+    "owes": 956.0,
+    "ebit": -0.9,
+    "interest": 7.6,
+    "cushion": 0.27,
+    "vol": 0.74,
+    "cover": -0.1,
+    "change": -0.39,
+    "score": 1.75,
+    "distance": 1.39
+   },
+   {
+    "t": "SABR",
+    "name": "Sabre Corp",
+    "equity": 766.6,
+    "owes": 6048.0,
+    "ebit": 47.1,
+    "interest": 447.9,
+    "cushion": 0.14,
+    "vol": 0.74,
+    "cover": 0.1,
+    "change": -0.55,
+    "score": 2.0,
+    "distance": 1.24
+   },
+   {
+    "t": "JBLU",
+    "name": "JetBlue",
+    "equity": 2388.5,
+    "owes": 10516.0,
+    "ebit": -230.0,
+    "interest": 7.0,
+    "cushion": 0.22,
+    "vol": 0.53,
+    "cover": -32.9,
+    "change": -0.07,
+    "score": 1.5,
+    "distance": 2.11
+   }
+  ],
+  "checker": 2
+ },
+ {
+  "date": "2024-03-19",
+  "options": [
+   {
+    "t": "TCX",
+    "name": "TUCOWS INC /PA/",
+    "equity": 196.3,
+    "owes": 783.8,
+    "ebit": -60.6,
+    "interest": 35.0,
+    "cushion": 0.26,
+    "vol": 0.74,
+    "cover": -1.7,
+    "change": -0.19,
+    "score": 2.0,
+    "distance": 1.37
+   },
+   {
+    "t": "RUN",
+    "name": "Sunrun",
+    "equity": 2281.5,
+    "owes": 13536.2,
+    "ebit": -1978.6,
+    "interest": 653.0,
+    "cushion": 0.18,
+    "vol": 0.96,
+    "cover": -3.0,
+    "change": -0.39,
+    "score": 2.0,
+    "distance": 0.76
+   },
+   {
+    "name": "Tupperware",
+    "filed": "2024-09-17",
+    "equity": 69.9,
+    "owes": 1173.4,
+    "ebit": 23.6,
+    "interest": 40.7,
+    "cushion": -0.33,
+    "vol": 1.81,
+    "cover": 0.6,
+    "change": -0.33,
+    "score": 1.75,
+    "distance": -0.76
+   },
+   {
+    "t": "KSS",
+    "name": "Kohl's",
+    "equity": 2823.2,
+    "owes": 11716.0,
+    "ebit": 116.0,
+    "interest": 340.0,
+    "cushion": 0.23,
+    "vol": 0.56,
+    "cover": 0.3,
+    "change": 0.12,
+    "score": 1.5,
+    "distance": 1.97
+   }
+  ],
+  "checker": 1
+ },
+ {
+  "date": "2019-11-27",
+  "options": [
+   {
+    "t": "GME",
+    "name": "GameStop Corp.",
+    "equity": 574.4,
+    "owes": 2178.2,
+    "ebit": -1179.2,
+    "interest": 50.8,
+    "cushion": 0.24,
+    "vol": 0.71,
+    "cover": -23.2,
+    "change": -0.57,
+    "score": 1.75,
+    "distance": 1.41
+   },
+   {
+    "t": "GOGO",
+    "name": "Gogo Inc.",
+    "equity": 464.2,
+    "owes": 1663.2,
+    "ebit": 18.6,
+    "interest": 130.3,
+    "cushion": 0.31,
+    "vol": 0.64,
+    "cover": 0.1,
+    "change": 0.13,
+    "score": 1.5,
+    "distance": 1.72
+   },
+   {
+    "t": "BBWI",
+    "name": "Bath & Body Works",
+    "equity": 5328.8,
+    "owes": 11547.0,
+    "ebit": 1182.0,
+    "interest": 383.0,
+    "cushion": 0.43,
+    "vol": 0.48,
+    "cover": 3.1,
+    "change": -0.42,
+    "score": 1.0,
+    "distance": 2.63
+   },
+   {
+    "name": "Tuesday Morning",
+    "filed": "2020-05-27",
+    "equity": 75.4,
+    "owes": 600.9,
+    "ebit": -11.6,
+    "interest": 2.5,
+    "cushion": 0.14,
+    "vol": 0.62,
+    "cover": -4.6,
+    "change": -0.38,
+    "score": 1.5,
+    "distance": 1.61
+   }
+  ],
+  "checker": 0
+ },
+ {
+  "date": "2025-06-15",
+  "options": [
+   {
+    "name": "iRobot",
+    "filed": "2025-12-14",
+    "equity": 99.8,
+    "owes": 462.3,
+    "ebit": -160.6,
+    "interest": 21.0,
+    "cushion": 0.1,
+    "vol": 1.2,
+    "cover": -7.6,
+    "change": -0.65,
+    "score": 2.0,
+    "distance": 0.27
+   },
+   {
+    "t": "NDLS",
+    "name": "NOODLES & Co",
+    "equity": 36.8,
+    "owes": 333.4,
+    "ebit": -30.1,
+    "interest": 9.0,
+    "cushion": 0.11,
+    "vol": 0.89,
+    "cover": -3.3,
+    "change": -0.58,
+    "score": 2.0,
+    "distance": 0.85
+   },
+   {
+    "t": "HAIN",
+    "name": "HAIN CELESTIAL GROUP INC",
+    "equity": 146.2,
+    "owes": 1147.3,
+    "ebit": -197.9,
+    "interest": 49.0,
+    "cushion": 0.12,
+    "vol": 0.95,
+    "cover": -4.0,
+    "change": -0.77,
+    "score": 2.0,
+    "distance": 0.72
+   },
+   {
+    "t": "WOOF",
+    "name": "Petco Health & Wellness Company, Inc.",
+    "equity": 685.5,
+    "owes": 4013.8,
+    "ebit": 40.2,
+    "interest": 140.2,
+    "cushion": 0.18,
+    "vol": 0.84,
+    "cover": 0.3,
+    "change": -0.28,
+    "score": 2.0,
+    "distance": 1.02
+   }
+  ],
+  "checker": 0
+ }
+]
