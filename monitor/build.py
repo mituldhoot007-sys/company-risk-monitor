@@ -1,4 +1,4 @@
-"""Daily job: rate every company and write docs/data.json for the page.
+"""Daily job: rate every company and write docs/companies/data.json for the page.
 
 Usage: python -m monitor.build [--backtest]   (the second form also replays past bankruptcies)
 """
@@ -31,7 +31,7 @@ def mood(series: dict) -> dict:
     return {"now": now, "date": days[-1].isoformat(), "avg": round(m, 2), "z": round((now - m) / sd, 2)}
 
 
-DATA = sources.ROOT / "docs/data.json"
+SITE = sources.ROOT / "docs/companies"
 COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "z", "cover", "points", "equity", "vol", "bills",
         "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court"]
 
@@ -123,6 +123,11 @@ def note_changes(rows: list, today: date) -> None:
                 f.write(f"{today},{r[0]},{book.get(r[0], '')},{r[3]}\n")
 
 
+def write_page() -> None:
+    page = (sources.ROOT / "monitor/page.html").read_text()
+    (SITE / "index.html").write_text(page.replace("<!--NAV-->", nav("companies")))
+
+
 def main() -> None:
     today = date.today()
     gov = sources.fred("DGS1")
@@ -151,7 +156,9 @@ def main() -> None:
             "backtest": json.loads(bt_path.read_text()), "cols": COLS}
     j = lambda o: json.dumps(o, separators=(",", ":"), allow_nan=False)
     # One company per line, so each day's change stays small in the project history.
-    DATA.write_text(j(head)[:-1] + ',"unrated":[\n' + ",\n".join(map(j, unrated)) + '\n],"rows":[\n' + ",\n".join(map(j, rows)) + "\n]}\n")
+    SITE.mkdir(parents=True, exist_ok=True)
+    (SITE / "data.json").write_text(j(head)[:-1] + ',"unrated":[\n' + ",\n".join(map(j, unrated)) + '\n],"rows":[\n' + ",\n".join(map(j, rows)) + "\n]}\n")
+    write_page()
     note_changes(rows, today)
     print({l: sum(r[3] == l for r in rows) for l in LEVELS}, f"{len(rows)} rated, {len(unrated)} not rated")
 
