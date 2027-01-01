@@ -1,0 +1,33 @@
+name: UK company accounts
+on:
+  push:
+    branches: [uk-companies]
+    paths: [monitor/uk.py, .github/workflows/uk.yml]
+  schedule:
+    - cron: "15 6 * * 6"   # Saturday mornings, before the main refresh
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: uk-accounts
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - id: read
+        continue-on-error: true
+        run: python -m monitor.uk
+      - name: Save
+        run: |
+          git config user.name "refresh-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "UK accounts"
+          git pull --rebase
+          git push
+      - if: steps.read.outcome == 'failure'
+        run: exit 1

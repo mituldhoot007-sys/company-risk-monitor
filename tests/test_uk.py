@@ -1,0 +1,43 @@
+from datetime import date
+import pytest
+from monitor import uk
+
+Y, END = "2025-01-01T00:00:00/2026-01-01T00:00:00", "2026-01-01T00:00:00"
+
+
+def doc(**changes):
+    rows = {"Assets": (END, 1000e6, "iso4217:GBP", -5), "CurrentAssets": (END, 400e6, "iso4217:GBP", -5),
+            "CurrentLiabilities": (END, 300e6, "iso4217:GBP", -5), "Equity": (END, 450e6, "iso4217:GBP", -5),
+            "Revenue": (Y, 2000e6, "iso4217:GBP", -5), "ProfitLossBeforeTax": (Y, 90e6, "iso4217:GBP", -5),
+            "FinanceCosts": (Y, 10e6, "iso4217:GBP", -5), "ProfitLoss": (Y, 66e6, "iso4217:GBP", -5),
+            "BasicEarningsLossPerShare": (Y, 0.132, "iso4217:GBP/xbrli:shares", 3)} | changes
+    facts = {str(i): {"value": str(v), "decimals": d, "dimensions": {"concept": "ifrs-full:" + t, "entity": "x", "period": p, "unit": u}}
+             for i, (t, (p, v, u, d)) in enumerate(r for r in rows.items() if r[1])}
+    facts["r"] = {"value": "250000000", "decimals": -5, "dimensions": {"concept": "ifrs-full:Equity", "period": END, "unit": "iso4217:GBP",
+                  "ifrs-full:ComponentsOfEquityAxis": "ifrs-full:RetainedEarningsMember"}}
+    facts["old"] = {"value": "9", "decimals": 0, "dimensions": {"concept": "ifrs-full:Assets", "period": "2025-01-01T00:00:00", "unit": "iso4217:GBP"}}
+    return {"facts": facts}
+
+
+def test_reads_the_newest_year_as_published():
+    f = uk.figures(doc())
+    assert (f["end"], f["currency"], f["assets"], f["retained"]) == ("2025-12-31", "GBP", 1000e6, 250e6)
+    a = uk.accounts(f, date(2026, 3, 1))
+    assert a.liabilities == 550e6 and a.ebit == 100e6 and a.interest == 10e6
+    assert a.shares == pytest.approx(500e6)  # 66m profit at 13.2p a share
+
+
+def test_refuses_to_guess_the_share_count():
+    for eps in ((Y, 0.01, "iso4217:GBP/xbrli:shares", 2), (Y, -0.132, "iso4217:GBP/xbrli:shares", 3), None):
+        with pytest.raises(ValueError, match="shares"):
+            uk.accounts(uk.figures(doc(BasicEarningsLossPerShare=eps)), date(2026, 3, 1))
+
+
+def test_no_split_between_near_and_later_bills_means_no_rating():
+    with pytest.raises(ValueError, match="layout"):
+        uk.figures(doc(CurrentLiabilities=None))
+
+
+def test_ignores_half_years_and_segment_figures():
+    d = doc(Revenue=("2025-07-01T00:00:00/2026-01-01T00:00:00", 5.0, "iso4217:GBP", 0))
+    assert "revenue" not in uk.figures(d)
