@@ -31,7 +31,7 @@ jobs:
       - name: Companies
         id: companies
         continue-on-error: true
-        run: python -m pytest -q tests/test_monitor.py && python -m monitor.build
+        run: python -m pytest -q tests/test_monitor.py tests/test_uk.py && python -m monitor.build
         env:
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       - name: Today's share price moves and headlines

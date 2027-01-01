@@ -113,9 +113,12 @@ def share_count(f: dict) -> float | None:
         if f.get(k, 0) > 1e5:
             return f[k]
     eps, profit = f.get("eps"), f.get("owners_profit")
-    if f.get("eps_digits", 2) < 2:
+    if not eps or not profit or eps * profit < 0:
+        return None
+    digits = max(f["eps_digits"], len(f"{eps:.6f}".rstrip("0").partition(".")[2]))  # trust the figure over its rounding label
+    if digits < 2:
         return None  # nobody rounds to 10p a share: this is pence labelled as pounds by mistake
-    if not eps or not profit or eps * profit < 0 or 0.5 * 10 ** -f["eps_digits"] / abs(eps) > 0.03:
+    if 0.5 * 10 ** -digits / abs(eps) > 0.03:
         return None
     n = profit / eps
     return n if 1e5 < n < 1e12 else None

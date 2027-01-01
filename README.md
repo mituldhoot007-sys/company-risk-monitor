@@ -21,6 +21,7 @@ See it at [mituldhoot007-sys.github.io/company-risk-monitor](https://mituldhoot0
 
 `hub/` makes the home page and puts the same menu on every tool. Run the checks with `python -m pytest`.
 
+UK company accounts are re-read every Saturday morning (`.github/workflows/uk.yml`).
 GitHub refreshes the site every weekday evening (`.github/workflows/refresh.yml`) and investment prices every
 Saturday (`.github/workflows/investments.yml`). If one tool's data is down, that page
 keeps its last good version and the others still update.
