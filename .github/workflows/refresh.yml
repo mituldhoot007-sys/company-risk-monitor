@@ -50,7 +50,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add docs data
           git diff --cached --quiet || git commit -m "Daily refresh"
-          git pull --rebase
+          git pull --rebase -X theirs  # if someone pushed meanwhile, keep the files built just now
           git push
       - name: Report any tool that failed
         if: steps.money.outcome == 'failure' || steps.accounts.outcome == 'failure' || steps.companies.outcome == 'failure' || steps.today.outcome == 'failure' || steps.scorecard.outcome == 'failure'

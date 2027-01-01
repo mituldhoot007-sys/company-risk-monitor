@@ -32,6 +32,8 @@ interest cover and the past year's share price change. It gives a chance of bank
 - **Result on the later ones:** it ranks a company about to fail as riskier 92% of the time (90% to 93%), against 88% for
   the old rating and 79% for the Altman score. "Be careful" caught 84% and wrongly flagged 12%. The old rating
   caught 94% and wrongly flagged 30%.
+- **Chances above about 20% are overstated.** In the test, companies given more than 30% averaged 44%, but 23% failed. Lower chances
+  matched well. So the page shows how often each of the three answers came true, not a company's own percentage.
 - **Limits:** the clues and cut-offs were chosen on the older half only, but the old rating's results on all years had been
   seen first. 830 bankruptcies were found, 599 of them by listed companies, and 443 had usable prices and accounts.
 
