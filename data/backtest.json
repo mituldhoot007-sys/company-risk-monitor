@@ -2,96 +2,96 @@
  "horizons": {
   "12 months": {
    "failures": 10,
-   "survivors": 53,
+   "survivors": 116,
    "rates": {
     "monitor": [
-     0.898,
-     0.831,
-     0.951
+     0.895,
+     0.841,
+     0.938
     ],
     "distance": [
-     0.971,
-     0.947,
-     0.989
+     0.946,
+     0.913,
+     0.976
     ],
     "altman": [
-     0.576,
-     0.419,
-     0.719
+     0.649,
+     0.521,
+     0.758
     ],
     "pricefall": [
-     0.824,
-     0.637,
-     0.961
+     0.771,
+     0.584,
+     0.912
     ]
    },
    "caught_high": 8,
    "caught_any": 10,
    "cases": 10,
-   "false_high": 0.286,
-   "false_any": 0.58
+   "false_high": 0.233,
+   "false_any": 0.528
   },
   "6 months": {
    "failures": 10,
-   "survivors": 54,
+   "survivors": 118,
    "rates": {
     "monitor": [
-     0.926,
-     0.898,
-     0.953
+     0.917,
+     0.896,
+     0.938
     ],
     "distance": [
-     0.984,
-     0.969,
-     0.995
+     0.95,
+     0.93,
+     0.971
     ],
     "altman": [
-     0.656,
-     0.497,
-     0.8
+     0.717,
+     0.606,
+     0.813
     ],
     "pricefall": [
-     0.928,
-     0.881,
-     0.963
+     0.875,
+     0.809,
+     0.925
     ]
    },
    "caught_high": 10,
    "caught_any": 10,
    "cases": 10,
-   "false_high": 0.267,
-   "false_any": 0.568
+   "false_high": 0.251,
+   "false_any": 0.523
   },
   "3 months": {
    "failures": 10,
-   "survivors": 54,
+   "survivors": 118,
    "rates": {
     "monitor": [
-     0.923,
-     0.894,
-     0.952
+     0.924,
+     0.903,
+     0.942
     ],
     "distance": [
-     0.978,
-     0.96,
-     0.993
+     0.949,
+     0.926,
+     0.97
     ],
     "altman": [
-     0.661,
-     0.508,
-     0.8
+     0.724,
+     0.623,
+     0.811
     ],
     "pricefall": [
-     0.848,
-     0.663,
-     0.96
+     0.81,
+     0.631,
+     0.931
     ]
    },
    "caught_high": 10,
    "caught_any": 10,
    "cases": 10,
-   "false_high": 0.268,
-   "false_any": 0.587
+   "false_high": 0.243,
+   "false_any": 0.523
   }
  },
  "table": [
@@ -286,5 +286,237 @@
    }
   }
  ],
- "problems": []
+ "problems": [],
+ "quiz": [
+  {
+   "date": "2021-12-15",
+   "failed": {
+    "name": "Revlon",
+    "filed": "2022-06-15",
+    "cushion": 0.19,
+    "vol": 0.64,
+    "cover": null,
+    "z": -0.5,
+    "change": -0.03,
+    "level": "High"
+   },
+   "safe": {
+    "t": "INTC",
+    "name": "Intel",
+    "cushion": 0.79,
+    "vol": 0.26,
+    "cover": 33.3,
+    "z": 3.2,
+    "change": 0.0,
+    "level": "Lower"
+   }
+  },
+  {
+   "date": "2022-10-23",
+   "failed": {
+    "name": "Bed Bath & Beyond",
+    "filed": "2023-04-23",
+    "cushion": 0.01,
+    "vol": 1.18,
+    "cover": -13.9,
+    "z": 3.5,
+    "change": -0.67,
+    "level": "High"
+   },
+   "safe": {
+    "t": "AAPL",
+    "name": "Apple",
+    "cushion": 0.92,
+    "vol": 0.31,
+    "cover": 42.6,
+    "z": 7.4,
+    "change": -0.01,
+    "level": "Lower"
+   }
+  },
+  {
+   "date": "2023-02-05",
+   "failed": {
+    "name": "Yellow (trucking)",
+    "filed": "2023-08-06",
+    "cushion": 0.04,
+    "vol": 0.97,
+    "cover": 1.4,
+    "z": 1.2,
+    "change": -0.61,
+    "level": "High"
+   },
+   "safe": {
+    "t": "COTY",
+    "name": "Coty",
+    "cushion": 0.6,
+    "vol": 0.42,
+    "cover": 1.7,
+    "z": 0.5,
+    "change": 0.21,
+    "level": "Watch"
+   }
+  },
+  {
+   "date": "2023-04-16",
+   "failed": {
+    "name": "Rite Aid",
+    "filed": "2023-10-15",
+    "cushion": -0.03,
+    "vol": 0.94,
+    "cover": -3.4,
+    "z": 1.7,
+    "change": -0.66,
+    "level": "High"
+   },
+   "safe": {
+    "t": "T",
+    "name": "AT&T",
+    "cushion": 0.43,
+    "vol": 0.29,
+    "cover": -0.8,
+    "z": 0.4,
+    "change": 0.02,
+    "level": "Watch"
+   }
+  },
+  {
+   "date": "2023-10-23",
+   "failed": {
+    "name": "Express",
+    "filed": "2024-04-22",
+    "cushion": -0.02,
+    "vol": 0.75,
+    "cover": -6.2,
+    "z": 1.0,
+    "change": -0.63,
+    "level": "High"
+   },
+   "safe": {
+    "t": "CCL",
+    "name": "Carnival",
+    "cushion": 0.3,
+    "vol": 0.57,
+    "cover": 0.2,
+    "z": 0.5,
+    "change": 0.39,
+    "level": "High"
+   }
+  },
+  {
+   "date": "2024-02-05",
+   "failed": {
+    "name": "SunPower",
+    "filed": "2024-08-05",
+    "cushion": 0.36,
+    "vol": 0.84,
+    "cover": -2.8,
+    "z": -0.6,
+    "change": -0.8,
+    "level": "High"
+   },
+   "safe": {
+    "t": "CHTR",
+    "name": "Charter (Spectrum)",
+    "cushion": 0.36,
+    "vol": 0.38,
+    "cover": 2.4,
+    "z": 0.7,
+    "change": -0.25,
+    "level": "Watch"
+   }
+  },
+  {
+   "date": "2024-03-11",
+   "failed": {
+    "name": "Big Lots",
+    "filed": "2024-09-09",
+    "cushion": 0.0,
+    "vol": 0.93,
+    "cover": -9.0,
+    "z": 2.2,
+    "change": -0.68,
+    "level": "High"
+   },
+   "safe": {
+    "t": "DG",
+    "name": "Dollar General",
+    "cushion": 0.69,
+    "vol": 0.38,
+    "cover": 8.6,
+    "z": 2.6,
+    "change": -0.26,
+    "level": "Lower"
+   }
+  },
+  {
+   "date": "2024-03-19",
+   "failed": {
+    "name": "Tupperware",
+    "filed": "2024-09-17",
+    "cushion": -0.33,
+    "vol": 1.81,
+    "cover": 0.6,
+    "z": 2.6,
+    "change": -0.33,
+    "level": "High"
+   },
+   "safe": {
+    "t": "LUMN",
+    "name": "Lumen",
+    "cushion": 0.04,
+    "vol": 0.75,
+    "cover": -8.3,
+    "z": -1.2,
+    "change": -0.32,
+    "level": "High"
+   }
+  },
+  {
+   "date": "2019-11-27",
+   "failed": {
+    "name": "Tuesday Morning",
+    "filed": "2020-05-27",
+    "cushion": 0.14,
+    "vol": 0.62,
+    "cover": -4.6,
+    "z": 1.3,
+    "change": -0.38,
+    "level": "High"
+   },
+   "safe": {
+    "t": "PG",
+    "name": "Procter & Gamble",
+    "cushion": 0.86,
+    "vol": 0.16,
+    "cover": 12.8,
+    "z": 4.6,
+    "change": 0.31,
+    "level": "Lower"
+   }
+  },
+  {
+   "date": "2025-06-15",
+   "failed": {
+    "name": "iRobot",
+    "filed": "2025-12-14",
+    "cushion": 0.1,
+    "vol": 1.2,
+    "cover": -7.6,
+    "z": -1.2,
+    "change": -0.65,
+    "level": "High"
+   },
+   "safe": {
+    "t": "COST",
+    "name": "Costco",
+    "cushion": 0.91,
+    "vol": 0.23,
+    "cover": 64.2,
+    "z": 9.8,
+    "change": 0.16,
+    "level": "Lower"
+   }
+  }
+ ]
 }
