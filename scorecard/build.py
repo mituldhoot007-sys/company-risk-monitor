@@ -188,11 +188,14 @@ def score_ratings(book, s, today):
     for f in read(book.home / "failures.csv"):
         if s["made"] < f["date"] <= s["due"]:
             when.setdefault(f["cik"], f["date"])
+    chances = s["method"] != "1"            # from method 2, score is the chance in percent of a bankruptcy filing within a year
     levels = {}
     for r in rows:
-        n = levels.setdefault(r["level"], [0, 0])
+        n = levels.setdefault(r["level"], [0, 0, 0.0 if chances else None])
         n[0] += 1
         n[1] += r["cik"] in when
+        if chances:
+            n[2] = round(n[2] + float(r["score"]) / 100, 4)
     order = {v: i for i, v in enumerate(("High", "Watch", "Lower"))}
     return dict(made=s["made"], due=s["due"], method=s["method"], done=str(today) > s["due"], levels=sorted(([k, *v] for k, v in levels.items()), key=lambda x: order.get(x[0], 9)),
                 failed=[[r["ticker"], when[r["cik"]], r["level"]] for r in rows if r["cik"] in when])
@@ -259,7 +262,7 @@ def page(book, today):
     said = {}
     for s in book.sets("ratings"):
         for r in read(book.home / s["file"]):
-            said.setdefault(r["cik"], dict(t=r["ticker"], name=names.get(r["cik"], r["ticker"]), r=[], o=[]))["r"].append([s["made"], r["level"], s["method"]])
+            said.setdefault(r["cik"], dict(t=r["ticker"], name=names.get(r["cik"], r["ticker"]), r=[], o=[]))["r"].append([s["made"], r["level"], None if s["method"] == "1" else float(r["score"])])
     for s in book.sets("odds"):
         got, done = outcomes(book, s)
         after = {r["ticker"]: [float(r["change"]), float(r["market"]), r["day"]] for r in got}

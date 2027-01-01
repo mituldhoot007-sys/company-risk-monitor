@@ -55,7 +55,7 @@ def test_bankruptcies_count_even_after_a_company_leaves_the_list(tmp_path):
     sc.failures(book, {"2": "2027-04-02"}.get)                           # the same case, reported again
     s = sc.score_ratings(book, book.sets("ratings")[0], dt.date(2027, 5, 1))
     assert s["failed"] == [["BBB", "2027-03-10", "High"]] and not s["done"]
-    assert s["levels"] == [["High", 1, 1], ["Watch", 1, 0], ["Lower", 1, 0]]
+    assert s["levels"] == [["High", 1, 1, None], ["Watch", 1, 0, None], ["Lower", 1, 0, None]]
     assert sc.score_ratings(book, book.sets("ratings")[0], dt.date(2028, 1, 2))["done"]
 
 
@@ -85,6 +85,13 @@ def test_odds_are_followed_then_frozen_and_lost_companies_stay(tmp_path):
     assert done["done"] and done["fifths"][1]["gain"] == .6 and done["inside"] == 0 and done["miss_beat"] == .25
     week(("2028-02-01", 1), None, ("2028-02-01", 50))
     assert sc.score_odds(book, book.sets("odds")[0]) == done
+
+
+def test_expected_failures_add_up_from_method_two(tmp_path):
+    book = site(tmp_path, method="2")
+    sc.save_ratings(book)
+    s = sc.score_ratings(book, book.sets("ratings")[0], dt.date(2027, 1, 2))
+    assert s["levels"] == [["High", 1, 0, .02], ["Watch", 1, 0, .01], ["Lower", 1, 0, 0.0]]
 
 
 def test_page_data_is_written(tmp_path):
