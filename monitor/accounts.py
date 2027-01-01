@@ -15,6 +15,9 @@ PRETAX = ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItems
           "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"]
 INTEREST = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt",
             "InterestAndDebtExpense", "InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"]
+CASH = ["CashCashEquivalentsAndShortTermInvestments", "CashAndCashEquivalentsAtCarryingValue",
+        "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"]
+SHORT_TERM = ["ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent"]
 EQUITY = ["StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "StockholdersEquity"]
 
 
@@ -31,6 +34,8 @@ class Accounts:
     interest: float | None    # interest bill, last 12 months
     shares: float
     shares_filed: date
+    cash: float | None = None
+    cash_flow: float | None = None  # cash made or burned by day-to-day business, last 12 months
 
 
 def _rows(facts: dict, tag: str, asof: date, space: str = "us-gaap", unit: str = "USD") -> list[dict]:
@@ -146,4 +151,14 @@ def accounts_asof(facts: dict, asof: date) -> Accounts:
         ebit = pretax + (interest or 0) if pretax is not None else None
     return Accounts(end, assets, _at(facts, ["AssetsCurrent"], end, asof), cur_l, total_l,
                     _retained(facts, end, asof),
-                    last_12_months(facts, REVENUE, asof, end), ebit, interest, *sh)
+                    last_12_months(facts, REVENUE, asof, end), ebit, interest, *sh, _cash(facts, end, asof),
+                    last_12_months(facts, ["NetCashProvidedByUsedInOperatingActivities"], asof, end))
+
+
+def _cash(facts: dict, end: date, asof: date) -> float | None:
+    """Cash plus investments that can be sold within a year."""
+    both = _at(facts, CASH[:1], end, asof)
+    if both is not None:
+        return both
+    cash = _at(facts, CASH[1:], end, asof)
+    return None if cash is None else cash + (_at(facts, SHORT_TERM, end, asof) or 0)

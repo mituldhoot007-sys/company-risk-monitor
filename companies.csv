@@ -1,14 +1,14 @@
 ticker,sector,cik,name
-AAPL,Technology,320193,
-MSFT,Technology,789019,
-INTC,Technology,50863,
-DELL,Technology,1571996,
+AAPL,Technology,320193,Apple
+MSFT,Technology,789019,Microsoft
+INTC,Technology,50863,Intel
+DELL,Technology,1571996,Dell
 HPQ,Technology,47217,HP
 XRX,Technology,1770450,Xerox
 T,Telecoms and cable,732717,AT&T
 VZ,Telecoms and cable,732712,Verizon
-CHTR,Telecoms and cable,1091667,
-LUMN,Telecoms and cable,18926,
+CHTR,Telecoms and cable,1091667,Charter (Spectrum)
+LUMN,Telecoms and cable,18926,Lumen
 ECHO,Telecoms and cable,1415404,EchoStar
 DIS,Media and leisure,1744489,Disney
 AMC,Media and leisure,1411579,AMC Entertainment
@@ -16,7 +16,7 @@ CCL,Media and leisure,815097,Carnival
 PTON,Media and leisure,1639825,Peloton
 WMT,Retail,104169,Walmart
 COST,Retail,909832,Costco
-TGT,Retail,27419,
+TGT,Retail,27419,Target
 DG,Retail,29534,Dollar General
 DLTR,Retail,935703,Dollar Tree
 KSS,Retail,885639,Kohl's
@@ -24,20 +24,20 @@ M,Retail,794367,Macy's
 GAP,Retail,39911,Gap
 AEO,Retail,919012,American Eagle
 BBWI,Retail,701985,Bath & Body Works
-W,Retail,1616707,
+W,Retail,1616707,Wayfair
 CVNA,Retail,1690820,Carvana
 CVS,Healthcare,64803,CVS Health
 JNJ,Healthcare,200406,Johnson & Johnson
-PFE,Healthcare,78003,
+PFE,Healthcare,78003,Pfizer
 KO,Household and food,21344,Coca-Cola
 PG,Household and food,80424,Procter & Gamble
 KHC,Household and food,1637459,Kraft Heinz
-NWL,Household and food,814453,
+NWL,Household and food,814453,Newell Brands
 COTY,Household and food,1024305,Coty
-WHR,Household and food,106640,
+WHR,Household and food,106640,Whirlpool
 GM,Cars and trucks,1467858,General Motors
 F,Cars and trucks,37996,Ford
-TSLA,Cars and trucks,1318605,
+TSLA,Cars and trucks,1318605,Tesla
 RIVN,Cars and trucks,1874178,Rivian
 LCID,Cars and trucks,1811210,Lucid
 DAL,Airlines and transport,27904,Delta Air Lines
@@ -47,11 +47,11 @@ JBLU,Airlines and transport,1158463,JetBlue
 ODFL,Airlines and transport,878927,Old Dominion Freight
 ARCB,Airlines and transport,894405,ArcBest
 COP,Energy,1163165,ConocoPhillips
-CVX,Energy,93410,
+CVX,Energy,93410,Chevron
 OXY,Energy,797468,Occidental Petroleum
-RUN,Energy,1469367,
-ENPH,Energy,1463101,
-PLUG,Energy,1093691,
+RUN,Energy,1469367,Sunrun
+ENPH,Energy,1463101,Enphase
+PLUG,Energy,1093691,Plug Power
 BA,Industrial,12927,Boeing
-CAT,Industrial,18230,
-CLF,Industrial,764065,
+CAT,Industrial,18230,Caterpillar
+CLF,Industrial,764065,Cleveland-Cliffs

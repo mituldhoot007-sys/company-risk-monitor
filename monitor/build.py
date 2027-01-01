@@ -1,9 +1,13 @@
-"""Refresh everything and write docs/index.html.   Usage: python -m monitor.build [--backtest]"""
+"""Daily job: rate every company and write docs/data.json for the page.
+
+Usage: python -m monitor.build [--backtest]   (the second form also replays past bankruptcies)
+"""
 from __future__ import annotations
 import csv, json, math, sys
 from datetime import date, datetime, timedelta, timezone
-from . import sources, backtest
-from .score import assess, LEVELS
+from . import backtest, prices, sources
+from .score import LEVELS, rate_company
+from .universe import OUT as UNIVERSE, unpack
 
 GROUPS = {"AAA": "BAMLC0A1CAAA", "AA": "BAMLC0A2CAA", "A": "BAMLC0A3CA", "BBB": "BAMLC0A4CBBB",
           "BB": "BAMLH0A1HYBB", "B": "BAMLH0A2HYB", "CCC": "BAMLH0A3HYC"}
@@ -27,23 +31,96 @@ def mood(series: dict) -> dict:
     return {"now": now, "date": days[-1].isoformat(), "avg": round(m, 2), "z": round((now - m) / sd, 2)}
 
 
-def month_ends(today: date, n: int) -> list[date]:
-    out, d = [], today.replace(day=1)
-    for _ in range(n):
-        d -= timedelta(days=1)
-        out.append(d)
-        d = d.replace(day=1)
-    return out[::-1]
+DATA = sources.ROOT / "docs/data.json"
+COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "z", "cover", "points", "equity", "vol", "bills",
+        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court"]
 
 
-def load(ticker: str, cik: str) -> tuple[dict, dict, dict]:
-    number = int(cik) if cik else sources.find_cik(ticker)
-    info = sources.company_info(number)
-    if ticker not in info["tickers"]:
-        raise ValueError(f"ticker not listed by the SEC for company number {number}")
-    if 6000 <= info["sic"] < 6500:
-        raise ValueError("banks and insurers need a different model")
-    return info, sources.company_facts(number), sources.yahoo_prices(ticker)
+def well_known() -> list[dict]:
+    return list(csv.DictReader((sources.ROOT / "companies.csv").open()))
+
+
+def runway_months(a) -> float | None:
+    """For a business that burns cash: how many months its cash lasts at last year's pace."""
+    if a.cash is None or a.cash_flow is None or a.cash_flow >= 0:
+        return None
+    return a.cash / -a.cash_flow * 12
+
+
+def adds_up(c: dict, a, px: dict) -> bool:
+    """Companies report the value of shares held by outsiders. If our sum is far below it (or wildly
+    above), the share count and the price do not belong together, as with some foreign shares."""
+    if not c.get("float") or not c["float"][1]:
+        return True
+    d, value = date.fromisoformat(c["float"][0]), c["float"][1]
+    near = [k for k in px["closes"] if k <= d]
+    if not near or (d - max(near)).days > 10:
+        return True
+    shares = a.shares * math.prod(f for sd, f in px["splits"] if sd > a.shares_filed)
+    return 0.35 < px["closes"][max(near)] * shares / value < 60
+
+
+def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: date) -> tuple[list, list]:
+    rows, unrated = [], []
+    days = [today - timedelta(days=round(b * 30.44)) for b in range(12, 0, -1)]
+    r = lambda x, n=2: None if x is None else round(x, n)
+    for c in universe:
+        label = {"t": c["t"], "name": c["name"]}
+        why = c["why"]
+        if not why and c["t"] not in px:
+            why = "price"
+        if why:
+            unrated.append({**label, "why": why, "court": c["court"]})
+            continue
+        p = {"closes": px[c["t"]], "splits": [(date.fromisoformat(d), f) for d, f in splits.get(c["t"], ["", []])[1]]}
+        snaps = [(date.fromisoformat(d), unpack(s)) for d, s in c["snaps"]]
+        try:
+            latest = snaps[-1][1]
+            if not adds_up(c, latest, p):
+                raise ValueError("figures")
+            now = rate_company(latest, p, backtest.rate_on(gov, today), today)
+        except (ValueError, ZeroDivisionError) as e:
+            why = "figures" if str(e) == "figures" else "price" if "price" in str(e) else "figures"
+            unrated.append({**label, "why": why, "court": c["court"]})
+            continue
+        hist, levels = [], []
+        for d in days:
+            known = [a for k, a in snaps if k <= d]
+            try:
+                h = rate_company(known[-1], p, backtest.rate_on(gov, d), d)
+                hist.append(r(h["distance"], 1))
+                levels.append(h["level"])
+            except (ValueError, IndexError, ZeroDivisionError):
+                hist.append(None)
+                levels.append(None)
+        trend = "steady"
+        if levels[-3]:
+            step = LEVELS.index(now["level"]) - LEVELS.index(levels[-3])
+            drift = now["distance"] - hist[-3]
+            trend = "worse" if step > 0 or drift < -1 else "better" if step < 0 or drift > 1 else "steady"
+        pt = now["points"]
+        rows.append([c["t"], c["name"], c["industry"], now["level"], r(now["score"]), r(now["distance"]), r(now["cushion"]),
+                     r(now["z"], 1), r(now["coverage"], 1), [pt["market"], pt["accounts"], pt["interest"]],
+                     r(now["equity"] / 1e6, 1), r(now["vol"], 3), r(now["bills"] / 1e6, 1),
+                     r(now["ebit"] and now["ebit"] / 1e6, 1), r(now["interest"] and now["interest"] / 1e6, 1),
+                     r(runway_months(latest), 0), now["accounts_date"].isoformat(), now["price_day"].isoformat(),
+                     trend, hist + [r(now["distance"], 1)], c["court"]])
+    return rows, unrated
+
+
+def note_changes(rows: list, today: date) -> None:
+    """Keep a dated record of every rating change. Later, this is the honest test of the whole idea."""
+    path, book = sources.ROOT / "data/rating_changes.csv", {}
+    if path.exists():
+        for line in path.read_text().splitlines()[1:]:
+            _, t, _, new = line.split(",")
+            book[t] = new
+    else:
+        path.write_text("date,ticker,from,to\n")
+    with path.open("a") as f:
+        for r in rows:
+            if book.get(r[0]) != r[3]:
+                f.write(f"{today},{r[0]},{book.get(r[0], '')},{r[3]}\n")
 
 
 def main() -> None:
@@ -51,62 +128,32 @@ def main() -> None:
     gov = sources.fred("DGS1")
     spreads = {g: sources.fred(s) for g, s in GROUPS.items()}
     junk = sources.fred("BAMLH0A0HYM2")
-    companies, skipped, loaded = [], [], {}
-    for row in csv.DictReader((sources.ROOT / "companies.csv").open()):
-        t = row["ticker"].strip().upper()
-        try:
-            info, facts, px = load(t, (row.get("cik") or "").strip())
-            now = assess(facts, px, backtest.rate_on(gov, today), today)
-        except Exception as e:
-            skipped.append({"ticker": t, "why": str(e)})
-            print("skip", t, e)
-            continue
-        loaded[t] = (facts, px)
-        hist = []
-        for d in month_ends(today, 24):
-            try:
-                h = assess(facts, px, backtest.rate_on(gov, d), d)
-                hist.append([d.isoformat(), round(h["distance"], 2), h["level"]])
-            except Exception:
-                pass
-        hist.append([now["price_day"].isoformat(), round(now["distance"], 2), now["level"]])
-        old = [h for h in hist if h[0] <= (today - timedelta(days=80)).isoformat()]
-        trend = "steady"
-        if old:
-            step = LEVELS.index(now["level"]) - LEVELS.index(old[-1][2])
-            drift = now["distance"] - old[-1][1]
-            trend = "worse" if step > 0 or drift < -1 else "better" if step < 0 or drift > 1 else "steady"
-        g = grade(now["coverage"])
-        r = lambda x, n=3: None if x is None else round(x, n)
-        companies.append({
-            "t": t, "name": info["name"], "short": (row.get("name") or "").strip(), "sector": row["sector"], "level": now["level"], "score": r(now["score"]),
-            "distance": r(now["distance"]), "prob": r(now["prob"], 5), "cushion": r(now["cushion"]), "z": r(now["z"], 2),
-            "cover": r(now["coverage"], 2), "points": now["points"], "equity": r(now["equity"] / 1e9, 4), "vol": r(now["vol"], 4),
-            "bills": r(now["bills"] / 1e9, 4), "rate": r(now["rate"], 5), "ebit": r(now["ebit"] and now["ebit"] / 1e9, 3),
-            "interest": r(now["interest"] and now["interest"] / 1e9, 3), "accounts": now["accounts_date"].isoformat(),
-            "price": now["price_day"].isoformat(), "old": (today - now["accounts_date"]).days > 200,
-            "grade": g, "extra": spreads[g][max(spreads[g])] if g else None, "trend": trend, "history": hist})
-        print(f"{t:5} {now['level']:6} dist {now['distance']:5.2f}  z {now['z'] and round(now['z'],2)}  cover {now['coverage'] and round(now['coverage'],1)}  {trend}")
+    universe = json.loads(UNIVERSE.read_text())
+    wanted = [c["t"] for c in universe if not c["why"]]
+    px = prices.closes(wanted)
+    print(f"prices for {len(px)} of {len(wanted)} companies", flush=True)
+    if len(px) < 0.7 * len(wanted):
+        sys.exit("Too few prices today, keeping the last good page")
+    splits = prices.refresh_splits(wanted, how_many=700)
+    prices.spot_new_splits(px, splits)
+    rows, unrated = rate_all(universe, px, splits, gov, today)
     bt_path = sources.ROOT / "data/backtest.json"
-    if "--backtest" in sys.argv or not bt_path.exists():
-        bt_path.write_text(json.dumps(backtest.run(loaded, gov), indent=1))
+    if "--backtest" in sys.argv:
+        bt_path.write_text(json.dumps(backtest.run([r[0] for r in rows], {c["t"]: c["cik"] for c in universe}, gov), indent=1))
     week = lambda s: [[d.isoformat(), s[d]] for d in sorted(s) if d.weekday() == 4 and d > today - timedelta(days=3 * 365)]
-    data = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"), "companies": companies, "skipped": skipped, "backtest": json.loads(bt_path.read_text()),
-            "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}}}
-    write_page(data)
-    # Keep a dated log. Months from now this is the honest test: calls made before the outcome was known.
-    log = sources.ROOT / "data/daily_log.csv"
-    rows = [l for l in log.read_text().splitlines() if not l.startswith(today.isoformat())] if log.exists() else ["date,ticker,level,distance"]
-    rows += [f"{today},{c['t']},{c['level']},{c['distance']}" for c in companies]
-    log.write_text("\n".join(rows) + "\n")
-    print(f"{len(companies)} companies scored, {len(skipped)} skipped -> docs/index.html")
-
-
-def write_page(data: dict) -> None:
-    page = (sources.ROOT / "monitor/page.html").read_text()
-    blob = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    (sources.ROOT / "docs").mkdir(exist_ok=True)
-    (sources.ROOT / "docs/index.html").write_text(page.replace("__DATA__", blob))
+    short = {w["ticker"]: w["name"] for w in well_known() if w["name"]}
+    brands = [[b["brand"], b["ticker"]] for b in csv.DictReader((sources.ROOT / "brands.csv").open())]
+    head = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"),
+            "rate": backtest.rate_on(gov, today), "extra": {g: s[max(s)] for g, s in spreads.items()},
+            "known": [w["ticker"] for w in well_known()], "short": short, "brands": brands,
+            "also": {x: c["t"] for c in universe for x in c.get("also", [])},
+            "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}},
+            "backtest": json.loads(bt_path.read_text()), "cols": COLS}
+    j = lambda o: json.dumps(o, separators=(",", ":"), allow_nan=False)
+    # One company per line, so each day's change stays small in the project history.
+    DATA.write_text(j(head)[:-1] + ',"unrated":[\n' + ",\n".join(map(j, unrated)) + '\n],"rows":[\n' + ",\n".join(map(j, rows)) + "\n]}\n")
+    note_changes(rows, today)
+    print({l: sum(r[3] == l for r in rows) for l in LEVELS}, f"{len(rows)} rated, {len(unrated)} not rated")
 
 
 if __name__ == "__main__":

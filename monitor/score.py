@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 from datetime import date, timedelta
 from . import models
-from .accounts import accounts_asof
+from .accounts import Accounts, accounts_asof
 
 CUTS = {"market": (1.5, 3.0), "accounts": (1.81, 2.99), "interest": (1.5, 3.0)}  # (bad below, caution below)
 WEIGHTS = {"market": 2, "accounts": 1, "interest": 1}  # the share-price test counts double
@@ -46,7 +46,10 @@ def weekly_vol(closes: dict, asof: date) -> float:
 
 
 def assess(facts: dict, prices: dict, rate: float, asof: date) -> dict:
-    a = accounts_asof(facts, asof)
+    return rate_company(accounts_asof(facts, asof), prices, rate, asof)
+
+
+def rate_company(a: Accounts, prices: dict, rate: float, asof: date) -> dict:
     days = [d for d in prices["closes"] if d <= asof]
     if not days or (asof - max(days)).days > 14:
         raise ValueError("no recent share price")

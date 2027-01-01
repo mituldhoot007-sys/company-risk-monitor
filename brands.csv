@@ -1,0 +1,184 @@
+brand,ticker
+Facebook,META
+Instagram,META
+WhatsApp,META
+Google,GOOGL
+YouTube,GOOGL
+Amazon,AMZN
+Netflix,NFLX
+Spotify,SPOT
+Uber,UBER
+Airbnb,ABNB
+Booking.com,BKNG
+Expedia,EXPE
+Vrbo,EXPE
+Tripadvisor,TRIP
+Nvidia,NVDA
+iPhone,AAPL
+Apple,AAPL
+Xbox,MSFT
+LinkedIn,MSFT
+GitHub,MSFT
+Old Navy,GAP
+Banana Republic,GAP
+TK Maxx,TJX
+TJ Maxx,TJX
+Nike,NKE
+Converse,NKE
+Vans,VFC
+The North Face,VFC
+Timberland,VFC
+Levi's,LEVI
+Ralph Lauren,RL
+Coach,TPR
+Michael Kors,CPRI
+Crocs,CROX
+Under Armour,UAA
+Victoria's Secret,VSCO
+Bath & Body Works,BBWI
+Abercrombie,ANF
+Hollister,ANF
+Urban Outfitters,URBN
+Anthropologie,URBN
+American Eagle,AEO
+Lululemon,LULU
+Ugg,DECK
+Hoka,DECK
+McDonald's,MCD
+Starbucks,SBUX
+KFC,YUM
+Pizza Hut,YUM
+Taco Bell,YUM
+Domino's,DPZ
+Chipotle,CMG
+Wendy's,WEN
+Burger King,QSR
+Krispy Kreme,DNUT
+Papa John's,PZZA
+Coca-Cola,KO
+Pepsi,PEP
+Walkers,PEP
+Heinz,KHC
+Cadbury,MDLZ
+Oreo,MDLZ
+Monster Energy,MNST
+Hershey,HSY
+Beyond Meat,BYND
+Gillette,PG
+Pampers,PG
+Colgate,CL
+Estee Lauder,EL
+MAC Cosmetics,EL
+Elf Cosmetics,ELF
+Max Factor,COTY
+Rimmel,COTY
+Walmart,WMT
+Costco,COST
+Target,TGT
+Best Buy,BBY
+GameStop,GME
+Home Depot,HD
+Lowe's,LOW
+eBay,EBAY
+Etsy,ETSY
+PayPal,PYPL
+Venmo,PYPL
+Wayfair,W
+Chewy,CHWY
+Carvana,CVNA
+Tesla,TSLA
+Ford,F
+Chevrolet,GM
+Cadillac,GM
+Rivian,RIVN
+Lucid,LCID
+Harley-Davidson,HOG
+Boeing,BA
+Delta Air Lines,DAL
+United Airlines,UAL
+American Airlines,AAL
+JetBlue,JBLU
+Southwest Airlines,LUV
+Carnival,CCL
+P&O Cruises,CCL
+Cunard,CCL
+Royal Caribbean,RCL
+Norwegian Cruise Line,NCLH
+Marriott,MAR
+Hilton,HLT
+Hyatt,H
+Disney,DIS
+Marvel,DIS
+ESPN,DIS
+Ticketmaster,LYV
+Live Nation,LYV
+AMC,AMC
+Odeon,AMC
+WeightWatchers,WW
+Peloton,PTON
+GoPro,GOPR
+Sonos,SONO
+Fitbit,GOOGL
+Dell,DELL
+HP,HPQ
+Intel,INTC
+AMD,AMD
+IBM,IBM
+Oracle,ORCL
+Salesforce,CRM
+Slack,CRM
+Adobe,ADBE
+Zoom,ZM
+Dropbox,DBX
+Duolingo,DUOL
+Snapchat,SNAP
+Pinterest,PINS
+Reddit,RDDT
+Roblox,RBLX
+Tinder,MTCH
+Hinge,MTCH
+Bumble,BMBL
+DoorDash,DASH
+Deliveroo,DASH
+Lyft,LYFT
+FedEx,FDX
+UPS,UPS
+AT&T,T
+Verizon,VZ
+T-Mobile US,TMUS
+Hotpoint,WHR
+KitchenAid,WHR
+Whirlpool,WHR
+Crock-Pot,NWL
+Sharpie,NWL
+Yankee Candle,NWL
+Mattel,MAT
+Barbie,MAT
+Hasbro,HAS
+Monopoly,HAS
+Pfizer,PFE
+Moderna,MRNA
+Warner Bros,WBD
+HBO,WBD
+Kleenex,KMB
+Andrex,KMB
+Huggies,KMB
+Exxon,XOM
+Chevron,CVX
+Hertz,HTZ
+Avis,CAR
+Zipcar,CAR
+Coursera,COUR
+Chegg,CHGG
+Udemy,UDMY
+Warby Parker,WRBY
+Allbirds,BIRD
+Stitch Fix,SFIX
+ThredUp,TDUP
+Kohl's,KSS
+Macy's,M
+Bloomingdale's,M
+Dollar Tree,DLTR
+Dollar General,DG
+Petco,WOOF
+Sunrun,RUN

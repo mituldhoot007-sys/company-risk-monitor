@@ -1,47 +1,49 @@
-# Company default risk monitor
+# Is this company safe to deal with?
 
-Which well-known US companies could struggle to pay their bills? This project answers that every
-weekday, in plain English, using only free public data. Open `docs/index.html` in any browser.
+Search a US-listed company or brand and get a plain answer on whether it looks able to pay its bills,
+with practical advice for working there, buying from it or supplying it. Free public data only.
 
-## Run it (about 5 minutes the first time)
+**Live page:** https://mituldhoot007-sys.github.io/company-risk-monitor/
 
-1. Install Python 3.11 or newer.
-2. In this folder run `pip install -r requirements.txt`
-3. Run `python -m monitor.build`
-4. Open `docs/index.html`
+## What it covers
 
-Add `--backtest` to step 3 to re-run the test on past bankruptcies. Run the checks with `python -m pytest`.
+Companies on the main US stock exchanges that file US-style accounts, a few thousand in all. Banks, insurers,
+property companies and shell companies are listed but not rated, because the method does not suit them.
+Private companies and most non-US companies are not covered.
+
+## Run it yourself
+
+1. Install Python 3.11 or newer, then `pip install -r requirements.txt`
+2. `python -m monitor.build` fetches today's prices and re-rates everything (about 20 minutes)
+3. `python -m http.server -d docs`, then open http://localhost:8000
+
+Other commands: `python -m monitor.universe` re-reads every company's accounts (about 30 minutes),
+`python -m monitor.build --backtest` also replays past bankruptcies, `python -m pytest` runs the checks.
 
 ## How it updates itself
 
-GitHub runs `.github/workflows/refresh.yml` every weekday evening, after the US market closes, and saves the new
-page and ratings here. To run it by hand: Actions > "Refresh the monitor" > Run workflow.
+GitHub runs `.github/workflows/refresh.yml` every weekday evening for share prices, and every Saturday for
+accounts. To run it by hand: Actions > "Refresh the monitor" > Run workflow. If Yahoo refuses the request that
+day, the page keeps its last good version.
 
-To give the page a public web address: Settings > Pages > "Deploy from a branch" > branch `main`, folder `/docs`.
-This needs the repository to be public, or a paid plan. Anyone can then see the page.
-
-Optional: to add companies by ticker alone, save your email as a secret called `SEC_CONTACT` under
-Settings > Secrets and variables > Actions. The SEC asks automated tools for a contact address.
-
-GitHub's free runners share addresses, so Yahoo may sometimes refuse them. If a run fails, the site keeps its last good page.
-
-## Add or remove a company
-
-Edit `companies.csv`. You need the ticker, a sector, and the company's SEC number (`cik`), which you can
-find by searching the name on sec.gov. If you set `SEC_CONTACT`, you can leave `cik` empty. `name` is optional.
-Banks and insurers are refused because the method does not suit them.
+Optional: save an email as a secret called `SEC_CONTACT` under Settings > Secrets and variables > Actions.
+The SEC asks automated tools for a contact address.
 
 ## What is in here
 
 | File | Job |
 |---|---|
-| `monitor/sources.py` | Downloads accounts (SEC), prices (Yahoo) and lending costs (FRED) |
+| `monitor/universe.py` | Finds every listed company and boils its filings down to a few figures |
 | `monitor/accounts.py` | Picks out the figures, using only what was public on a given day |
+| `monitor/prices.py` | Share prices and share splits, fetched politely |
 | `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |
-| `monitor/score.py` | Turns three tests into Lower, Watch or High |
-| `monitor/backtest.py` | Replays real bankruptcies |
-| `monitor/build.py`, `monitor/page.html` | Build the page |
-| `data/daily_log.csv` | Every rating, dated, so you can check it later |
+| `monitor/score.py` | Turns three tests into one rating |
+| `monitor/backtest.py` | Replays real bankruptcies and makes the quiz |
+| `monitor/build.py` | Daily job, writes `docs/data.json` |
+| `docs/index.html` | The page |
+| `brands.csv` | Which company owns which brand. Add your own |
+| `companies.csv` | The household names shown on the page |
+| `data/rating_changes.csv` | Every rating change, dated, to check later |
 
 Prices of the failed companies in `data/bankrupt_prices` are a saved copy from Alpha Vantage, because live sites
 drop failed companies. Lending-cost data is © ICE BofA via FRED. Educational use only. Not financial advice.

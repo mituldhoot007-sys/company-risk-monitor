@@ -2,7 +2,11 @@
 from __future__ import annotations
 import math
 from scipy.optimize import brentq
-from scipy.stats import norm
+
+
+def cdf(x: float) -> float:
+    """Chance that a bell-curve number is below x."""
+    return 0.5 * math.erfc(-x / math.sqrt(2))
 
 
 def merton(equity: float, equity_vol: float, debt: float, rate: float, years: float = 1.0) -> dict:
@@ -22,18 +26,18 @@ def merton(equity: float, equity_vol: float, debt: float, rate: float, years: fl
     def value(s: float) -> float:  # business value that explains today's share value, given s
         def gap(v):
             d1 = (math.log(v / debt) + (rate + s * s / 2) * years) / (s * rt)
-            return v * norm.cdf(d1) - disc * norm.cdf(d1 - s * rt) - equity
+            return v * cdf(d1) - disc * cdf(d1 - s * rt) - equity
         return brentq(gap, equity * 0.999, equity + disc + 1e-9 * debt, xtol=debt * 1e-10)
 
     def mismatch(s: float) -> float:
         v = value(s)
         d1 = (math.log(v / debt) + (rate + s * s / 2) * years) / (s * rt)
-        return norm.cdf(d1) * s * v / equity - equity_vol
+        return cdf(d1) * s * v / equity - equity_vol
 
     s = brentq(mismatch, 1e-3, equity_vol * 1.0001, xtol=1e-9)
     v = value(s)
     d2 = (math.log(v / debt) + (rate - s * s / 2) * years) / (s * rt)
-    return {"value": v, "value_vol": s, "distance": d2, "prob": float(norm.cdf(-d2))}
+    return {"value": v, "value_vol": s, "distance": d2, "prob": cdf(-d2)}
 
 
 def altman_z(a, equity: float) -> float | None:

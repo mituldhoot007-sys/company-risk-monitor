@@ -1,7 +1,7 @@
 import math
 from datetime import date, timedelta
 import pytest
-from scipy.stats import norm
+from scipy.stats import norm  # an independent check of our own bell curve
 from monitor.accounts import Accounts, accounts_asof, last_12_months
 from monitor.backtest import rank_rate
 from monitor.build import grade
@@ -87,3 +87,33 @@ def test_share_count_typed_in_thousands():
         "Liabilities": {"units": {"USD": [b(60)]}}},
         "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [b(51664.478)]}}}}}
     assert accounts_asof(facts, date(2024, 6, 1)).shares == pytest.approx(51664478)
+
+
+def test_saved_accounts_survive_a_round_trip():
+    from monitor.universe import pack, unpack
+    a = Accounts(date(2024, 1, 1), 100, None, 20, 50, 30, 120, 10, None, 1e7, date(2024, 2, 1), 5, -12)
+    assert unpack(pack(a)) == a
+
+
+def test_cash_runway():
+    from monitor.build import runway_months
+    a = Accounts(date(2024, 1, 1), 100, 40, 20, 50, 30, 120, 10, 5, 1e7, date(2024, 2, 1), 30, -60)
+    assert runway_months(a) == 6
+    a.cash_flow = 10
+    assert runway_months(a) is None
+
+
+def test_mismatched_share_count_is_refused():
+    from monitor.build import adds_up
+    a = Accounts(date(2024, 1, 1), 100, 40, 20, 50, 30, 120, 10, 5, 1e7, date(2024, 2, 1))
+    px = {"closes": {date(2023, 6, 30): 10.0}, "splits": []}
+    assert adds_up({"float": ["2023-06-30", 9e7]}, a, px)
+    assert not adds_up({"float": ["2023-06-30", 1e9]}, a, px)
+
+
+def test_bankruptcy_report_is_found():
+    from monitor.universe import bankruptcy
+    r = {"filingDate": ["2026-12-01", "2026-11-01"], "form": ["8-K", "10-Q"], "items": ["1.03,9.01", ""]}
+    assert bankruptcy(r, date(2027, 1, 1)) == "2026-12-01"
+    r["items"] = ["5.02", ""]
+    assert bankruptcy(r, date(2027, 1, 1)) is None
