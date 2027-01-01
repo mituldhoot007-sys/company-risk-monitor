@@ -151,7 +151,11 @@ def rate_uk(splits: dict, gov: dict, today: date) -> tuple[list, list]:
     prices.spot_new_splits(closes, splits)
     pounds = sources.fred("IUDSOIA")  # Bank of England overnight rate (SONIA): no free daily one-year UK rate
     fx = uk.exchange_rates({c["currency"] for c in found if c["currency"]} | {"USD", "EUR"})
-    return rate_all(found, uk.in_accounts_currency(found, closes, fx), splits, {cur: gov.get(cur, pounds) for cur in fx}, today)
+    px = uk.in_accounts_currency(found, closes, fx)
+    for c in found:
+        if not c["why"] and c["t"] in px and uk.doubtful(c, px[c["t"]], splits.get(c["t"], ["", []])[1]):
+            c["why"] = "figures"
+    return rate_all(found, px, splits, {cur: gov.get(cur, pounds) for cur in fx}, today)
 
 
 def main() -> None:

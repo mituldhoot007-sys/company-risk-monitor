@@ -71,3 +71,23 @@ def test_an_unusable_new_report_is_not_replaced_by_last_years(tmp_path, monkeypa
     for filed, why in (([good], None), ([good, bad], "layout")):
         uk.OUT.write_text(__import__("json").dumps({"L": filed}))
         assert uk.companies(date(2026, 6, 1))[0]["why"] == why
+
+
+def test_undoes_slips_between_pence_and_pounds():
+    days = [date(2026, 1, d) for d in range(1, 11)]
+    raw = [136, 137, 1.36, 1.37, 138, 60, 61, 0.62, 63, 64]  # two slips and one real crash
+    assert [round(x) for x in uk.same_units(dict(zip(days, raw))).values()] == [136, 137, 136, 137, 138, 60, 61, 62, 63, 64]
+
+
+def test_doubts_share_counts_that_do_not_fit_the_price():
+    a = uk.accounts(uk.figures(doc()), date(2026, 3, 1))  # 500m shares, 66m profit
+    c = {"snaps": [["2026-03-01", uk.pack(a)]], "earned": [66e6, 3]}
+    day = date(2026, 3, 2)
+    assert not uk.doubtful(c, {day: 2.0}, [])
+    assert uk.doubtful(c, {day: 0.02}, [])
+    assert not uk.doubtful(c | {"earned": [-660e6, 3]}, {day: 0.5}, [])  # a real, heavy loss
+    assert uk.doubtful(c, {day: 2.0}, [["2026-06-01", 0.01]])
+
+
+def test_ignores_pence_labelled_as_pounds():
+    assert uk.share_count(uk.figures(doc(BasicEarningsLossPerShare=(Y, 13.2, "iso4217:GBP/xbrli:shares", 1)))) is None

@@ -10,7 +10,8 @@ XBRL International collects those files at filings.xbrl.org and lets anyone use 
 Nothing is estimated. If a company did not label a figure we need, it is listed but not rated.
 """
 from __future__ import annotations
-import csv, json, sys, time
+import csv, json, math, re, sys, time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 import requests
@@ -21,7 +22,7 @@ from .universe import pack
 SITE = "https://filings.xbrl.org"
 OUT = sources.ROOT / "data/uk_filings.json"
 TICKERS = sources.ROOT / "data/uk_tickers.csv"  # which London ticker belongs to which company, checked by hand
-VERSION = 2  # raise this when figures() learns to read more, so that failed filings are tried again
+VERSION = 3  # raise this when figures() learns to read more, so that failed filings are tried again
 LATE = 490  # UK firms publish once a year and have four months to do it, so figures can be 16 months old
 
 # Our name -> the official labels (IFRS) it can appear under, best first.
@@ -50,7 +51,7 @@ def _day(stamp: str) -> date:
 
 def figures(doc: dict) -> dict:
     """Pick our figures out of one filing. Raises ValueError if there is no usable balance sheet."""
-    point, year, retained = {}, {}, {}
+    point, year, retained, columns = {}, {}, {}, {}
     for f in doc.get("facts", {}).values():
         dims = f.get("dimensions", {})
         space, _, tag = dims.get("concept", "").partition(":")
@@ -72,7 +73,10 @@ def figures(doc: dict) -> dict:
                 retained.setdefault(_day(start), []).append(row)
         elif not extra and 345 <= (date.fromisoformat(end[:10]) - date.fromisoformat(start[:10])).days <= 385:
             year.setdefault((tag, _day(end)), []).append(row)
+        elif "PerShare" in tag and len(extra) == 1 and re.search("reported|statutory|total", str(*extra.values()).lower()):
+            columns.setdefault((tag, _day(end)), []).append(row)  # some firms show official and "adjusted" results side by side
     # Some balance sheets show net assets at the bottom and never a total for assets, only its two halves.
+    year = columns | year
     ends = [d for t, d in point if t == "CurrentLiabilities" and (("Assets", d) in point or
             ("CurrentAssets", d) in point and ("NoncurrentAssets", d) in point)]
     if not ends:
@@ -109,6 +113,8 @@ def share_count(f: dict) -> float | None:
         if f.get(k, 0) > 1e5:
             return f[k]
     eps, profit = f.get("eps"), f.get("owners_profit")
+    if f.get("eps_digits", 2) < 2:
+        return None  # nobody rounds to 10p a share: this is pence labelled as pounds by mistake
     if not eps or not profit or eps * profit < 0 or 0.5 * 10 ** -f["eps_digits"] / abs(eps) > 0.03:
         return None
     n = profit / eps
@@ -160,6 +166,7 @@ def companies(today: date) -> list[dict]:
                 c["snaps"] = []  # switched currency: older figures no longer compare
             c["currency"] = f["currency"]
             c["snaps"].append([f["added"], pack(a)])
+            c["earned"] = [f.get("owners_profit") or 0, f.get("eps_digits") or 0]
             newest = a.period_end
         if not c["why"]:
             if problem:  # if the newest report can't be used, last year's is no substitute
@@ -168,6 +175,35 @@ def companies(today: date) -> list[dict]:
                 c["why"], c["snaps"] = "late", []
         out.append(c)
     return out
+
+
+def same_units(closes: dict) -> dict:
+    """Yahoo sometimes slips between pence and pounds for a few days. A jump of about 100 times that is
+    undone later is such a slip, so put every day on the scale used on most recent days."""
+    shift, last, scale = 0, None, {}
+    for d in sorted(closes):
+        if last:
+            jump = math.log10(closes[d] / last)
+            shift += 2 if jump > 1.8 else -2 if jump < -1.8 else 0
+        last, scale[d] = closes[d], shift
+    recent = [scale[d] for d in sorted(scale)[-30:]]
+    usual = Counter(recent).most_common(1)[0][0] if recent else 0
+    return {d: p * 10 ** (usual - scale[d]) for d, p in closes.items()}
+
+
+def doubtful(c: dict, closes: dict, splits: list) -> bool:
+    """Is there a sign that the share count doesn't belong with the price?"""
+    added, row = date.fromisoformat(c["snaps"][-1][0]), c["snaps"][-1][1]
+    if any(date.fromisoformat(d) > date.fromisoformat(row[0]) and f < 0.5 for d, f in splits):
+        return True  # merging shares into fewer ones usually comes with a rescue that creates many new ones
+    near = [d for d in closes if 0 <= (d - added).days <= 30]
+    if not near:
+        return False
+    # A year's profit worth over half the company means profit per share was labelled 100 times too big.
+    # Big losses can be real, so there we also need a figure too rounded to have been worked out in pence.
+    profit, digits = c["earned"]
+    share = abs(profit) / (closes[min(near)] * row[9])
+    return share > 0.5 and (profit > 0 or digits <= 2)
 
 
 def in_accounts_currency(found: list[dict], closes: dict, fx: dict) -> dict:
@@ -180,7 +216,7 @@ def in_accounts_currency(found: list[dict], closes: dict, fx: dict) -> dict:
         if not px or c["currency"] not in fx:
             continue
         unit = 0.01 if c["quote"] == "GBp" else fx[c["quote"]]
-        out[c["t"]] = {d: p * unit / fx[c["currency"]] for d, p in px.items()}
+        out[c["t"]] = {d: p * unit / fx[c["currency"]] for d, p in same_units(px).items()}
     return out
 
 
