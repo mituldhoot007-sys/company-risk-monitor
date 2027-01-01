@@ -55,3 +55,17 @@ def test_packing_round_trip():
     packed = np.round(np.log1p(weekly) * build.SCALE).astype("<i2")
     data = dict(returns=base64.b64encode(packed.values.T.tobytes()).decode(), symbols=["A", "B"], weeks=3)
     np.testing.assert_allclose(build.unpack(data), weekly, atol=3e-4)
+
+
+def test_predictions_are_scored_four_weeks_later(tmp_path):
+    path, symbols = tmp_path / "log.csv", {s for mix in build.MIXES.values() for s in mix}
+    weekly = pd.DataFrame(np.random.default_rng(2).normal(0, .02, (530, len(symbols))), columns=sorted(symbols))
+    friday = pd.Timestamp("2027-01-01")
+    build.record(weekly[:522], friday - pd.Timedelta(days=1), path)
+    assert not path.exists()
+    for week in range(6):
+        build.record(weekly[week : 522 + week], friday + pd.Timedelta(days=7 * week), path)
+    log = pd.read_csv(path)
+    world = log[log.mix == "World fund"].actual
+    expected = np.prod(1 + weekly["VWRP.L"].iloc[522:526]) - 1
+    assert abs(world.iloc[0] - expected) < 1e-3 and world.notna().sum() == 2

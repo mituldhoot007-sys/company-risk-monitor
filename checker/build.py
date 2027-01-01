@@ -164,6 +164,8 @@ MIXES = {"World fund": {"VWRP.L": 1}, "Half shares, half gilts": {"VWRP.L": .5, 
 
 def record(weekly, last, path="data/investments/live_record.csv"):
     """Once a week, write down the prediction for five fixed mixes before the outcome is known."""
+    if last.weekday() != 4:  # Fridays only, so every prediction lines up with a later run
+        return
     path = pathlib.Path(path)
     log = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["date", "mix", "bad_month", "actual"])
     if len(log) and (last - pd.Timestamp(log.date.iloc[-1])).days < 7:

@@ -25,6 +25,6 @@ not independent, so the 95% range for its 5.7% is 3.7% to 7.8%. Only companies s
 missed, one-day spikes, stale prices. Short histories are filled from similar holdings and flagged on the page.
 
 **Limits.** Any holding outside `data/investments/universe.csv` needs a stand-in; add a line to that file to cover it.
-Prices come from Yahoo Finance's unofficial feed, which could change or stop.
+The live page refreshes every Saturday with Friday's closing prices. They come from Yahoo Finance's unofficial feed, which could change or stop.
 
 `data/investments/live_record.csv` stores weekly predictions for five fixed mixes before the outcome is known.
