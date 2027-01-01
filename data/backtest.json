@@ -1,0 +1,290 @@
+{
+ "horizons": {
+  "12 months": {
+   "failures": 10,
+   "survivors": 53,
+   "rates": {
+    "monitor": [
+     0.898,
+     0.831,
+     0.951
+    ],
+    "distance": [
+     0.971,
+     0.947,
+     0.989
+    ],
+    "altman": [
+     0.576,
+     0.419,
+     0.719
+    ],
+    "pricefall": [
+     0.824,
+     0.637,
+     0.961
+    ]
+   },
+   "caught_high": 8,
+   "caught_any": 10,
+   "cases": 10,
+   "false_high": 0.286,
+   "false_any": 0.58
+  },
+  "6 months": {
+   "failures": 10,
+   "survivors": 54,
+   "rates": {
+    "monitor": [
+     0.926,
+     0.898,
+     0.953
+    ],
+    "distance": [
+     0.984,
+     0.969,
+     0.995
+    ],
+    "altman": [
+     0.656,
+     0.497,
+     0.8
+    ],
+    "pricefall": [
+     0.928,
+     0.881,
+     0.963
+    ]
+   },
+   "caught_high": 10,
+   "caught_any": 10,
+   "cases": 10,
+   "false_high": 0.267,
+   "false_any": 0.568
+  },
+  "3 months": {
+   "failures": 10,
+   "survivors": 54,
+   "rates": {
+    "monitor": [
+     0.923,
+     0.894,
+     0.952
+    ],
+    "distance": [
+     0.978,
+     0.96,
+     0.993
+    ],
+    "altman": [
+     0.661,
+     0.508,
+     0.8
+    ],
+    "pricefall": [
+     0.848,
+     0.663,
+     0.96
+    ]
+   },
+   "caught_high": 10,
+   "caught_any": 10,
+   "cases": 10,
+   "false_high": 0.268,
+   "false_any": 0.587
+  }
+ },
+ "table": [
+  {
+   "name": "Revlon",
+   "filed": "2022-06-15",
+   "12 months": {
+    "level": "High",
+    "distance": 0.74,
+    "z": -0.61
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 1.56,
+    "z": -0.48
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 1.64,
+    "z": -0.46
+   }
+  },
+  {
+   "name": "Bed Bath & Beyond",
+   "filed": "2023-04-23",
+   "12 months": {
+    "level": "High",
+    "distance": 1.1,
+    "z": 4.15
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 0.22,
+    "z": 3.55
+   },
+   "3 months": {
+    "level": "High",
+    "distance": -0.51,
+    "z": 3.53
+   }
+  },
+  {
+   "name": "Yellow (trucking)",
+   "filed": "2023-08-06",
+   "12 months": {
+    "level": "High",
+    "distance": 0.79,
+    "z": 1.23
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 0.62,
+    "z": 1.23
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 0.49,
+    "z": 1.14
+   }
+  },
+  {
+   "name": "Rite Aid",
+   "filed": "2023-10-15",
+   "12 months": {
+    "level": "High",
+    "distance": 0.81,
+    "z": 1.73
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 0.63,
+    "z": 1.71
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 0.8,
+    "z": 1.67
+   }
+  },
+  {
+   "name": "Express",
+   "filed": "2024-04-22",
+   "12 months": {
+    "level": "High",
+    "distance": 1.03,
+    "z": 1.56
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 1.09,
+    "z": 1.01
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 1.34,
+    "z": 1.0
+   }
+  },
+  {
+   "name": "SunPower",
+   "filed": "2024-08-05",
+   "12 months": {
+    "level": "High",
+    "distance": 1.91,
+    "z": 0.37
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 1.21,
+    "z": -0.64
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 1.13,
+    "z": -0.75
+   }
+  },
+  {
+   "name": "Big Lots",
+   "filed": "2024-09-09",
+   "12 months": {
+    "level": "High",
+    "distance": 1.29,
+    "z": 2.26
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 0.68,
+    "z": 2.23
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 0.66,
+    "z": 2.3
+   }
+  },
+  {
+   "name": "Tupperware",
+   "filed": "2024-09-17",
+   "12 months": {
+    "level": "Watch",
+    "distance": -0.75,
+    "z": 3.31
+   },
+   "6 months": {
+    "level": "High",
+    "distance": -0.76,
+    "z": 2.64
+   },
+   "3 months": {
+    "level": "High",
+    "distance": -0.73,
+    "z": 2.13
+   }
+  },
+  {
+   "name": "Tuesday Morning",
+   "filed": "2020-05-27",
+   "12 months": {
+    "level": "Watch",
+    "distance": 1.89,
+    "z": 3.07
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 1.61,
+    "z": 1.32
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 1.78,
+    "z": 1.4
+   }
+  },
+  {
+   "name": "iRobot",
+   "filed": "2025-12-14",
+   "12 months": {
+    "level": "High",
+    "distance": 0.79,
+    "z": 0.94
+   },
+   "6 months": {
+    "level": "High",
+    "distance": 0.27,
+    "z": -1.18
+   },
+   "3 months": {
+    "level": "High",
+    "distance": 0.35,
+    "z": -1.15
+   }
+  }
+ ],
+ "problems": []
+}
