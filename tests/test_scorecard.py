@@ -87,11 +87,11 @@ def test_odds_are_followed_then_frozen_and_lost_companies_stay(tmp_path):
     assert sc.score_odds(book, book.sets("odds")[0]) == done
 
 
-def test_expected_failures_add_up_from_method_two(tmp_path):
+def test_expected_failures_come_from_the_methods_own_test(tmp_path):
     book = site(tmp_path, method="2")
     sc.save_ratings(book)
     s = sc.score_ratings(book, book.sets("ratings")[0], dt.date(2027, 1, 2))
-    assert s["levels"] == [["High", 1, 0, .02], ["Lower", 1, 0, 0.0]]
+    assert s["levels"] == [["High", 1, 0, .1], ["Lower", 1, 0, 0.0]]
 
 
 def test_page_data_is_written(tmp_path):

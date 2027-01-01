@@ -13,6 +13,10 @@ LEDGER = ["kind", "made", "method", "due", "rows", "sha256", "file"]
 SETS = {"ratings": ["ticker", "cik", "level", "score", "distance"],
         "odds": ["ticker", "cik", "rank", "beat", "lose", "lo", "hi", "start"]}
 
+# Share of each level expected to file for bankruptcy within a year, by method: what happened to that level in the method's own test
+# (fail_rate in docs/companies/data.json). Written down when the set is saved, so never change a line here. Add one for each new method.
+EXPECTED = {"2": {"High": .0722, "Watch": .006, "Lower": .0012}}
+
 
 def day(s):
     return dt.date.fromisoformat(s)
@@ -189,14 +193,14 @@ def score_ratings(book, s, today):
     for f in read(book.home / "failures.csv"):
         if s["made"] < f["date"] <= s["due"]:
             when.setdefault(f["cik"], f["date"])
-    chances = s["method"] != "1"            # from method 2, score is the chance in percent of a bankruptcy filing within a year
     levels = {}
     for r in rows:
-        n = levels.setdefault(r["level"], [0, 0, 0.0 if chances else None])
+        n = levels.setdefault(r["level"], [0, 0, None])
         n[0] += 1
         n[1] += r["cik"] in when
-        if chances:
-            n[2] = round(n[2] + float(r["score"]) / 100, 4)
+    for k, rate in EXPECTED.get(s["method"], {}).items():
+        if k in levels:
+            levels[k][2] = round(levels[k][0] * rate, 1)
     order = {v: i for i, v in enumerate(("High", "Watch", "Lower"))}
     return dict(made=s["made"], due=s["due"], method=s["method"], done=str(today) > s["due"], levels=sorted(([k, *v] for k, v in levels.items()), key=lambda x: order.get(x[0], 9)),
                 failed=[[r["ticker"], when[r["cik"]], r["level"]] for r in rows if r["cik"] in when])
@@ -263,7 +267,7 @@ def page(book, today):
     said = {}
     for s in book.sets("ratings"):
         for r in read(book.home / s["file"]):
-            said.setdefault(r["cik"], dict(t=r["ticker"], name=names.get(r["cik"], r["ticker"]), r=[], o=[]))["r"].append([s["made"], r["level"], None if s["method"] == "1" else float(r["score"])])
+            said.setdefault(r["cik"], dict(t=r["ticker"], name=names.get(r["cik"], r["ticker"]), r=[], o=[]))["r"].append([s["made"], r["level"], s["method"]])
     for s in book.sets("odds"):
         got, done = outcomes(book, s)
         after = {r["ticker"]: [float(r["change"]), float(r["market"]), r["day"]] for r in got}
