@@ -38,6 +38,10 @@ jobs:
         id: today
         continue-on-error: true
         run: python -m pytest -q tests/test_outlook.py && python -m outlook.today
+      - name: Scorecard of past predictions
+        id: scorecard
+        continue-on-error: true
+        run: python -m pytest -q tests/test_scorecard.py && python -m scorecard.build
       - name: Home page and menu
         run: python -m pytest -q tests/test_hub.py && python -m hub.build
       - name: Save
@@ -49,5 +53,5 @@ jobs:
           git pull --rebase
           git push
       - name: Report any tool that failed
-        if: steps.money.outcome == 'failure' || steps.accounts.outcome == 'failure' || steps.companies.outcome == 'failure' || steps.today.outcome == 'failure'
+        if: steps.money.outcome == 'failure' || steps.accounts.outcome == 'failure' || steps.companies.outcome == 'failure' || steps.today.outcome == 'failure' || steps.scorecard.outcome == 'failure'
         run: exit 1

@@ -15,6 +15,8 @@ TOOLS = [  # folder, menu name, question, explanation, button
      "See the biggest moves of the day, whether it was the market or the company, and the news behind it. Then see what past wars, tariffs and scandals did.", "See today's moves"),
     ("companies", "Companies", "Is this company safe, and worth investing in?",
      "Search any US-listed company or brand. See if it can pay its bills, how its shares have done since listing, and its odds for the next year.", "Look one up"),
+    ("scorecard", "Scorecard", "Were our predictions right?",
+     "Company, share and investment predictions are saved the day they're made, then scored when the result is in. Look up what we said about any company.", "Check our record"),
 ]
 MARK = re.compile(r"<!--NAV-->(?:.*?<!--/NAV-->)?", re.S)
 STYLE = """<style>.hub{--hi:light-dark(#0b0b10,#eef6f1);background:light-dark(#fff,#07130d);color:var(--hi);border-bottom:1px solid light-dark(#cfdcd5,#2a4437);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:0 max(5vw,16px)}
@@ -50,7 +52,7 @@ def build(root=ROOT, today=None):
     cards = "".join(f'<section class="{f}"><div class="in"><div><h2>{q}</h2><p>{text}</p><a class="go" href="./{f}/">{go}</a></div>'
                     f'{PICTURES[f]}</div></section>' for f, _, q, text, go in ready(docs))
     page = (pathlib.Path(__file__).parent / "home.html").read_text()
-    count = {1: "One question", 2: "Two questions", 3: "Three questions", 4: "Four questions"}[len(ready(docs))]
+    count = {1: "One question", 2: "Two questions", 3: "Three questions", 4: "Four questions", 5: "Five questions"}[len(ready(docs))]
     page = page.replace("__COUNT__", count).replace("__CARDS__", cards).replace("__FACTS__", facts)
     (docs / "index.html").write_text(MARK.sub(lambda _: nav(docs), page, count=1))
     if missing:
@@ -67,6 +69,9 @@ PICTURES = {
     "companies": '<svg viewBox="0 0 320 180" aria-hidden="true">' + "".join(
         f'<rect x="{x}" y="{170 - h}" width="{w}" height="{h}" rx="4" opacity="{o}"/>'
         for x, w, h, o in [(6, 66, 96, .35), (84, 60, 150, .35), (156, 72, 62, 1), (240, 70, 122, .35)]) + '<path d="M0 171H320" stroke="currentColor" stroke-width="3"/></svg>',
+    "scorecard": '<svg viewBox="0 0 320 180" aria-hidden="true">' + "".join(
+        f'<rect x="76" y="{y + 6}" width="{w}" height="18" rx="4" opacity=".35"/><path d="{f"M22 {y + 16}l12 12 22-26" if ok else f"M26 {y + 3}l24 24m0-24l-24 24"}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+        for y, w, ok in [(12, 220, 1), (54, 160, 1), (96, 196, 0), (138, 130, 1)]) + '</svg>',
 }
 
 if __name__ == "__main__":

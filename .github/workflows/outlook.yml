@@ -16,10 +16,11 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q tests/test_outlook.py tests/test_hub.py
+      - run: python -m pytest -q tests/test_outlook.py tests/test_hub.py tests/test_scorecard.py
       - run: python -u -m outlook.download
       - run: python -u -W ignore -m outlook.build
       - run: python -m outlook.today --all
+      - run: python -W ignore -m scorecard.build --prices
       - run: python -m hub.build
       - run: |
           git config user.name "refresh-bot"

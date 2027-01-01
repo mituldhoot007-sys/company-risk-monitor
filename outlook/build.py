@@ -1,14 +1,14 @@
 """Weekly job: learn from history and write the outlook for every company.   python -m outlook.build
 
-Run python -m outlook.download first. Writes docs/companies/outlook/<first two letters>.json, lessons.json and data/outlook/*.
+Run python -m outlook.download first. Writes docs/companies/outlook/<first two letters>.json, lessons.json.
 """
-import csv, datetime as dt, json, sys
+import json, sys
 import numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
 from . import news, panel, predict
 from .download import ROOT, everyone, shelf
 
-OUT, KEEP = ROOT / "docs/companies/outlook", ROOT / "data/outlook"
+OUT = ROOT / "docs/companies/outlook"
 REASONS = {  # fact: (words when the company ranks high, words when it ranks low)
     "momentum": ("Shares have been rising more than most over the past year", "Shares have lagged most others over the past year"),
     "half_year": ("The past six months have been stronger than most", "The past six months have been weaker than most"),
@@ -148,20 +148,7 @@ def main(quick=None):
     for letter, book in books.items():
         (OUT / f"{letter}.json").write_text("{\n" + ",\n".join(f"{json.dumps(t)}:{json.dumps(v, separators=(',', ':'), allow_nan=False)}" for t, v in sorted(book.items())) + "\n}\n")
     (OUT / "lessons.json").write_text(json.dumps(lessons, separators=(",", ":"), allow_nan=False))
-    if not quick:
-        record(months[now], [(t, d["view"]) for b in books.values() for t, d in b.items() if "view" in d])
     print("written", sum(len(b) for b in books.values()))
-
-
-def record(month, views):
-    """Once a month, save every prediction before its outcome is known."""
-    path = KEEP / f"predictions/{month:%Y-%m}.csv"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["made", "ticker", "rank", "beat", "lose"])
-            w.writerows([dt.date.today().isoformat(), t, v["rank"], v["beat"], v["lose"]] for t, v in sorted(views))
 
 
 if __name__ == "__main__":

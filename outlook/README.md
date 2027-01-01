@@ -31,7 +31,7 @@ Results are in `docs/companies/outlook/lessons.json` and on the News page, next 
 3. Twelve-month outcomes overlap, so there are far fewer independent tests than forecasts.
 4. Trading costs and tax are left out.
 
-`data/outlook/predictions/` saves each month's odds before the outcome is known. That's the fully fair test, and it takes time.
+The [scorecard](../scorecard/README.md) saves the odds every four weeks before the outcome is known. That's the fully fair test, and it takes time.
 
 ## The news
 

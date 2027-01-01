@@ -7,7 +7,10 @@ See it at [mituldhoot007-sys.github.io/company-risk-monitor](https://mituldhoot0
 |---|---|---|
 | Savings goal | Will I hit my savings goal? | [simulator/](simulator/README.md) |
 | Investments | How much could my investments lose? | [checker/](checker/README.md) |
-| Companies | Could this company run out of money? | [monitor/](monitor/README.md) |
+| News | Why did that share price move? | [outlook/](outlook/README.md) |
+| Companies | Is this company safe? | [monitor/](monitor/README.md) |
+| Companies | Is it worth investing in? | [outlook/](outlook/README.md) |
+| Scorecard | Were our predictions right? | [scorecard/](scorecard/README.md) |
 
 ## Run it
 
