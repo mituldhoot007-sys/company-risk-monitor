@@ -1,0 +1,3 @@
+# Records that only ever grow: when two updates clash, keep the lines from both.
+data/scorecard/*.csv merge=union
+data/rating_changes.csv merge=union
