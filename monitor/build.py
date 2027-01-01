@@ -5,7 +5,7 @@ Usage: python -m monitor.build
 from __future__ import annotations
 import csv, json, math, sys
 from datetime import date, datetime, timedelta, timezone
-from . import prices, sources
+from . import prices, sources, uk
 from .score import CUTS, LEVELS, LIMITS, METHOD, rate_company, weights
 from .universe import OUT as UNIVERSE, unpack
 
@@ -33,7 +33,7 @@ def mood(series: dict) -> dict:
 
 SITE = sources.ROOT / "docs/companies"
 COLS = ["t", "name", "industry", "level", "score", "distance", "cushion", "borrowed", "cover", "points", "equity", "vol", "bills",
-        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court", "cik", "owes", "change"]
+        "ebit", "interest", "runway", "accounts", "price", "trend", "history", "court", "cik", "owes", "change", "currency", "rate", "report"]
 
 
 def well_known() -> list[dict]:
@@ -84,6 +84,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
         if why:
             unrated.append({**label, "why": why, "court": c["court"]})
             continue
+        rates = gov[c.get("currency") or "USD"]
         p = {"closes": px[c["t"]], "splits": [(date.fromisoformat(d), f) for d, f in splits.get(c["t"], ["", []])[1]]}
         snaps = [(date.fromisoformat(d), unpack(s)) for d, s in c["snaps"]]
         try:
@@ -92,7 +93,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
                 raise ValueError("figures")
             for _, a in snaps[:-1]:
                 adds_up(c, a, p)  # repairs the same typing mistake in older filings
-            now = rate_company(latest, p, sources.rate_on(gov, today), today)
+            now = rate_company(latest, p, sources.rate_on(rates, today), today)
         except (ValueError, ZeroDivisionError) as e:
             why = "figures" if str(e) == "figures" else "price" if "price" in str(e) else "figures"
             unrated.append({**label, "why": why, "court": c["court"]})
@@ -101,7 +102,7 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
         for d in days:
             known = [a for k, a in snaps if k <= d]
             try:
-                h = rate_company(known[-1], p, sources.rate_on(gov, d), d)
+                h = rate_company(known[-1], p, sources.rate_on(rates, d), d)
                 hist.append(r(h["distance"], 1))
                 levels.append(h["level"])
             except (ValueError, IndexError, ZeroDivisionError):
@@ -118,7 +119,8 @@ def rate_all(universe: list[dict], px: dict, splits: dict, gov: dict, today: dat
                      r(now["equity"] / 1e6, 1), r(now["vol"], 3), r(now["bills"] / 1e6, 1),
                      r(now["ebit"] and now["ebit"] / 1e6, 1), r(now["interest"] and now["interest"] / 1e6, 1),
                      r(runway_months(latest), 0), now["accounts_date"].isoformat(), now["price_day"].isoformat(),
-                     trend, hist + [r(now["distance"], 1)], c["court"], c["cik"], r(now["liabilities"] / 1e6, 1), r(now["change"], 3)])
+                     trend, hist + [r(now["distance"], 1)], c["court"], c["cik"], r(now["liabilities"] / 1e6, 1), r(now["change"], 3),
+                     *([c["currency"], r(now["rate"], 4), c["report"]] if c.get("currency") else [None] * 3)])
     return rows, unrated
 
 
@@ -137,9 +139,24 @@ def note_changes(rows: list, today: date) -> None:
                 f.write(f"{today},{r[0]},{book.get(r[0], '')},{r[3]}\n")
 
 
+def rate_uk(splits: dict, gov: dict, today: date) -> tuple[list, list]:
+    """Companies listed in London, with the same rating. Money stays in the currency of their own accounts."""
+    found = uk.companies(today)
+    wanted = [c["t"] for c in found if not c["why"]]
+    closes = prices.closes(wanted)
+    print(f"UK prices for {len(closes)} of {len(wanted)} companies", flush=True)
+    if len(closes) < 0.7 * len(wanted):
+        raise RuntimeError("too few prices")
+    splits = splits | prices.refresh_splits(wanted, how_many=max(70, sum(t not in splits for t in wanted)))
+    prices.spot_new_splits(closes, splits)
+    pounds = sources.fred("IUDSOIA")  # Bank of England overnight rate (SONIA): no free daily one-year UK rate
+    fx = uk.exchange_rates({c["currency"] for c in found if c["currency"]} | {"USD", "EUR"})
+    return rate_all(found, uk.in_accounts_currency(found, closes, fx), splits, {cur: gov.get(cur, pounds) for cur in fx}, today)
+
+
 def main() -> None:
     today = date.today()
-    gov = sources.fred("DGS1")
+    gov = {"USD": sources.fred("DGS1")}
     spreads = {g: sources.fred(s) for g, s in GROUPS.items()}
     junk = sources.fred("BAMLH0A0HYM2")
     universe = json.loads(UNIVERSE.read_text())
@@ -151,11 +168,16 @@ def main() -> None:
     splits = prices.refresh_splits(wanted, how_many=700)
     prices.spot_new_splits(px, splits)
     rows, unrated = rate_all(universe, px, splits, gov, today)
+    try:  # a problem with the UK data must never take the US ratings down with it
+        more = rate_uk(splits, gov, today)
+        rows, unrated = rows + more[0], unrated + more[1]
+    except Exception as e:
+        print(f"UK companies skipped today: {type(e).__name__}: {e}")
     week = lambda s: [[d.isoformat(), s[d]] for d in sorted(s) if d.weekday() == 4 and d > today - timedelta(days=3 * 365)]
     short = {w["ticker"]: w["name"] for w in well_known() if w["name"]}
     brands = [[b["brand"], b["ticker"]] for b in csv.DictReader((sources.ROOT / "brands.csv").open())]
     head = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"),
-            "rate": sources.rate_on(gov, today), "extra": {g: s[max(s)] for g, s in spreads.items()},
+            "rate": sources.rate_on(gov["USD"], today), "extra": {g: s[max(s)] for g, s in spreads.items()},
             "known": [w["ticker"] for w in well_known()], "short": short, "brands": brands,
             "also": {x: c["t"] for c in universe for x in c.get("also", [])},
             "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}},
