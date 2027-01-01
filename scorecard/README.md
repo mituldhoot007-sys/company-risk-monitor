@@ -16,6 +16,7 @@ These rules were written on 1 January 2027, before any result was in.
 - **Lost companies:** `values.csv` follows each company's share value with dividends. One that leaves the market keeps its last value,
   so failures aren't dropped. Shares that were bought out are treated as cash from that day.
 - **Bankruptcies:** item 1.03 of form 8-K at the US regulator. Companies that don't file that form, such as many foreign ones, can be missed.
+- **London companies** are left out, because this source can't see their failures and the rating was only tested on US ones.
 - **Standings before the due date** appear after 28 days and are labelled as unfinished.
 
 The set dated 31 December 2026 matches the odds first shown on the site. An earlier copy of that list used a ranking that was replaced before the page went live, so it was removed.

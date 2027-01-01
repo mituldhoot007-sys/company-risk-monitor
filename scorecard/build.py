@@ -91,10 +91,11 @@ def companies(root):
 
 
 def save_ratings(book):
+    """US companies only: failures are found through the US regulator, so a London company's would never show up."""
     d, rows = companies(book.root)
     method = str(d.get("method", "1"))
     if book.due_for_saving("ratings", d["built"], method):
-        book.save("ratings", d["built"], method, [dict(c, ticker=c["t"], cik=key(c)) for c in rows if not c["court"]])
+        book.save("ratings", d["built"], method, [dict(c, ticker=c["t"], cik=key(c)) for c in rows if c["cik"] and not c["court"]])
 
 
 def save_mixes(book):
@@ -106,7 +107,7 @@ def save_mixes(book):
 
 
 def key(c):
-    """The US regulator's company number, or the ticker for companies without one (London listings)."""
+    """The US regulator's company number, or the ticker if there is none."""
     return str(c.get("cik") or c["t"])
 
 

@@ -23,7 +23,7 @@ def test_new_set_every_four_weeks_or_when_the_method_changes(tmp_path):
     for built, method in [("2027-01-01", None), ("2027-01-04", None), ("2027-01-05", "2"), ("2027-01-06", "2"), ("2027-01-29", "1")]:
         sc.save_ratings(site(tmp_path, built, method))
     assert [(s["made"], s["method"]) for s in sc.Book(tmp_path).ledger] == [("2027-01-01", "1"), ("2027-01-05", "2"), ("2027-01-29", "1")]
-    assert "CCC.L,CCC.L,Watch" in (tmp_path / "data/scorecard/ratings/2027-01-01-m1.csv").read_text()
+    assert "CCC.L" not in (tmp_path / "data/scorecard/ratings/2027-01-01-m1.csv").read_text()    # no US company number
 
 
 def test_editing_a_saved_set_stops_the_job(tmp_path):
@@ -55,7 +55,7 @@ def test_bankruptcies_count_even_after_a_company_leaves_the_list(tmp_path):
     sc.failures(book, {"2": "2027-04-02"}.get)                           # the same case, reported again
     s = sc.score_ratings(book, book.sets("ratings")[0], dt.date(2027, 5, 1))
     assert s["failed"] == [["BBB", "2027-03-10", "High"]] and not s["done"]
-    assert s["levels"] == [["High", 1, 1, None], ["Watch", 1, 0, None], ["Lower", 1, 0, None]]
+    assert s["levels"] == [["High", 1, 1, None], ["Lower", 1, 0, None]]
     assert sc.score_ratings(book, book.sets("ratings")[0], dt.date(2028, 1, 2))["done"]
 
 
@@ -91,11 +91,11 @@ def test_expected_failures_add_up_from_method_two(tmp_path):
     book = site(tmp_path, method="2")
     sc.save_ratings(book)
     s = sc.score_ratings(book, book.sets("ratings")[0], dt.date(2027, 1, 2))
-    assert s["levels"] == [["High", 1, 0, .02], ["Watch", 1, 0, .01], ["Lower", 1, 0, 0.0]]
+    assert s["levels"] == [["High", 1, 0, .02], ["Lower", 1, 0, 0.0]]
 
 
 def test_page_data_is_written(tmp_path):
     book = site(tmp_path)
     sc.save_ratings(book)
     sc.page(book, dt.date(2027, 1, 2))
-    assert [c["t"] for c in json.loads((tmp_path / "docs/scorecard/companies.json").read_text())] == ["AAA", "BBB", "CCC.L"]
+    assert [c["t"] for c in json.loads((tmp_path / "docs/scorecard/companies.json").read_text())] == ["AAA", "BBB"]
