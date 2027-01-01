@@ -17,6 +17,11 @@ _s = requests.Session()
 _day = lambda ts: datetime.fromtimestamp(ts, timezone.utc).date()
 
 
+def yahoo_name(ticker: str) -> str:
+    """Yahoo writes BRK.B as BRK-B, but keeps the dot in London tickers such as TSCO.L."""
+    return ticker if ticker.endswith(".L") else ticker.replace(".", "-")
+
+
 class Blocked(Exception):
     """Yahoo has had enough of us for now."""
 
@@ -41,7 +46,7 @@ def _ask(path: str, params: dict, gap: float, patience: int = 4) -> dict | None:
 def closes(tickers: list[str]) -> dict[str, dict[date, float]]:
     """Two years of daily closes for every ticker we can get."""
     out: dict = {}
-    names = {t.replace(".", "-"): t for t in tickers}
+    names = {yahoo_name(t): t for t in tickers}
     asked = list(names)
     for i in range(0, len(asked), 20):
         try:
@@ -72,7 +77,7 @@ def refresh_splits(tickers: list[str], how_many: int, gap: float = 1.0) -> dict:
         if book.get(t, [""])[0] == today:
             break
         try:
-            d = _ask("chart/" + t.replace(".", "-"), {"range": "2y", "interval": "3mo", "events": "split"}, gap)
+            d = _ask("chart/" + yahoo_name(t), {"range": "2y", "interval": "3mo", "events": "split"}, gap)
         except Blocked:
             print(f"Yahoo stopped answering after {n} split checks, will carry on tomorrow")
             break
