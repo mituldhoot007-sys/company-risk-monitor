@@ -14,8 +14,11 @@ SETS = {"ratings": ["ticker", "cik", "level", "score", "distance"],
         "odds": ["ticker", "cik", "rank", "beat", "lose", "lo", "hi", "start"]}
 
 # Share of each level expected to file for bankruptcy within a year, by method: what happened to that level in the method's own test
-# (fail_rate in docs/companies/data.json). Written down when the set is saved, so never change a line here. Add one for each new method.
+# (fail_rate). monitor/learn.py writes it down once, on the day a version starts, and never changes it.
+LEARNING = ROOT / "data/learning/log.json"
 EXPECTED = {"2": {"High": .0722, "Watch": .006, "Lower": .0012}}
+if LEARNING.exists():
+    EXPECTED = {v["version"]: v["fail_rate"] for v in json.loads(LEARNING.read_text())["versions"]} | EXPECTED
 
 
 def day(s):
@@ -195,7 +198,7 @@ def ask_sec(cik):
     from monitor.universe import bankruptcy
     from outlook.download import sec
     j = sec.json(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json")
-    return bankruptcy(j["filings"]["recent"], dt.date.today()) if j else None
+    return bankruptcy(j["filings"]["recent"], dt.date.today(), int(cik)) if j else None
 
 
 def score_ratings(book, s, today):

@@ -1,96 +1,89 @@
 {
- "method": "2",
- "failures": 252,
- "companies": 1780,
- "learned_from": 172,
- "usable": 443,
- "checks": 29763,
+ "until": "2025-11-01",
+ "failures": 246,
+ "companies": 1774,
+ "checks": 29686,
  "ranks": {
   "monitor": [
-   0.919,
-   0.904,
-   0.934
+   0.93,
+   0.916,
+   0.941
   ],
   "old": [
+   0.889,
    0.878,
-   0.863,
-   0.892
+   0.9
   ],
   "distance": [
+   0.91,
    0.898,
-   0.882,
-   0.914
+   0.921
   ],
   "pricefall": [
-   0.843,
-   0.818,
-   0.864
+   0.856,
+   0.833,
+   0.878
   ],
   "altman": [
-   0.793,
-   0.767,
-   0.818
+   0.804,
+   0.78,
+   0.829
   ]
  },
  "gain": [
-  0.031,
-  0.05
+  0.03,
+  0.051
  ],
  "high": {
-  "caught": 0.838,
-  "false": 0.118
+  "caught": 0.835,
+  "false": 0.11
  },
  "flagged": {
-  "caught": 0.918,
-  "false": 0.263
+  "caught": 0.92,
+  "false": 0.244
  },
  "old_high": {
-  "caught": 0.94,
+  "caught": 0.959,
   "false": 0.302
  },
  "small": {
   "new": {
-   "caught": 0.875,
-   "false": 0.261
+   "caught": 0.861,
+   "false": 0.242
   },
   "old": {
-   "caught": 0.968,
+   "caught": 0.974,
    "false": 0.574
   }
  },
  "fail_rate": {
-  "Lower": 0.00122,
-  "Watch": 0.00596,
-  "High": 0.07218
+  "Lower": 0.00113,
+  "Watch": 0.00667,
+  "High": 0.07483
  },
  "share": {
-  "Lower": 0.73,
-  "Watch": 0.144,
-  "High": 0.126
- },
- "old_fail_rate": {
-  "Lower": 0.00035,
-  "Watch": 0.00158,
-  "High": 0.03292
+  "Lower": 0.749,
+  "Watch": 0.133,
+  "High": 0.117
  },
  "leads": {
   "12 months": {
-   "n": 217,
-   "Lower": 0.129,
-   "Watch": 0.157,
-   "High": 0.714
+   "n": 211,
+   "Lower": 0.147,
+   "Watch": 0.133,
+   "High": 0.72
   },
   "6 months": {
-   "n": 212,
-   "Lower": 0.09,
-   "Watch": 0.104,
-   "High": 0.807
+   "n": 206,
+   "Lower": 0.073,
+   "Watch": 0.102,
+   "High": 0.825
   },
   "3 months": {
-   "n": 217,
-   "Lower": 0.055,
-   "Watch": 0.069,
-   "High": 0.876
+   "n": 211,
+   "Lower": 0.033,
+   "Watch": 0.09,
+   "High": 0.877
   }
  },
  "table": [
@@ -98,7 +91,7 @@
    "name": "PG&E",
    "filed": "2019-01-14",
    "12 months": {
-    "level": "Watch"
+    "level": "Lower"
    },
    "6 months": {
     "level": "Watch"

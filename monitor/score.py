@@ -1,8 +1,9 @@
 """Turn four clues into the chance of bankruptcy within a year, then into one plain risk level.
 
-Method 2. The weights are not opinions: they were learned from US bankruptcies before 2019 by
-monitor/study/fit.py, then checked once on later bankruptcies the sums had never seen.
-Method 1, used until January 2027, averaged three tests with hand-picked cut-offs.
+The weights are not opinions: they are learned from US bankruptcies. monitor/learn.py teaches a new
+version as results come in, and replaces this one only if the new one does better on companies neither
+has learned from. data/rating_model.json holds the version in use. Method 1, used until January 2027,
+averaged three tests with hand-picked cut-offs.
 """
 from __future__ import annotations
 import functools, json, math
@@ -10,7 +11,6 @@ from datetime import date, timedelta
 from . import models, sources
 from .accounts import Accounts, accounts_asof
 
-METHOD = "2"
 CLUES = ["distance", "borrowed", "cover", "change"]
 LIMITS = {"distance": (-1, 8), "borrowed": (0, 1), "cover": (-10, 10), "change": (-3, 1)}  # past here, more is no news
 CUTS = (0.005, 0.02)  # chance of bankruptcy within a year: from 0.5% is Watch, from 2% is High

@@ -28,6 +28,13 @@ jobs:
         run: python -m monitor.universe
         env:
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - name: Learn from new bankruptcies (Saturdays and by hand)
+        id: learn
+        if: github.event.schedule != '30 22 * * 1-5'
+        continue-on-error: true
+        run: python -m pytest -q tests/test_learn.py && python -m monitor.learn
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       - name: Companies
         id: companies
         continue-on-error: true
@@ -53,5 +60,5 @@ jobs:
           git pull --rebase -X theirs  # if someone pushed meanwhile, keep the files built just now
           git push
       - name: Report any tool that failed
-        if: steps.money.outcome == 'failure' || steps.accounts.outcome == 'failure' || steps.companies.outcome == 'failure' || steps.today.outcome == 'failure' || steps.scorecard.outcome == 'failure'
+        if: steps.money.outcome == 'failure' || steps.accounts.outcome == 'failure' || steps.learn.outcome == 'failure' || steps.companies.outcome == 'failure' || steps.today.outcome == 'failure' || steps.scorecard.outcome == 'failure'
         run: exit 1

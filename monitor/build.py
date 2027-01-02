@@ -5,8 +5,9 @@ Usage: python -m monitor.build
 from __future__ import annotations
 import csv, json, math, sys
 from datetime import date, datetime, timedelta, timezone
-from . import prices, sources, uk
-from .score import CUTS, LEVELS, LIMITS, METHOD, rate_company, weights
+from . import learn, prices, sources, uk
+from .quiz import checker_pick
+from .score import CUTS, LEVELS, LIMITS, rate_company, weights
 from .universe import OUT as UNIVERSE, unpack
 
 GROUPS = {"AAA": "BAMLC0A1CAAA", "AA": "BAMLC0A2CAA", "A": "BAMLC0A3CA", "BBB": "BAMLC0A4CBBB",
@@ -182,12 +183,15 @@ def main() -> None:
     week = lambda s: [[d.isoformat(), s[d]] for d in sorted(s) if d.weekday() == 4 and d > today - timedelta(days=3 * 365)]
     short = {w["ticker"]: w["name"] for w in well_known() if w["name"]}
     brands = [[b["brand"], b["ticker"]] for b in csv.DictReader((sources.ROOT / "brands.csv").open())]
+    quiz = json.loads((sources.ROOT / "data/quiz.json").read_text())
+    for q in quiz:  # the rating in use plays the quiz too
+        q["checker"] = checker_pick(q["options"])
     head = {"built": today.isoformat(), "checked": datetime.now(timezone.utc).strftime("%H:%M UTC"),
             "rate": sources.rate_on(gov["USD"], today), "extra": {g: s[max(s)] for g, s in spreads.items()},
             "known": [w["ticker"] for w in well_known()], "short": short, "brands": brands,
             "also": {x: c["t"] for c in universe for x in c.get("also", [])},
             "mood": {"junk": {**mood(junk), "line": week(junk)}, "safe": {**mood(spreads["BBB"]), "line": week(spreads["BBB"])}},
-            "method": METHOD, "model": {**weights(), "limits": LIMITS, "cuts": CUTS}, "study": json.loads((sources.ROOT / "data/study.json").read_text()), "quiz": json.loads((sources.ROOT / "data/quiz.json").read_text()), "cols": COLS}
+            "method": weights()["version"], "model": {**weights(), "limits": LIMITS, "cuts": CUTS}, "study": json.loads((sources.ROOT / "data/study.json").read_text()), "quiz": quiz, "learning": json.loads(learn.LOG.read_text()), "cols": COLS}
     j = lambda o: json.dumps(o, separators=(",", ":"), allow_nan=False)
     # One company per line, so each day's change stays small in the project history.
     SITE.mkdir(parents=True, exist_ok=True)

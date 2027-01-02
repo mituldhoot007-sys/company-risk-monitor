@@ -4,7 +4,7 @@ Saves every prediction the site makes on the day it's made, then scores it when 
 
 | Prediction | Saved | Result | Judged on |
 |---|---|---|---|
-| Company ratings | Every 4 weeks | 1 year later | Did "Be careful" companies file for bankruptcy more often than the rest? From method 2, did about as many fail in each group as in the method's own test (`EXPECTED` in `build.py`)? |
+| Company ratings | Every 4 weeks | 1 year later | Did "Be careful" companies file for bankruptcy more often than the rest? From method 2, did about as many fail in each group as in the method's own test (`data/learning/log.json`)? |
 | Share odds | Every 4 weeks | 1 year later | Did higher-ranked shares beat the market more often and lose money less often? Were the chances better than one chance for all? |
 | Investment warnings | Every Friday, 5 example mixes | 4 weeks later | Was the result worse than the warning about 5 times in 100? |
 

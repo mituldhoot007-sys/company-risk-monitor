@@ -1,10 +1,10 @@
-"""Step 3: learn the rating from older bankruptcies, then test it once on newer ones.
+"""Step 3: how good is a rating that keeps learning? Replay history and see.
 
-Usage: python -m monitor.study.fit     (needs only data/study/panel.csv.gz, under a minute)
+Usage: python -m monitor.study.fit     (needs only files in the project, under a minute)
 
-Learn from days up to January 2018, whose outcome was known by January 2019. Test on days from 2019 on.
-The four clues and both cut-offs were chosen on the older half only. Changing them because of the
-newer half would make the test worthless.
+Every January since 2019, teach a rating everything known by that day, then use it on the year that follows
+("walk-forward"). No test ever uses a company-year the rating had learned from. Writes data/study.json.
+The four clues and both cut-offs were chosen on years before 2019 only.
 """
 from __future__ import annotations
 import json
@@ -14,19 +14,33 @@ from .. import score, sources
 from .collect import SAMPLE
 from .panel import LEADS, OUT as PANEL
 
+YEAR = pd.Timedelta(days=365)
+LATE = pd.Timedelta(days=14)  # a year has ended only once its last reports have had time to arrive
+LIVE, FAILURES = sources.ROOT / "data/learning/snapshots", sources.ROOT / "data/learning/failures.csv"
+
 # Several companies were renamed in court or afterwards. These are the names people knew.
 KNOWN_AS = {"EXPAND ENERGY Corp": "Chesapeake Energy", "Old QVC Group, Inc.": "QVC Group", "20230930-DK-Butterfly-1, Inc.": "Bed Bath & Beyond",
             "Mahwah Bergen Retail Group, Inc.": "Ascena (Ann Taylor)", "FORMER BL STORES INC": "Big Lots", "PG&E Corp": "PG&E", "EchoStar CORP": "EchoStar",
             "Optimum Communications, Inc.": "Optimum", "Frontier Communications Parent, Inc.": "Frontier Communications", "DEAN FOODS CO": "Dean Foods",
-            "WINDSTREAM HOLDINGS, INC.": "Windstream", "Yellow Corp": "Yellow (trucking)"}
+            "WINDSTREAM HOLDINGS, INC.": "Windstream", "Yellow Corp": "Yellow (trucking)",
+            "LSC Communications, Inc.": "LSC Communications (printing)"}
 
 
 def load() -> pd.DataFrame:
-    p = pd.read_csv(PANEL, parse_dates=["day", "failed"], keep_default_na=True)
+    """The big download up to November 2026, plus the figures this site has saved every quarter since."""
+    p = pd.read_csv(PANEL, parse_dates=["day", "failed"])
     p["lead"] = p.lead.fillna("")
+    wrong = pd.read_csv(sources.ROOT / "data/misticked.csv")  # healthy companies that reported a "bankruptcy" by mistake
+    p = p[~(p.cik.astype(str) + p.failed.astype(str)).isin(wrong.cik.astype(str) + wrong.filed)]
+    p["w"] = np.where(p.failed.notna(), 1, 1 / SAMPLE)  # we read 40% of the survivors, so each stands for 2.5
+    live = [pd.read_csv(f, parse_dates=["day"]).assign(lead="", w=1.0) for f in sorted(LIVE.glob("*.csv.gz"))]
+    p = pd.concat([p, *live], ignore_index=True) if live else p
+    if FAILURES.exists():
+        later = pd.read_csv(FAILURES).groupby("cik").date.min().to_dict()
+        p["failed"] = p.failed.fillna(pd.to_datetime(p.cik.map(later)))
+    p = p[~(p.failed <= p.day)].reset_index(drop=True)
     days = (p.failed - p.day).dt.days
     p["y"] = days.between(1, 365).astype(int)
-    p["w"] = np.where(p.failed.notna(), 1, 1 / SAMPLE)  # we read 40% of the survivors, so each stands for 2.5
     c = pd.DataFrame([score.clues(*r) for r in p[["distance", "borrowed", "cover", "change"]].astype(object).where(lambda d: d.notna(), None).itertuples(index=False)], index=p.index)
     for k in score.CLUES:
         p["c_" + k] = c[k].astype(float)
@@ -67,13 +81,26 @@ def caught(d: pd.DataFrame, flag) -> dict:
     return {"caught": round(float(flag[~ok].mean()), 3), "false": round(float(np.average(flag[ok], weights=d.w[ok])), 3)}
 
 
+def known(grid: pd.DataFrame, by: pd.Timestamp) -> pd.DataFrame:
+    """Company-days whose following year had ended by `by`, so the answer is known."""
+    return grid[grid.day + YEAR + LATE <= by]
+
+
 def main() -> None:
     p = load()
-    grid = p[p.lead == ""]
-    train, test = grid[grid.day <= "2018-01-01"], grid[(grid.day >= "2019-01-01") & (grid.day <= "2025-12-01")].copy()
-    w = learn(train)
-    (sources.ROOT / "data/rating_model.json").write_text(json.dumps(w, indent=1) + "\n")
-    test["p"] = chances(test, w)
+    grid, today = p[p.lead == ""], pd.Timestamp.today().normalize()
+    done, lead = known(grid, today), p[(p.lead != "") & (p.failed >= "2019-01-01")].copy()
+    parts, lead["p"] = [], np.nan
+    for year in range(2019, today.year + 1):
+        start = pd.Timestamp(year, 1, 1)
+        w = learn(known(grid, start))
+        part = done[done.day.dt.year == year].copy()
+        if len(part):
+            part["p"] = chances(part, w)
+            parts.append(part)
+        then = lead.day.dt.year.clip(lower=2019) == year
+        lead.loc[then, "p"] = chances(lead[then], w)
+    test, lead = pd.concat(parts), lead.dropna(subset=["p"])
     lv = np.searchsorted(score.CUTS, test.p, side="right")
     old = np.where(test.old >= 1.25, 2, np.where(test.old >= 0.5, 1, 0))
     y = test.y.values
@@ -90,8 +117,6 @@ def main() -> None:
     rate = lambda f: round(float(np.average(y[f], weights=test.w[f])), 5)
     part = lambda f: round(float(np.average(f, weights=test.w)), 3)
     small = test.equity < 300
-    lead = p[(p.lead != "") & (p.failed >= "2019-01-01")].copy()
-    lead["p"] = chances(lead, w)
     lead["level"] = lead.p.map(score.level)
     big = lead.groupby("cik").revenue.max().sort_values(ascending=False).index[:12]
     table = []
@@ -99,18 +124,15 @@ def main() -> None:
         r = lead[lead.cik == c]
         table.append({"name": KNOWN_AS.get(r["name"].iloc[0], r["name"].iloc[0]), "filed": r.failed.iloc[0].date().isoformat(),
                       **{k: {"level": v} for k, v in zip(r.lead, r.level)}})
-    usable = grid[grid.y == 1].cik.nunique()
-    out = {"method": score.METHOD, "failures": int(test[y == 1].cik.nunique()), "companies": int(test.cik.nunique()),
-           "learned_from": int(train[train.y == 1].cik.nunique()), "usable": int(usable), "checks": len(test),
+    out = {"until": done.day.max().date().isoformat(), "failures": int(test[y == 1].cik.nunique()), "companies": int(test.cik.nunique()), "checks": len(test),
            "ranks": {k: [round(float(auc(v, y)), 3), *rng95(boots[k])] for k, v in risk.items()}, "gain": rng95(boots["gain"]),
            "high": caught(test, lv == 2), "flagged": caught(test, lv >= 1), "old_high": caught(test, old == 2),
            "small": {"new": caught(test[small], (lv == 2)[small]), "old": caught(test[small], (old == 2)[small])},
            "fail_rate": {n: rate(lv == i) for i, n in enumerate(score.LEVELS)}, "share": {n: part(lv == i) for i, n in enumerate(score.LEVELS)},
-           "old_fail_rate": {n: rate(old == i) for i, n in enumerate(score.LEVELS)},
            "leads": {k: {"n": int((lead.lead == k).sum()), **{n: round(float((lead.level[lead.lead == k] == n).mean()), 3) for n in score.LEVELS}} for k in LEADS.values()},
            "table": table}
     (sources.ROOT / "data/study.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out, indent=1)[:6000], "\n", w)
+    print({k: out[k] for k in ("until", "failures", "companies", "ranks", "high", "old_high", "fail_rate", "share", "small")})
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ cushion" would give the answer away nearly every time.
 from __future__ import annotations
 import csv, json, random
 from datetime import date, timedelta
-from . import sources
+from . import score, sources
 from .accounts import accounts_asof, last_12_months
 from .score import assess
 
@@ -47,8 +47,9 @@ def choose(failed: dict, pool: list[dict], used: set, pick: random.Random) -> li
 
 
 def checker_pick(options: list[dict]) -> int:
-    """Which one our own rating would have called the riskiest."""
-    return max(range(len(options)), key=lambda i: options[i]["score"])
+    """Which one the rating in use would have called the riskiest."""
+    risk = lambda o: score.chance(score.clues(o["distance"], o["owes"] / (o["owes"] + o["equity"]), o["cover"], o["change"]))
+    return max(range(len(options)), key=lambda i: risk(options[i]))
 
 
 def main() -> None:

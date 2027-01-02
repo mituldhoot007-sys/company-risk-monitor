@@ -43,16 +43,40 @@ interest cover and the past year's share price change. It gives a chance of bank
 
 - **Data:** every US-listed company that reported a bankruptcy (8-K item 1.03) since 2010, and a random 40% of those that
   did not, including companies later bought or closed. Banks, insurers and property companies are left out.
-- **Learned on** 172 companies that failed before 2019. **Tested on** 252 that failed later, out of 1,780 companies.
-- **Result on the later ones:** it ranks a company about to fail as riskier 92% of the time (90% to 93%), against 88% for
-  the old rating and 79% for the Altman score. "Be careful" caught 84% and wrongly flagged 12%. The old rating
-  caught 94% and wrongly flagged 30%.
-- **Chances above about 20% are overstated.** In the test, companies given more than 30% averaged 44%, but 23% failed. Lower chances
-  matched well. So the page shows how often each of the three answers came true, not a company's own percentage.
-- **Limits:** the clues and cut-offs were chosen on the older half only, but the old rating's results on all years had been
-  seen first. 830 bankruptcies were found, 599 of them by listed companies, and 443 had usable prices and accounts.
+- **Tested walk-forward:** each January since 2019, a rating is taught only what was known that day, then judges the
+  year ahead. 246 companies failed in those years, out of 1,774.
+- **Result:** it ranks a company about to fail as riskier 93% of the time (92% to 94%), against 89% for the first rating
+  and 80% for the Altman score. "Be careful" caught 84% and wrongly flagged 11%. The first rating caught 96% and wrongly
+  flagged 30%. Current figures are in `data/study.json`.
+- **High chances are overstated.** When version 2 gave companies more than 30%, it averaged 44%, but 23% failed. Lower
+  chances matched well. So the page shows how often each of the three answers came true, not a company's own percentage.
+- **Limits:** the clues and cut-offs were chosen on years before 2019 only, but the first rating's results on all years
+  had been seen first. 830 bankruptcies were found, 599 of them by listed companies, and 443 had usable prices and
+  accounts. Nine of those turned out to be healthy companies that had ticked the wrong box (`data/misticked.csv`), such
+  as Granite Construction, and were taken out after the first test.
 
-`python -m monitor.study.fit` repeats the learning and the test from `data/study/panel.csv.gz` in seconds.
+## How it keeps learning
+
+`monitor/learn.py` runs every Saturday:
+
+1. **Save.** Once a quarter it keeps the four clues for every US company rated, before anyone knows who will fail.
+2. **Watch.** It adds new bankruptcies, and looks up companies that have left the stock exchange.
+3. **Exam.** When another quarter's results are in, a new version is taught everything known two years ago. It and the
+   version in use then judge the two years since, which neither has learned from.
+4. **Switch.** The new one takes over only if its chances came closer to what happened (log loss) in at least 95% of 1,000
+   redraws of the companies, and it ranks companies at least as well. The version number then changes, and the scorecard
+   saves its predictions as a separate set.
+
+Every exam, passed or failed, is in `data/learning/log.json`. Things to know:
+
+- Version 3 replaced version 2 on 2 January 2027. The gain was small: its chances were nearer the truth, but it ranks
+  companies about equally well, and caught 86% against 88% in return for fewer false alarms (12% against 13%).
+  We had already seen version 2's results on some of those years when we set the rules.
+- Exams overlap, because each covers two years and they come every quarter. So over many exams, a lucky win is likelier
+  than the 5% a single one allows.
+- It can only change how much each clue counts. It can't think of new clues, and each result takes a year to arrive.
+
+`python -m monitor.study.fit` repeats the test from `data/study/panel.csv.gz` and the saved quarters in seconds.
 Rebuilding that file from scratch takes about an hour: run `monitor.study.collect`, then `monitor.study.panel`.
 
 ## How it updates itself
@@ -62,7 +86,7 @@ accounts. To run it by hand: Actions > "Refresh the site" > Run workflow. If Yah
 day, the page keeps its last good version.
 
 Optional: save an email as a secret called `SEC_CONTACT` under Settings > Secrets and variables > Actions.
-The SEC asks automated tools for a contact address.
+The SEC asks automated tools for a contact address. With it, new bankruptcy reports are also read to spot ticked-by-mistake ones.
 
 ## What is in here
 
@@ -74,7 +98,8 @@ The SEC asks automated tools for a contact address.
 | `monitor/prices.py` | Share prices and share splits, fetched politely |
 | `monitor/models.py` | The maths: Merton model, Altman Z-score, interest cover |
 | `monitor/score.py` | Turns four clues into a chance, and the chance into one rating |
-| `monitor/study/` | Collects past bankruptcies, learns the rating and tests it |
+| `monitor/study/` | Collects past bankruptcies and tests the rating on them |
+| `monitor/learn.py` | Saves figures, finds new bankruptcies, tests new versions and switches when one wins |
 | `monitor/quiz.py` | Makes the quiz by setting each bankruptcy beside three survivors that looked just as weak (run by hand) |
 | `monitor/build.py` | Daily job, writes `docs/companies/data.json` |
 | `monitor/page.html` | The page |

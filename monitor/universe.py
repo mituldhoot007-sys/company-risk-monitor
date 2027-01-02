@@ -8,7 +8,7 @@ The daily job then only has to fetch share prices. Takes about half an hour, bec
 at most 10 requests a second and we stay well below that.
 """
 from __future__ import annotations
-import json, sys, threading, time
+import csv, html, json, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple
 from datetime import date, timedelta
@@ -18,6 +18,8 @@ from .accounts import Accounts, accounts_asof
 
 EXCHANGES = {"NYSE", "Nasdaq", "CBOE"}
 OUT = sources.ROOT / "data/universe.json"
+MISTICKED = sources.ROOT / "data/misticked.csv"  # "bankruptcy" reports by healthy companies that ticked the wrong box
+TROUBLE = re.compile(r"bankrupt|chapter\s*(7|11|15)\b|voluntary petition|receiver\b|insolven|creditors|liquidat|wind(ing)?[- ]up|administrator", re.I)
 _lock, _next = threading.Lock(), [0.0]
 _local = threading.local()
 
@@ -73,12 +75,43 @@ def unpack(row: list) -> Accounts:
     return Accounts(d(row[0]), *row[1:10], d(row[10]), *row[11:])
 
 
-def bankruptcy(recent: dict, today: date) -> str | None:
-    """Companies must report a court bankruptcy filing under item 1.03 of form 8-K."""
-    cut = (today - timedelta(days=540)).isoformat()
-    hits = [d for d, f, i in zip(recent["filingDate"], recent["form"], recent["items"])
-            if f.startswith("8-K") and "1.03" in (i or "").split(",") and d >= cut]
-    return max(hits) if hits else None
+def about_trouble(page: str) -> bool:
+    """Does a report say anything about going bust, apart from the standard heading?"""
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    return bool(TROUBLE.search(re.sub("bankruptcy or receivership", "", text, flags=re.I)))
+
+
+def misticked(cik: int, report: str, page: str, filed: str) -> bool:
+    """Some healthy companies tick "bankruptcy" by mistake, so read the report itself. New mistakes are added to the list.
+    The SEC only hands out reports to tools that give an email. Without one, we trust the tick."""
+    with _lock:
+        known = {r["report"] for r in csv.DictReader(MISTICKED.open())}
+    if report in known:
+        return True
+    if not page or sources.CONTACT.endswith("contact-not-set"):
+        return False
+    try:
+        r = requests.get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{report.replace('-', '')}/{page}", headers=sources.SEC_HEADERS, timeout=40)
+    except requests.RequestException:
+        return False
+    if r.status_code != 200 or about_trouble(r.text):
+        return False
+    with _lock, MISTICKED.open("a") as f:
+        f.write(f"{cik},{filed},{report}\n")
+    return True
+
+
+def bankruptcies(recent: dict, since: str, cik: int = 0) -> list[str]:
+    """Dates of court cases. Companies must report one under item 1.03 of form 8-K."""
+    blank = [""] * len(recent["form"])
+    rows = zip(recent["filingDate"], recent["form"], recent["items"], recent.get("accessionNumber", blank), recent.get("primaryDocument", blank))
+    return [d for d, f, i, report, page in rows
+            if f.startswith("8-K") and "1.03" in (i or "").split(",") and d >= since and not misticked(cik, report, page if cik else "", d)]
+
+
+def bankruptcy(recent: dict, today: date, cik: int = 0) -> str | None:
+    """The latest court case in the past year and a half."""
+    return max(bankruptcies(recent, (today - timedelta(days=540)).isoformat(), cik), default=None)
 
 
 def read_company(cik: int, today: date) -> dict | None:
@@ -88,7 +121,7 @@ def read_company(cik: int, today: date) -> dict | None:
         return None
     sic = int(info.get("sic") or 0)
     c = {"cik": cik, "t": listed[0], "also": listed[1:], "name": info["name"], "industry": info.get("sicDescription") or "",
-         "why": why_not(sic), "court": bankruptcy(info["filings"]["recent"], today), "snaps": []}
+         "why": why_not(sic), "court": bankruptcy(info["filings"]["recent"], today, cik), "snaps": []}
     if c["why"]:
         return c
     facts = sec_json(f"api/xbrl/companyfacts/CIK{cik:010d}.json")

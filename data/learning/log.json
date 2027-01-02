@@ -1,0 +1,58 @@
+{
+ "exams": [
+  {
+   "date": "2027-01-02",
+   "results_to": "2025-11-01",
+   "tested_from": "2023-11-03",
+   "learned_from": 301,
+   "tested_on": 91,
+   "happened": 0.0099,
+   "against": "2",
+   "new": {
+    "miss": 0.03993,
+    "rank": 0.9318,
+    "chance": 0.0159,
+    "caught": 0.862,
+    "false": 0.12
+   },
+   "now": {
+    "miss": 0.04092,
+    "rank": 0.9314,
+    "chance": 0.0177,
+    "caught": 0.882,
+    "false": 0.131
+   },
+   "sure": 1.0,
+   "passed": true,
+   "version": "3"
+  }
+ ],
+ "versions": [
+  {
+   "version": "2",
+   "since": "2027-01-01",
+   "learned_to": "2019-01-01",
+   "learned_from": 172,
+   "fail_rate": {
+    "Lower": 0.0012,
+    "Watch": 0.006,
+    "High": 0.0722
+   }
+  },
+  {
+   "version": "3",
+   "since": "2027-01-02",
+   "learned_to": "2023-11-03",
+   "learned_from": 301,
+   "fail_rate": {
+    "Lower": 0.00113,
+    "Watch": 0.00667,
+    "High": 0.07483
+   }
+  }
+ ],
+ "checked": "2027-01-02",
+ "next_exam": "2027-02-15",
+ "companies": 4369,
+ "bankruptcies": 485
+}

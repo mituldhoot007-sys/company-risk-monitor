@@ -1,27 +1,30 @@
 {
- "start": -6.96619,
+ "version": "3",
+ "learned_to": "2023-11-03",
+ "failures": 301,
+ "start": -7.02725,
  "weight": {
-  "distance": -0.80858,
-  "borrowed": 1.09155,
-  "cover": -0.50092,
-  "change": -0.43849
+  "distance": -0.82718,
+  "borrowed": 1.21713,
+  "cover": -0.4265,
+  "change": -0.45548
  },
  "typical": {
-  "distance": 4.79372,
-  "borrowed": 0.34083,
-  "cover": 2.08101,
-  "change": -0.07545
+  "distance": 4.52278,
+  "borrowed": 0.33858,
+  "cover": 1.39371,
+  "change": -0.09571
  },
  "spread": {
-  "distance": 2.425,
-  "borrowed": 0.23817,
-  "cover": 6.3983,
-  "change": 0.55386
+  "distance": 2.44086,
+  "borrowed": 0.24377,
+  "cover": 6.56514,
+  "change": 0.60171
  },
  "missing": {
-  "distance": 4.733,
-  "borrowed": 0.2971,
-  "cover": 2.81,
-  "change": 0.01863
+  "distance": 4.339,
+  "borrowed": 0.293,
+  "cover": 2.2,
+  "change": 0.001
  }
 }
