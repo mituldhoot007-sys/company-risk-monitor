@@ -1,7 +1,7 @@
 """No internet needed."""
-import json, subprocess
+import datetime as dt, json, subprocess
 import numpy as np, pandas as pd, pytest
-from outlook import news, panel, predict, today
+from outlook import learn, news, panel, predict, today
 
 CAL = pd.bdate_range("2000-01-03", periods=1600)
 
@@ -47,7 +47,7 @@ def test_forecasts_learn_only_from_finished_years(monkeypatch):
     m = np.repeat(np.arange(72), 500)
     X = np.random.default_rng(0).normal(size=(len(m), 2))
     seen = []
-    monkeypatch.setattr(predict, "learn", lambda a, b, seed=0: seen.append(len(a)))
+    monkeypatch.setattr(predict, "learn", lambda a, b, seed=0, parts=(): seen.append(len(a)))
     monkeypatch.setattr(predict, "score", lambda models, a: a[:, 0])
     predict.walk_forward(X, X[:, 0], m, months)
     # January 2005 is month 24, so only months 0 to 11 have a finished 12-month result before it
@@ -104,3 +104,40 @@ def test_page_script_links():
     assert out[0].endswith("/1045810/000104581026000088/0001045810-26-000088-index.htm")
     assert "A%26B" in out[1] and "11%2F8%2F2026" in out[1]
     assert out[2] == "Mostly about the company: the US market rose 2.3%." and out[3] == "&#60;b&#62;"
+
+
+def said(months, off, seed=0):
+    """Forecasts that miss by `off` more than a perfect forecaster of a 40% chance would."""
+    rng, n = np.random.default_rng(seed), 400
+    m = np.repeat(np.arange(len(months)), n)
+    return pd.DataFrame(dict(m=m, p=.4 + off, q=.4 + off, hit=rng.random(len(m)) < .4, lost=rng.random(len(m)) < .4))
+
+
+def test_a_challenger_needs_a_clear_win():
+    months = pd.date_range("2012-01-31", periods=168, freq="ME")
+    good, bad = said(months, 0), said(months, .15)
+    assert learn.compare(bad, good, months, 5)["passed"] and not learn.compare(good, bad, months, 5)["passed"]
+    assert not learn.compare(good, good, months, 5)["passed"]
+    lately_worse = good.assign(p=np.where(good.m >= 144, .7, good.p))
+    r = learn.compare(bad, lately_worse, months, 5)
+    assert r["gain"] > 0 and r["newest"] < 0 and not r["passed"]
+
+
+def test_every_try_is_logged_and_a_switch_changes_the_version(tmp_path, monkeypatch):
+    months, log = pd.date_range("2012-01-31", periods=168, freq="ME"), tmp_path / "log.json"
+    log.write_text(json.dumps(dict(versions=[dict(method="1", way="first", since="2027-01-01")], tries=[])))
+    off = {"first": .15}
+    monkeypatch.setattr(learn, "replay", lambda way, *a: (None, None, said(months, off.get(way, .2))))
+    run = lambda day: learn.choose((0, 0, 0, 0, months, 0), day, log)
+    way, _, got = run(dt.date(2027, 1, 2))
+    assert way == "first" and got["tries"][0]["winner"] is None and len(got["tries"][0]["challengers"]) == 5
+    learn.save(got, log)
+    off["trees"] = 0
+    assert run(dt.date(2027, 2, 1))[0] == "first"                        # too soon for another try
+    way, _, got = run(dt.date(2027, 4, 3))
+    assert way == "trees" and len(got["tries"]) == 2 and [v["method"] for v in got["versions"]] == ["1", "2"]
+
+
+def test_only_finished_results_are_used():
+    m = np.arange(200)
+    assert m[predict.recent(m, 150, None)].max() == 137 and list(m[predict.recent(m, 150, 1)][[0, -1]]) == [126, 137]

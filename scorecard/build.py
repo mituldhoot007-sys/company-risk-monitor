@@ -163,16 +163,17 @@ def follow(book, prices, market):
 
 
 def save_odds(book):
-    from outlook import METHOD
+    from outlook import method
+    version = method(book.root)
     folder = book.root / "docs/companies/outlook"
     made = json.loads((folder / "lessons.json").read_text())["asof"]
-    if not book.due_for_saving("odds", made, METHOD):
+    if not book.due_for_saving("odds", made, version):
         return
     now, cik = values(book), {c["t"]: key(c) for c in universe(book.root)}
     if now["market"]["day"] != made:
         sys.exit("Prices and odds are from different days, so no odds were saved.")
     views = {t: d["view"] for p in folder.glob("*.json") if p.stem != "lessons" for t, d in json.loads(p.read_text()).items() if "view" in d}
-    book.save("odds", made, METHOD, [dict(v, ticker=t, cik=cik[t], start=now[cik[t]]["value"]) for t, v in sorted(views.items())
+    book.save("odds", made, version, [dict(v, ticker=t, cik=cik[t], start=now[cik[t]]["value"]) for t, v in sorted(views.items())
                                      if now.get(cik.get(t), {}).get("day") == made])
 
 

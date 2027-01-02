@@ -11,7 +11,7 @@ Saves every prediction the site makes on the day it's made, then scores it when 
 These rules were written on 1 January 2027, before any result was in.
 
 - **Method changes:** a new method gets a new saved set straight away, and sets are never mixed. Ratings take their version from `method` in
-  `docs/companies/data.json`. Odds take theirs from `METHOD` in `outlook/__init__.py`.
+  `docs/companies/data.json`. Odds take theirs from `data/outlook/learning.json`.
 - **No edits:** `data/scorecard/ledger.csv` holds a SHA-256 fingerprint of each set. The job stops if a saved set has changed.
 - **Lost companies:** `values.csv` follows each company's share value with dividends. One that leaves the market keeps its last value,
   so failures aren't dropped. Shares that were bought out are treated as cash from that day.

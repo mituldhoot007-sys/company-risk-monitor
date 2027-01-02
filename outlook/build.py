@@ -5,7 +5,7 @@ Run python -m outlook.download first. Writes docs/companies/outlook/<first two l
 import json, sys
 import numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
-from . import news, panel, predict
+from . import learn, news, panel, predict
 from .download import ROOT, everyone, shelf
 
 OUT = ROOT / "docs/companies/outlook"
@@ -82,10 +82,11 @@ def main(quick=None):
     X, y, m, c = predict.stack(facts, usable, beyond)
     total = ahead.values[m, c]
     y, total = np.where(np.isfinite(y), np.clip(y, -1.5, 3), np.nan), np.where(np.isfinite(total), np.clip(total, -1, 3), np.nan)
-    s = predict.walk_forward(X, y, m, months)
     jumpy = predict.ranks(facts["jumpiness"], usable).values[m, c]
     simple = predict.by_month(X[:, panel.FACTS.index("momentum")], m)
-    place, checked = predict.check_odds(s, jumpy, y, total, m, months, 2012)
+    way, (s, place, said), log = learn.choose((X, y, total, m, months, jumpy))
+    use, checked = learn.WAYS[way], predict.check_odds(said)
+    print("way in use:", way, flush=True)
     test = dict(model=predict.report(place, y, total, m, months, 2012), lately=predict.report(place, y, total, m, months, 2018),
                 momentum=predict.report(np.where(np.isfinite(place), simple, np.nan), y, total, m, months, 2012), odds=checked)
     print(json.dumps(test, indent=0), flush=True)
@@ -93,10 +94,11 @@ def main(quick=None):
     now = len(months) - 1
     done = (m + predict.AHEAD <= now) & np.isfinite(y)
     target = pd.Series(y).groupby(m).rank(pct=True).sub(.5).values
-    models = predict.learn(X[done], target[done])
+    fresh = done & predict.recent(m, now + 1, use.get("learn", {}).get("years"))
+    models = predict.learn(X[fresh], target[fresh], parts=use.get("learn", {}).get("parts", ("line", "trees")))
     here = m == now
     live = predict.by_month(predict.score(models, X[here]), np.zeros(here.sum()))
-    chance = predict.odds(s, jumpy, y, total, m, now + 1)(live, jumpy[here])
+    chance = predict.odds(s, jumpy, y, total, m, now + 1, **use.get("odds", {}))(live, jumpy[here])
     final = predict.by_month(chance["beat"], np.zeros(here.sum()))      # the place shown on the page
     weights = Ridge(alpha=10).fit(X[here], final).coef_                # which facts explain today's places
     row_of = {cols[k]: i for i, k in enumerate(c[here])}
@@ -109,7 +111,8 @@ def main(quick=None):
     typical = {k: r4(chance[k].mean()) for k in ("beat", "lose")}
     world, bosses = news.learn_events(adj, abn, market, industry)
     lessons = dict(filings=news.learn_filings(filings, abn, traded), world=world, bosses=bosses, test=test, typical=typical,
-                   labels=news.NAME, asof=str(cal[-1].date()), companies=len(cols), rated=int(here.sum()), filed=len(filings))
+                   labels=news.NAME, asof=str(cal[-1].date()), companies=len(cols), rated=int(here.sum()), filed=len(filings),
+                   learning=dict(log, ways={k: w["words"] for k, w in learn.WAYS.items()}))
     lessons["days"] = {e["date"]: e["title"] for e in news.events() if not e["ticker"]}
     lessons["stories"] = {}
     for e in news.events():
@@ -148,6 +151,8 @@ def main(quick=None):
     for letter, book in books.items():
         (OUT / f"{letter}.json").write_text("{\n" + ",\n".join(f"{json.dumps(t)}:{json.dumps(v, separators=(',', ':'), allow_nan=False)}" for t, v in sorted(book.items())) + "\n}\n")
     (OUT / "lessons.json").write_text(json.dumps(lessons, separators=(",", ":"), allow_nan=False))
+    if not quick:
+        learn.save(log)
     print("written", sum(len(b) for b in books.values()))
 
 

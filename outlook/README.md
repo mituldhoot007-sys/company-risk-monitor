@@ -41,3 +41,15 @@ The [scorecard](../scorecard/README.md) saves the odds every four weeks before t
 - **Market, industry or company?** Compares the move with the S&P 500 and the median of companies in the same industry.
 
 Matching by date shows what happened at the same time. It doesn't prove the cause. Educational use only. Not financial advice.
+
+## How it keeps learning
+
+- **Every week** `build.py` learns again from the newest finished results. The test replays that same routine year by year.
+- **Four times a year** `learn.py` tests five other ways of learning against the one in use. They are listed in `WAYS`, and were written down before any was tried.
+- **A challenger takes over only on a clear win.** Its chances must be closer to what happened since 2012, by more than luck would explain
+  after trying five. They must also be closer in the newest two years. One-year results overlap, so luck is judged on two-year blocks.
+- **Every try is logged** in `data/outlook/learning.json`, including failures. A switch changes the method number, and the scorecard
+  then judges the new version separately.
+
+First round, 2 January 2027: no challenger won. The closest gains were under 0.1% of the average miss, which luck explains.
+The same years are reused each round, so the real proof is the scorecard.

@@ -74,6 +74,8 @@ def test_bankruptcies_count_even_after_a_company_leaves_the_list(tmp_path):
 def test_odds_are_followed_then_frozen_and_lost_companies_stay(tmp_path):
     book, folder = site(tmp_path), tmp_path / "docs/companies/outlook"
     (folder / "lessons.json").write_text(json.dumps(dict(asof="2027-01-01")))
+    (tmp_path / "data/outlook").mkdir(parents=True)
+    (tmp_path / "data/outlook/learning.json").write_text(json.dumps(dict(versions=[dict(method="1")])))
     v = dict(beat=.5, lose=.4, lo=-.3, hi=.5)
     (folder / "AA.json").write_text(json.dumps({"AAA": dict(view=v | dict(rank=.9)), "BBB": dict(view=v | dict(rank=.1)), "CCC.L": {}}))
     a, b, m = [("2027-01-01", 10)], [("2027-01-01", 50)], [("2027-01-01", 100)]

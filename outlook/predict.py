@@ -24,11 +24,13 @@ def stack(facts, usable, outcome):
     return X, outcome.values[m, c], m, c
 
 
-def learn(X, y, seed=0):
+def learn(X, y, seed=0, parts=("line", "trees")):
+    if parts == ("line",):
+        return (Ridge(alpha=1000).fit(X, y),)
     line = Ridge(alpha=1000).fit(X, y)
     trees = HistGradientBoostingRegressor(max_iter=120, learning_rate=.04, max_leaf_nodes=12, min_samples_leaf=800,
                                           l2_regularization=10, random_state=seed).fit(X, y)
-    return line, trees
+    return (line, trees) if "line" in parts else (trees,)
 
 
 def score(models, X):
@@ -41,16 +43,21 @@ def by_month(values, m):
     return (s.groupby(m).rank(pct=True) - .5).values
 
 
-def walk_forward(X, y, m, months):
+def recent(m, cut, years):
+    """Months whose results were known before month `cut`, optionally only the newest `years` of them."""
+    return (m + AHEAD < cut) & (m >= cut - AHEAD - 12 * years if years else True)
+
+
+def walk_forward(X, y, m, months, parts=("line", "trees"), years=None):
     """Out-of-sample score for each row from FIRST_TEST on."""
     target = pd.Series(y).groupby(m).rank(pct=True).sub(.5).values
     out, year = np.full(len(y), np.nan), months.year.values[m]
     for Y in range(FIRST_TEST, months.year.max() + 1):
         start = np.searchsorted(months, pd.Timestamp(Y, 1, 1))
-        train = (m + AHEAD < start) & np.isfinite(y)
+        train = recent(m, start, years) & np.isfinite(y)
         test = year == Y
         if train.sum() > 5000 and test.any():
-            out[test] = score(learn(X[train], target[train]), X[test])
+            out[test] = score(learn(X[train], target[train], parts=parts), X[test])
     return by_month(np.where(np.isnan(out), np.nan, out), m)
 
 
@@ -72,9 +79,11 @@ def report(s, y, total, m, months, since):
                 fifths=[{k: round(float(v), 3) for k, v in r.items()} for r in fifths.to_dict("records")])
 
 
-def odds(s, jumpy, y, total, m, cut):
-    """Turn scores into chances, using only past forecasts whose outcome is known (before month `cut`)."""
-    ok = np.isfinite(s) & np.isfinite(y) & (m + AHEAD < cut)
+def odds(s, jumpy, y, total, m, cut, years=None, caution=0):
+    """Turn scores into chances, using only past forecasts whose outcome is known (before month `cut`).
+
+    `caution` pulls every chance that far towards the average: 0 leaves it alone, 1 gives every share the same."""
+    ok = np.isfinite(s) & np.isfinite(y) & recent(m, cut, years)
     Z = lambda a, b: np.column_stack([a, b, a * b, b ** 2])
     w = 1 / pd.Series(m[ok]).map(pd.Series(m[ok]).value_counts()).values      # every month counts the same
     fit = lambda label: LogisticRegression(C=10, max_iter=500).fit(Z(s[ok], jumpy[ok]), label, sample_weight=w / w.mean())
@@ -84,13 +93,14 @@ def odds(s, jumpy, y, total, m, cut):
     def use(a, b):
         z = Z(a, b)
         k = np.minimum(((b + .5) * 10).astype(int), 9)
-        return dict(beat=beat.predict_proba(z)[:, 1], lose=lose.predict_proba(z)[:, 1], halve=halve.predict_proba(z)[:, 1],
+        p = lambda model: (v := model.predict_proba(z)[:, 1]) + caution * (v.mean() - v)
+        return dict(beat=p(beat), lose=p(lose), halve=p(halve),
                     lo=bands[.1].values[k], mid=bands[.5].values[k], hi=bands[.9].values[k])
     return use
 
 
-def check_odds(s, jumpy, y, total, m, months, since):
-    """Refit the odds each January, then compare what was said with what happened.
+def forecasts(s, jumpy, y, total, m, months, since, years=None, caution=0):
+    """What would have been said about every share since `since`, with the odds refitted each January, and what happened.
 
     Also returns each share's place in its month by chance of beating the market, which is the ranking the page shows."""
     rows, chance = [], np.full(len(s), np.nan)
@@ -98,12 +108,17 @@ def check_odds(s, jumpy, y, total, m, months, since):
         cut = np.searchsorted(months, pd.Timestamp(Y, 1, 1))
         t = (months.year.values[m] == Y) & np.isfinite(s) & np.isfinite(y)
         if t.any():
-            u = odds(s, jumpy, y, total, m, cut)(s[t], jumpy[t])
+            u = odds(s, jumpy, y, total, m, cut, years, caution)(s[t], jumpy[t])
             chance[t] = u["beat"]
-            past = np.isfinite(s) & np.isfinite(y) & (m + AHEAD < cut)
+            past = np.isfinite(s) & np.isfinite(y) & (m + AHEAD < cut)        # the plain average, for comparison
             rows.append(pd.DataFrame(dict(m=m[t], p=u["beat"], hit=y[t] > 0, q=u["lose"], lost=total[t] < 0, base=(y[past] > 0).mean(),
                                           inside=(total[t] >= u["lo"]) & (total[t] <= u["hi"]))))
-    f = pd.concat(rows)
+    return by_month(chance, m), pd.concat(rows)
+
+
+def check_odds(f):
+    """Compare what was said with what happened."""
     bins = f.groupby(pd.cut(f.p, [0, .35, .4, .45, .5, .55, 1]), observed=True).agg(said=("p", "mean"), happened=("hit", "mean"), n=("p", "size"))
-    return by_month(chance, m), dict(miss=round(float(((f.p - f.hit) ** 2).mean()), 4), miss_same_for_all=round(float(((f.base - f.hit) ** 2).mean()), 4),
+    return dict(miss=round(float(((f.p - f.hit) ** 2).mean()), 4), miss_same_for_all=round(float(((f.base - f.hit) ** 2).mean()), 4),
+                lose_miss=round(float(((f.q - f.lost) ** 2).mean()), 4), lose_miss_same_for_all=round(float(f.lost.mean() * (1 - f.lost.mean())), 4),
                 inside80=round(float(f.inside.mean()), 3), bins=[{k: round(float(v), 3) for k, v in r.items()} for r in bins.to_dict("records")])

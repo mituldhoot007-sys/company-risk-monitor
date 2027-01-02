@@ -1,0 +1,65 @@
+{
+ "versions": [
+  {
+   "method": "1",
+   "way": "first",
+   "since": "2027-01-01"
+  }
+ ],
+ "tries": [
+  {
+   "date": "2027-01-02",
+   "against": "first",
+   "miss": 0.24119,
+   "until": "2025-12",
+   "challengers": {
+    "recent": {
+     "miss": 0.2411,
+     "gain": 9e-05,
+     "luck": 0.2273,
+     "newest": 4e-05,
+     "better_years": 8,
+     "years": 14,
+     "passed": false
+    },
+    "recent odds": {
+     "miss": 0.24346,
+     "gain": -0.00227,
+     "luck": 0.8444,
+     "newest": 0.00476,
+     "better_years": 5,
+     "years": 14,
+     "passed": false
+    },
+    "cautious": {
+     "miss": 0.24204,
+     "gain": -0.00085,
+     "luck": 0.9655,
+     "newest": -0.00082,
+     "better_years": 4,
+     "years": 14,
+     "passed": false
+    },
+    "formula": {
+     "miss": 0.24115,
+     "gain": 5e-05,
+     "luck": 0.6682,
+     "newest": 4e-05,
+     "better_years": 7,
+     "years": 14,
+     "passed": false
+    },
+    "trees": {
+     "miss": 0.24104,
+     "gain": 0.00016,
+     "luck": 0.487,
+     "newest": -0.0001,
+     "better_years": 4,
+     "years": 14,
+     "passed": false
+    }
+   },
+   "winner": null
+  }
+ ]
+}
