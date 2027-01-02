@@ -89,12 +89,19 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 
     <div class="stack-y"><h3>The 12 biggest bankruptcies it was tested on</h3><div class="scroll"><table id="bt"></table></div></div>
   </div>
 </section>
-<section class="band stack-y">
+<section class="band stack-y" id="learning">
+  <h2>It keeps learning</h2>
+  <p>Every Saturday it looks for new bankruptcies and adds them to its records. Every three months it sits an exam: a new version, taught only what was known two years earlier, is set against the one in use. Both judge the two years since, which neither has learned from. The new one takes over only if it clearly does better.</p>
+  <p id="lnow"></p>
+  <div class="scroll"><table id="ltab"></table></div>
+  <p class="small soft">Every exam stays on this list, including the ones a new version fails.</p>
+</section>
+<section class="band wash stack-y">
   <h2>How the rating works</h2>
-  <p>It weighs four clues. How much each one counts was learned from US bankruptcies before 2019, not chosen by us.</p>
+  <p>It weighs four clues. How much each one counts was learned from US bankruptcies, not chosen by us.</p>
   <div class="two">
     <div class="stack-y"><h3>Room before trouble</h3><p>Compares what the whole business is worth with what it owes, and asks how many typical yearly swings would wipe out the gap.</p><p class="small soft">Distance to default, from the Merton model, 1974.</p></div>
-    <div class="stack-y"><h3>How much is borrowed</h3><p>What it owes, as a share of what it owes plus what its shares are worth. This clue counts the most.</p><p class="small soft">Leverage at market value.</p></div>
+    <div class="stack-y"><h3>How much is borrowed</h3><p>What it owes, as a share of what it owes plus what its shares are worth.</p><p class="small soft">Leverage at market value.</p></div>
     <div class="stack-y"><h3>Profit against interest</h3><p>How many times last year’s profit from running the business would cover the interest on its loans.</p><p class="small soft">Interest cover.</p></div>
     <div class="stack-y"><h3>Share price over a year</h3><p>A long slide often means investors can already see a problem that isn’t in the accounts yet.</p><p class="small soft">Twelve-month price change.</p></div>
   </div>
@@ -246,10 +253,13 @@ function fixed(){
   $('moodtext').textContent=`Risky companies now pay ${M.junk.now.toFixed(1)}% a year more than the US government to borrow, against an average of ${M.junk.avg.toFixed(1)}% over the past year. When this jumps, weak companies find it harder to replace old loans, so more of them fail.`;
   const T=D.study,pc=v=>Math.round(v*100)+'%',n10=v=>Math.round(v*10),K=T.ranks;
   $('bttitle').textContent=`Does it work? It caught ${n10(T.high.caught)} in 10 bankruptcies it had never seen`;
-  $('bttext').textContent=`We learned the rating from ${T.learned_from} US bankruptcies before 2019, then tested it on ${T.failures} later ones, using only what was public at the time. In the year before they failed, “Be careful” showed ${pc(T.high.caught)} of the time. It also showed for ${pc(T.high.false)} of companies that didn’t fail. Our old rating caught ${pc(T.old_high.caught)}, but gave ${pc(T.old_high.false)} of the others the same warning.`;
-  const NM={monitor:'This rating',distance:'Room before trouble alone',old:'Our old rating',pricefall:'Biggest share-price fall',altman:'Altman score (1968)'};
+  $('bttext').textContent=`To test it, we went back to each January since 2019, taught it only what was known that day, and let it judge the companies of the year ahead. ${T.failures} of them went bankrupt within a year. In the year before they failed, “Be careful” showed ${pc(T.high.caught)} of the time. It also showed for ${pc(T.high.false)} of companies that didn’t fail. Our first rating caught ${pc(T.old_high.caught)}, but gave ${pc(T.old_high.false)} of the others the same warning.`;
+  const NM={monitor:'This rating',distance:'Room before trouble alone',old:'Our first rating',pricefall:'Biggest share-price fall',altman:'Altman score (1968)'};
   $('bars').innerHTML=Object.keys(NM).map(k=>`<div class="bar"><span>${NM[k]}</span><span class="track"><i class="${k==='monitor'?'us':''}" style="width:${K[k][0]*100}%"></i><span style="position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink)"></span></span><span>${pc(K[k][0])}</span></div>`).join('');
-  $('btnote').textContent=`The likely range is ${pc(K.monitor[1])} to ${pc(K.monitor[2])} for this rating and ${pc(K.old[1])} to ${pc(K.old[2])} for the old one. The test used ${T.companies.toLocaleString('en-GB')} listed companies, including ones that were later bought or closed. “Went bankrupt” means a “Bankruptcy or receivership” report to the US regulator. A few of those, such as EchoStar’s, may be about only part of a company, but we count them all.`;
+  $('btnote').textContent=`The likely range is ${pc(K.monitor[1])} to ${pc(K.monitor[2])} for this rating and ${pc(K.old[1])} to ${pc(K.old[2])} for our first one. The test used ${T.companies.toLocaleString('en-GB')} listed companies, including ones that were later bought or closed. “Went bankrupt” means a “Bankruptcy or receivership” report to the US regulator. A few of those, such as EchoStar’s, may be about only part of a company, but we count them all. We left out healthy companies that had ticked that box by mistake.`;
+  const G=D.learning,E=G.exams,cur=G.versions.at(-1);
+  $('lnow').innerHTML=`<b>Version ${cur.version} is in use, since ${date(cur.since)}.</b> Its records cover ${G.companies.toLocaleString('en-GB')} companies and ${G.bankruptcies} bankruptcies. It last checked for new ones on ${date(G.checked)}.${G.next_exam?` The next exam is due around ${date(G.next_exam)}, once another three months of results are in.`:''}`;
+  $('ltab').innerHTML='<tr><th>Exam</th><th>Result</th><th>Bankruptcies caught</th><th>False alarms</th></tr>'+[...E].reverse().map(x=>`<tr><td><b>${date(x.date)}</b><br><span class="soft">Learned from ${x.learned_from} bankruptcies, tested on ${x.tested_on}</span></td><td>${x.passed?`Version ${x.version} took over from version ${x.against}`:`Version ${x.against} stayed`}<br><span class="soft">${x.new.miss<x.now.miss?'The new one’s chances were closer to what happened':'The new one’s chances were no closer to what happened'}</span></td><td>New ${pc(x.new.caught)}, old ${pc(x.now.caught)}</td><td>New ${pc(x.new.false)}, old ${pc(x.now.false)}</td></tr>`).join('');
   const H=Object.keys(T.leads);
   $('bt').innerHTML=`<tr><th>Company</th>${H.map(h=>`<th>${h} before</th>`).join('')}</tr>`+T.table.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="soft">failed ${new Date(x.filed.slice(0,7)+'-15').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></td>${H.map(h=>`<td>${x[h]?mark(x[h].level,{High:'Careful',Watch:'Warning',Lower:'Solid'}[x[h].level]):'<span class="soft">No data</span>'}</td>`).join('')}</tr>`).join('');
   $('bands').textContent=`The four clues give a chance of bankruptcy within a year. From 2% it’s “Be careful”, from 0.5% it’s “Some warning signs”, and below that it’s “Looks solid”. In our test on US companies, about ${odds('High')} companies with “Be careful” went bankrupt within a year, ${odds('Watch')} with “Some warning signs” and ${odds('Lower')} with “Looks solid”. So most companies that get “Be careful” survive.`;
